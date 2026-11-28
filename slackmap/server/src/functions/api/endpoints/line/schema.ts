@@ -9,6 +9,7 @@ const lineTypeSchema = z.enum([
   'trickline',
   'rodeoline',
   'parkline',
+  'indoor',
   'other',
 ]);
 export const createLineSchema = z

@@ -81,7 +81,7 @@ export const SpotEditCard = (props: Props) => {
             <EditingTextFieldHeader subHeader="Pick all that apply.">
               Spot type
             </EditingTextFieldHeader>
-            <Stack direction="row" spacing={1}>
+            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
               {spotTypeOptions.map((option) => {
                 const types = formik.values.types ?? [];
                 const selected = types.includes(option.value);

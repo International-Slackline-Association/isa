@@ -8,8 +8,9 @@ export type SlacklineType =
   | 'trickline'
   | 'rodeoline'
   | 'parkline'
+  | 'indoor'
   | 'other';
-export type SpotType = 'highline' | 'waterline' | 'park';
+export type SpotType = 'highline' | 'waterline' | 'park' | 'indoor';
 export type SlacklineRestrictionLevel = 'partial' | 'full' | 'none';
 export type GuideType =
   | 'parkingLot'

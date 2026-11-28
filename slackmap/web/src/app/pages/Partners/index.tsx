@@ -67,8 +67,8 @@ const fullFields: [string, string][] = [
   ['id', "The item's id."],
   ['ft', 'What it is: l for a line, s for a spot, g for an access guide.'],
   ['l', "On a line, its length, such as 45.0m. On a guide, its kind."],
-  ['lt', "A line's type by first letter: h highline, w waterline, m midline, l longline, t trickline, r rodeoline, p parkline. Missing for other types."],
-  ['st', "A spot's types by first letter: h highline, w waterline, p park."],
+  ['lt', "A line's type by first letter: h highline, w waterline, m midline, l longline, t trickline, r rodeoline, p parkline, i indoor. Missing for other types."],
+  ['st', "A spot's types by first letter: h highline, w waterline, p park, i indoor."],
   ['c', 'Two-letter country code (ISO 3166-1).'],
   ['au, aa', 'Only while it is rigged: active until and activated at, in Unix seconds.'],
 ];
@@ -246,6 +246,7 @@ export const PartnersPage = () => (
           The files of lines, spots and guides use short field names:
         </P>
         <Rows head={['Field', 'Meaning']} rows={fullFields} />
+        <P>New type letters may be added; treat a letter you do not know as another type.</P>
       </Section>
 
       <Section id="fetching" title="Fetching a file">

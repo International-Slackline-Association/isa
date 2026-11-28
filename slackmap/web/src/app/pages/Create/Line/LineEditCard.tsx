@@ -55,6 +55,10 @@ const lineTypes: { value: SlacklineType; label: string }[] = [
     value: 'parkline',
     label: 'Parkline',
   },
+  {
+    value: 'indoor',
+    label: 'Indoor',
+  },
 ];
 
 export const restrictionSelectOptions: {

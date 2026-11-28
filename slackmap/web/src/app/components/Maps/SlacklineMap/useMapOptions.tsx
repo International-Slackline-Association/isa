@@ -24,6 +24,7 @@ const lineTypeFilterItems: { key: SlacklineType; label: string }[] = [
   { key: 'rodeoline', label: 'Rodeoline' },
   { key: 'trickline', label: 'Trickline' },
   { key: 'parkline', label: 'Parkline' },
+  { key: 'indoor', label: 'Indoor' },
 ];
 
 const mapStyleItems: { key: SelectedMapStyle; label: string }[] = [

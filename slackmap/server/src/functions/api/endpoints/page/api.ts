@@ -36,6 +36,7 @@ const lineTypes: Record<SlacklineType, string> = {
   trickline: 'Trickline',
   rodeoline: 'Rodeoline',
   parkline: 'Parkline',
+  indoor: 'Indoor slackline',
   other: 'Slackline',
 };
 

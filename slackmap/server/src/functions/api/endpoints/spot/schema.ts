@@ -1,7 +1,7 @@
 import { s3ImageUploadZodSchema } from '../../utils';
 import { z } from 'zod';
 
-const spotTypes = ['highline', 'waterline', 'park'] as const;
+const spotTypes = ['highline', 'waterline', 'park', 'indoor'] as const;
 const spotTypesSchema = z
   .array(z.enum(spotTypes))
   .max(spotTypes.length)
