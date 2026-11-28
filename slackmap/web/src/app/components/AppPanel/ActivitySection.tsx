@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -16,16 +15,10 @@ import { formatDistanceToNowStrict } from 'date-fns';
 import ReactHtmlParser from 'html-react-parser';
 import { ui } from 'styles/theme/ui';
 
-import { PanelRow, SectionTitle, flagUrl } from './PanelRow';
+import { PanelRow, SectionTitle, flagUrl, useHighlight } from './PanelRow';
 import { withoutActivationsNearNamedChanges } from 'app/components/LineActivation/activationTimes';
 
 type ActiveFeature = Awaited<ReturnType<typeof getActivePoints>>[number];
-
-const useHighlight = () => {
-  const dispatch = useDispatch();
-  return (id?: string, type?: SlacklineMapFeatureType) =>
-    dispatch(appActions.updateHighlightedFeature(id && type ? { id, type } : undefined));
-};
 
 const ActiveRow = (props: { feature: ActiveFeature; onOpen: () => void }) => {
   const isSpot = props.feature.type === 'spot';

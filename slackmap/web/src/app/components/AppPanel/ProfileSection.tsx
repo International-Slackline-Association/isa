@@ -13,10 +13,11 @@ import { formatStart, formatUntil } from 'app/components/LineActivation/activati
 import { formatDistanceToNowStrict } from 'date-fns';
 import { ui } from 'styles/theme/ui';
 
-import { PanelRow, SectionTitle } from './PanelRow';
+import { PanelRow, SectionTitle, useHighlight } from './PanelRow';
 
 export const ProfileSection = (props: { onNavigate?: () => void }) => {
   const navigate = useNavigate();
+  const highlight = useHighlight();
   const { data } = meApi.useGetMyActivationsQuery(undefined, { refetchOnMountOrArgChange: true });
   const { data: owned } = meApi.useGetMyFeaturesQuery(undefined, { refetchOnMountOrArgChange: true });
   const features = owned?.features;
@@ -48,6 +49,7 @@ export const ProfileSection = (props: { onNavigate?: () => void }) => {
                   ? `${a.featureType === 'spot' ? 'Spot, until' : 'until'} ${formatUntil(a.until)}`
                   : `${a.featureType === 'spot' ? 'Spot, from' : 'from'} ${formatStart(a.from)}`
             }
+            onHover={(on) => highlight(on ? a.featureId : undefined, a.featureType)}
             onClick={() => {
               navigate(`/${a.featureType}/${a.featureId}`, { state: { from: '/me' } });
               props.onNavigate?.();
@@ -67,6 +69,7 @@ export const ProfileSection = (props: { onNavigate?: () => void }) => {
           icon={f.featureType === 'line' ? <TimelineIcon /> : f.featureType === 'spot' ? <PlaceIcon /> : <FollowTheSignsIcon />}
           title={f.name || (f.featureType === 'guide' ? 'Access guide' : 'No name')}
           subtitle={`${f.featureType === 'guide' ? 'Access guide' : f.featureType === 'spot' ? 'Spot' : 'Line'} · added ${formatDistanceToNowStrict(new Date(f.createdDateTime), { addSuffix: true })}`}
+          onHover={(on) => highlight(on ? f.featureId : undefined, f.featureType)}
           onClick={() => {
             navigate(`/${f.featureType}/${f.featureId}`, { state: { from: '/me' } });
             props.onNavigate?.();

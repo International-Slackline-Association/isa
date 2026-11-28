@@ -1,8 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 
 import { Avatar, Box, ButtonBase, Stack, Typography } from '@mui/material';
 
+import { appActions } from 'app/slices/app';
 import { ui } from 'styles/theme/ui';
+
+export const useHighlight = () => {
+  const dispatch = useDispatch();
+  return (id?: string, type?: SlacklineMapFeatureType) =>
+    dispatch(appActions.updateHighlightedFeature(id && type ? { id, type } : undefined));
+};
 
 export const flagUrl = (countryCode: string) =>
   `https://hatscripts.github.io/circle-flags/flags/${countryCode.toLowerCase()}.svg`;
@@ -40,7 +48,10 @@ export const PanelRow = (props: {
   multiline?: boolean;
   onClick: () => void;
   onHover?: (hovered: boolean) => void;
-}) => (
+}) => {
+  // A row removed while hovered gets no mouseleave, which would leave its feature enlarged on the map.
+  useEffect(() => () => props.onHover?.(false), []);
+  return (
   <ButtonBase
     onClick={() => {
       props.onHover?.(false);
@@ -107,4 +118,5 @@ export const PanelRow = (props: {
       </Typography>
     )}
   </ButtonBase>
-);
+  );
+};
