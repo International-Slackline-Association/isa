@@ -24,6 +24,7 @@ import { LoadingIndicator } from '../LoadingIndicator';
 import { EnabledHistoryTimelineItem } from './CountryHistoryField';
 import { FeatureDetailFieldLayout } from './DetailFieldLayout';
 import { ContactUserButton } from './FeatureContactField';
+import { withoutActivationsNearNamedChanges } from 'app/components/LineActivation/activationTimes';
 
 interface Props {
   featureId: string;
@@ -74,7 +75,7 @@ export const FeatureHistoryField = (props: Props) => {
               },
             }}
           >
-            {changelogs.items.map((changelog, index) => (
+            {withoutActivationsNearNamedChanges(changelogs.items).map((changelog, index) => (
               <TimelineItem key={`${changelog.featureType}:${changelog.featureId}:${changelog.actionType}:${changelog.date}`}>
                 <TimelineSeparator>
                   {index !== 0 && <TimelineConnector />}

@@ -16,7 +16,8 @@ ISA must be technically unable to know who activated a line anonymously: "we can
 
 - A real member stands behind each activation.
 - The anonymous activation routes never read the login, and their log lines carry nothing that could match them to the same browser's signed-in calls. Everything else keeps its logs as they are: analytics and debugging are not given up for this.
-- An anonymous activation is in the history of its line or spot and the activity feeds too, only as "the line was activated" or "the spot was activated": no person, and its time only to the hour.
+- An anonymous activation is in the history of its line or spot and the activity feeds too, only as "the line was activated" or "the spot was activated": no person, and its time only to the hour. The history is kept because it shows how much lines are used.
+- A line created and activated right after makes the creator obvious. The app leaves an anonymous activation out of a history list when the list has a named entry on the same line or spot within 7 days of it. It is a convenience: the API still serves them, and that is accepted.
 - Ownership is a manage link, not an account. Sharing it is how someone moves to another device or hands the activation to their crew, one mechanism for both.
 - For an anonymous activation, the reminder before expiry is a banner on the card. ISA sends nothing.
 

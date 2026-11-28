@@ -17,6 +17,7 @@ import ReactHtmlParser from 'html-react-parser';
 import { LoadingIndicator } from '../LoadingIndicator';
 import { FeatureDetailFieldLayout } from './DetailFieldLayout';
 import { ChangelogActionIcon } from './FeatureHistoryField';
+import { withoutActivationsNearNamedChanges } from 'app/components/LineActivation/activationTimes';
 
 interface Props {
   onChangelogClick: (featureId: string, featureType: SlacklineMapFeatureType) => void;
@@ -99,7 +100,7 @@ export const ActivityHistoryField = (props: Props) => {
               },
             }}
           >
-            {changelogs.items.map((changelog, index) => (
+            {withoutActivationsNearNamedChanges(changelogs.items).map((changelog, index) => (
               <TimelineItem key={`${changelog.featureType}:${changelog.featureId}:${changelog.actionType}:${changelog.date}`}>
                 <TimelineSeparator>
                   {index !== 0 && <TimelineConnector />}
@@ -134,7 +135,7 @@ export const ActivityHistoryField = (props: Props) => {
                 </TimelineContent>
               </TimelineItem>
             ))}
-            {changelogs.items.length === 0 && (
+            {withoutActivationsNearNamedChanges(changelogs.items).length === 0 && (
               <Typography variant="body2" sx={{ color: (t) => t.palette.text.secondary }}>
                 No activity yet.
               </Typography>

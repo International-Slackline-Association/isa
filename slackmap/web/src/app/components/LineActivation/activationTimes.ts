@@ -97,3 +97,20 @@ export const formatActivatedAgo = (activatedAt: number) => {
 
 // A short activation gets no "still up?" nudge; it would show from the start.
 export const nudgeToExtend = (from: number, until: number) => until - from >= day && until - Date.now() / 1000 < day;
+
+type Entry = { featureId: string; featureType: string; actionType: string; anonymous?: boolean; date: string };
+export const withoutActivationsNearNamedChanges = <T extends Entry>(items: T[]) =>
+  items.filter(
+    (c) =>
+      !(
+        c.actionType === 'activated' &&
+        c.anonymous &&
+        items.some(
+          (other) =>
+            !other.anonymous &&
+            other.featureId === c.featureId &&
+            other.featureType === c.featureType &&
+            Math.abs(new Date(other.date).getTime() - new Date(c.date).getTime()) < 7 * day * 1000,
+        )
+      ),
+  );

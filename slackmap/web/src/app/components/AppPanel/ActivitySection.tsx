@@ -17,6 +17,7 @@ import ReactHtmlParser from 'html-react-parser';
 import { ui } from 'styles/theme/ui';
 
 import { PanelRow, SectionTitle, flagUrl } from './PanelRow';
+import { withoutActivationsNearNamedChanges } from 'app/components/LineActivation/activationTimes';
 
 type ActiveFeature = Awaited<ReturnType<typeof getActivePoints>>[number];
 
@@ -88,7 +89,7 @@ export const LatestChangesSection = (props: { onNavigate?: () => void }) => {
   return (
     <Box>
       <SectionTitle title="Latest changes" />
-      {changelogs?.items.map((changelog) => (
+      {withoutActivationsNearNamedChanges(changelogs?.items ?? []).map((changelog) => (
         <PanelRow
           key={`${changelog.featureType}:${changelog.featureId}:${changelog.actionType}:${changelog.date}`}
           icon={<ChangelogActionIcon type={changelog.actionType} />}

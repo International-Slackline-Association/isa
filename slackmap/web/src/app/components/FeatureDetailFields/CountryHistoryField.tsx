@@ -18,6 +18,7 @@ import ReactHtmlParser from 'html-react-parser';
 import { LoadingIndicator } from '../LoadingIndicator';
 import { FeatureDetailFieldLayout } from './DetailFieldLayout';
 import { ChangelogActionIcon } from './FeatureHistoryField';
+import { withoutActivationsNearNamedChanges } from 'app/components/LineActivation/activationTimes';
 
 interface Props {
   code: string;
@@ -82,7 +83,7 @@ export const CountryHistoryField = (props: Props) => {
               },
             }}
           >
-            {changelogs.items.map((changelog, index) => (
+            {withoutActivationsNearNamedChanges(changelogs.items).map((changelog, index) => (
               <TimelineItem key={`${changelog.featureType}:${changelog.featureId}:${changelog.actionType}:${changelog.date}`}>
                 <TimelineSeparator>
                   {index !== 0 && <TimelineConnector />}
