@@ -12,13 +12,13 @@ export type GetSpotDetailsAPIResponse = Awaited<ReturnType<typeof getSpotDetails
 
 export const spotApi = baseApi
   .enhanceEndpoints({
-    addTagTypes: ['spotDetails'],
+    addTagTypes: ['spotDetails', 'featureEditors'],
   })
   .injectEndpoints({
     endpoints: (builder) => ({
       getSpotDetails: builder.query<GetSpotDetailsAPIResponse, string>({
         query: (id) => ({ url: `spot/${id}/details` }),
-        providesTags: ['spotDetails'],
+        providesTags: ['spotDetails', 'featureEditors'],
       }),
       createSpot: builder.mutation<GetSpotDetailsAPIResponse, CreateSpotPostBody>({
         query: (body) => ({

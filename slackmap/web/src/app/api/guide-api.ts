@@ -12,13 +12,13 @@ export type GetGuideDetailsAPIResponse = Awaited<ReturnType<typeof getGuideDetai
 
 export const guideApi = baseApi
   .enhanceEndpoints({
-    addTagTypes: ['guideDetails'],
+    addTagTypes: ['guideDetails', 'featureEditors'],
   })
   .injectEndpoints({
     endpoints: (builder) => ({
       getGuideDetails: builder.query<GetGuideDetailsAPIResponse, string>({
         query: (id) => ({ url: `guide/${id}/details` }),
-        providesTags: ['guideDetails'],
+        providesTags: ['guideDetails', 'featureEditors'],
       }),
       createGuide: builder.mutation<GetGuideDetailsAPIResponse, CreateGuidePostBody>({
         query: (body) => ({

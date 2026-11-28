@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router';
 
-import EventRepeatIcon from '@mui/icons-material/EventRepeat';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -19,7 +21,7 @@ import {
 } from '@mui/material';
 
 import { accountApi } from 'app/api/account-api';
-import { MyActivationsDialog } from 'app/components/LineActivation/MyActivationsDialog';
+import { meApi } from 'app/api/me-api';
 import { appActions } from 'app/slices/app';
 import { selectIsUserSignedIn } from 'app/slices/app/selectors';
 import { AuthState } from 'app/slices/app/types';
@@ -28,16 +30,24 @@ import { theme } from 'styles/theme';
 
 import { LoadingIndicator } from '../LoadingIndicator';
 
-export const Profile = () => {
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const countsLine = (activations: number, features: number) =>
+  `${plural(activations, 'activation')} · ${features} on the map`;
+
+export const Profile = (props: { onPage?: boolean }) => {
   const isSignedIn = useSelector(selectIsUserSignedIn);
 
   const { data: userInfo, isFetching } = accountApi.useGetBasicDetailsQuery(undefined, {
     skip: !isSignedIn,
   });
 
+  const { data: mine } = meApi.useGetMyActivationsQuery(undefined, { skip: !isSignedIn, refetchOnMountOrArgChange: true });
+  const { data: features } = meApi.useGetMyFeaturesQuery(undefined, { skip: !isSignedIn, refetchOnMountOrArgChange: true });
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const dispatch = useDispatch();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
-  const [activationsOpen, setActivationsOpen] = useState(false);
 
   const name: string = userInfo?.name ?? '';
   const surname: string = userInfo?.surname || '';
@@ -59,7 +69,23 @@ export const Profile = () => {
   ) : isFetching ? (
     <LoadingIndicator />
   ) : (
-    <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', p: 0.75, borderRadius: '14px', bgcolor: 'action.hover' }}>
+    <Stack
+      direction="row"
+      spacing={1.25}
+      onClick={props.onPage ? undefined : () => navigate('/me')}
+      sx={{
+        alignItems: 'center',
+        p: 0.75,
+        borderRadius: '14px',
+        bgcolor: 'action.hover',
+        ...(props.onPage ? {} : { cursor: 'pointer', '&:hover': { bgcolor: 'action.selected' } }),
+      }}
+    >
+      {props.onPage && (
+        <IconButton aria-label="Back" size="small" onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}>
+          <ChevronLeftIcon fontSize="small" />
+        </IconButton>
+      )}
       <Avatar src={userInfo?.profilePictureUrl || ''} alt="" sx={{ width: 36, height: 36, fontSize: 14, fontWeight: 600 }}>
         {name.substring(0, 1)}
         {surname.substring(0, 1)}
@@ -68,10 +94,19 @@ export const Profile = () => {
         <Typography variant="body2Bold" noWrap>
           {name} {surname}
         </Typography>
+        {!props.onPage && mine && features && (
+          <Typography variant="caption" noWrap sx={{ display: 'block', color: 'text.secondary' }}>
+            {countsLine(mine.activations.length, features.features.length)}
+          </Typography>
+        )}
       </Box>
-      <IconButton aria-label="Account" size="small" onClick={(e) => setMenuAnchor(e.currentTarget)}>
-        <MoreHorizIcon fontSize="small" />
-      </IconButton>
+      {props.onPage ? (
+        <IconButton aria-label="Account" size="small" onClick={(e) => setMenuAnchor(e.currentTarget)}>
+          <MoreHorizIcon fontSize="small" />
+        </IconButton>
+      ) : (
+        <ChevronRightIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+      )}
       <ThemeProvider theme={theme}>
         <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
           <MenuItem
@@ -86,17 +121,6 @@ export const Profile = () => {
             </ListItemIcon>
             Your ISA profile
           </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setMenuAnchor(null);
-              setActivationsOpen(true);
-            }}
-          >
-            <ListItemIcon>
-              <EventRepeatIcon fontSize="small" />
-            </ListItemIcon>
-            My activations
-          </MenuItem>
           <MenuItem onClick={signOutClicked}>
             <ListItemIcon>
               <LogoutIcon fontSize="small" />
@@ -105,7 +129,6 @@ export const Profile = () => {
           </MenuItem>
         </Menu>
       </ThemeProvider>
-      <MyActivationsDialog open={activationsOpen} onClose={() => setActivationsOpen(false)} />
     </Stack>
   );
 };

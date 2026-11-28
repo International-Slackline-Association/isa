@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
 
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import PeopleIcon from '@mui/icons-material/People';
+import PersonIcon from '@mui/icons-material/Person';
 import SensorsIcon from '@mui/icons-material/Sensors';
 import {
   Badge,
@@ -23,6 +25,7 @@ import { getActivePoints, useMapDataVersion } from 'app/api/geojson-data';
 import { useInfoDialog } from 'app/components/Dialogs/useInfoDialog';
 import { InstallButton, InstallHint } from 'app/components/InstallApp';
 import { useSessionReady } from 'app/session';
+import { selectIsUserSignedIn } from 'app/slices/app/selectors';
 import { panelTheme } from 'styles/theme/panelTheme';
 import { radius, safeArea, shadow, ui } from 'styles/theme/ui';
 import { useMediaQuery } from 'utils/hooks/useMediaQuery';
@@ -32,6 +35,7 @@ import { FAQ } from './FAQ';
 import { Profile } from './Profile';
 import { LatestChangesSection, ActiveNowSection, TopContributorsStrip } from './ActivitySection';
 import { CommunitiesSection } from './CommunitiesSection';
+import { ProfileSection } from './ProfileSection';
 import { ActiveDot } from './PanelRow';
 import { PanelInsetContext } from './panelInset';
 
@@ -42,13 +46,18 @@ const barHeight = 56;
 
 
 
-type PanelTab = 'activity' | 'communities';
+type PanelTab = 'activity' | 'communities' | 'profile';
 
-const tabOfPath = (pathname: string): PanelTab =>
-  pathname.startsWith('/communities') ? 'communities' : 'activity';
+const usePanelTab = (): PanelTab => {
+  const { pathname } = useLocation();
+  const isSignedIn = useSelector(selectIsUserSignedIn);
+  if (pathname.startsWith('/communities')) return 'communities';
+  if (pathname === '/me' && isSignedIn) return 'profile';
+  return 'activity';
+};
 
-// The panel is open on the two landing maps; anywhere else a card or a form needs the room.
-const isLandingPath = (pathname: string) => pathname === '/' || pathname === '/communities';
+// The panel is open on the landing maps; anywhere else a card or a form needs the room.
+const isLandingPath = (pathname: string) => pathname === '/' || pathname === '/communities' || pathname === '/me';
 
 const useActiveCount = () => {
   const sessionReady = useSessionReady();
@@ -137,9 +146,8 @@ const SegmentedTabs = (props: {
 );
 
 const PanelContent = (props: { onNavigate?: () => void; onCollapse?: () => void }) => {
-  const location = useLocation();
   const navigate = useNavigate();
-  const tab = tabOfPath(location.pathname);
+  const tab = usePanelTab();
 
   return (
     <Stack sx={{ height: '100%', p: 1.75, pb: 1.5 }}>
@@ -157,24 +165,24 @@ const PanelContent = (props: { onNavigate?: () => void; onCollapse?: () => void 
         )}
       </Stack>
       <Box sx={{ mt: 1.75, color: 'text.primary' }}>
-        <Profile />
+        <Profile onPage={tab === 'profile'} />
       </Box>
-      <SegmentedTabs
+      {tab !== 'profile' && <SegmentedTabs
         value={tab}
         options={[
           { value: 'activity', label: 'Activity', onSelect: () => navigate('/') },
           { value: 'communities', label: 'Communities', onSelect: () => navigate('/communities') },
         ]}
-      />
+      />}
       <Box sx={{ flex: 1, overflowY: 'auto', mx: -1, px: 1, scrollbarWidth: 'thin', scrollbarColor: `${ui.onBlueFill} transparent` }}>
-        {tab === 'activity' ? (
+        {tab === 'activity' && (
           <>
             <ActiveNowSection onNavigate={props.onNavigate} />
             <LatestChangesSection onNavigate={props.onNavigate} />
           </>
-        ) : (
-          <CommunitiesSection />
         )}
+        {tab === 'communities' && <CommunitiesSection />}
+        {tab === 'profile' && <ProfileSection onNavigate={props.onNavigate} />}
       </Box>
       {tab === 'activity' && <TopContributorsStrip />}
       <PanelFooter />
@@ -183,9 +191,9 @@ const PanelContent = (props: { onNavigate?: () => void; onCollapse?: () => void 
 };
 
 const CollapsedRail = (props: { onExpand: () => void; activeCount: number }) => {
-  const location = useLocation();
   const navigate = useNavigate();
-  const tab = tabOfPath(location.pathname);
+  const tab = usePanelTab();
+  const isSignedIn = useSelector(selectIsUserSignedIn);
   // Already on that page the path does not change, so the panel is opened here as well.
   const open = (path: string) => {
     navigate(path);
@@ -216,6 +224,13 @@ const CollapsedRail = (props: { onExpand: () => void; activeCount: number }) => 
           <PeopleIcon fontSize="small" />
         </IconButton>
       </Tooltip>
+      {isSignedIn && (
+        <Tooltip title="Your profile" placement="right">
+          <IconButton sx={item(tab === 'profile')} onClick={() => open('/me')}>
+            <PersonIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      )}
       <Box sx={{ flex: 1 }} />
       <Tooltip title="Expand" placement="right">
         <IconButton onClick={props.onExpand}>
@@ -230,11 +245,13 @@ const MobileSheet = (props: { activeCount: number }) => {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const swipeStartY = useRef(0);
-  const tab = tabOfPath(location.pathname);
+  const tab = usePanelTab();
 
   const barShown = isLandingPath(location.pathname) || location.pathname === '/terms' || location.pathname === '/api-access';
 
-  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!isLandingPath(location.pathname)) setOpen(false);
+  }, [location.pathname]);
 
   return (
     <>
@@ -274,13 +291,15 @@ const MobileSheet = (props: { activeCount: number }) => {
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {tab === 'communities'
                   ? 'Slackline communities'
-                  : props.activeCount > 0
+                  : tab === 'profile'
+                    ? 'Your profile'
+                    : props.activeCount > 0
                     ? `${props.activeCount} ${props.activeCount === 1 ? 'line' : 'lines'} active now`
                     : 'Latest on SlackMap'}
               </Typography>
             </Stack>
             <Stack direction="row" sx={{ alignItems: 'center', color: 'text.secondary' }}>
-              <Typography variant="body2">{tab === 'communities' ? 'Communities' : 'Activity'}</Typography>
+              <Typography variant="body2">{tab === 'communities' ? 'Communities' : tab === 'profile' ? '' : 'Activity'}</Typography>
               <ExpandLessIcon fontSize="small" />
             </Stack>
           </Stack>

@@ -12,7 +12,9 @@ export type MyActivation = {
   name: string | null;
 };
 
-export const meApi = baseApi.enhanceEndpoints({ addTagTypes: ['contributorAgreement', 'myActivations'] }).injectEndpoints({
+export type MyFeature = { featureType: 'line' | 'spot' | 'guide'; featureId: string; name: string | null; createdDateTime: string };
+
+export const meApi = baseApi.enhanceEndpoints({ addTagTypes: ['contributorAgreement', 'myActivations', 'myFeatures'] }).injectEndpoints({
   endpoints: (builder) => ({
     getContributorAgreement: builder.query<Agreement, void>({
       query: () => ({ url: 'me/agreement' }),
@@ -25,6 +27,10 @@ export const meApi = baseApi.enhanceEndpoints({ addTagTypes: ['contributorAgreem
     getMyActivations: builder.query<{ activations: MyActivation[] }, void>({
       query: () => ({ url: 'me/activations' }),
       providesTags: ['myActivations'],
+    }),
+    getMyFeatures: builder.query<{ features: MyFeature[] }, void>({
+      query: () => ({ url: 'me/features' }),
+      providesTags: ['myFeatures'],
     }),
   }),
 });

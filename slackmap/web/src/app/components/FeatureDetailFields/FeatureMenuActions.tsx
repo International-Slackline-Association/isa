@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -39,6 +39,7 @@ export const FeatureMenuActions = (props: Props) => {
   const { TextBoxDialog, showTextBoxDialog } = useTextBoxDialog();
   const isSignedIn = useSelector(selectIsUserSignedIn);
   const [searchParams] = useSearchParams();
+  const location = useLocation();
 
   const [requestEditorship] = featureApi.useRequestTemporaryEditorshipMutation();
   const [deleteFeature, { isSuccess: isDeleted }] = featureApi.useDeleteFeatureMutation();
@@ -93,12 +94,18 @@ export const FeatureMenuActions = (props: Props) => {
       title: 'Get Temporary Editor Permissions?',
       description:
         'You can get temporary permissions to edit this feature. The permissions will be revoked after 24 hours. All the edits you will make will be recorded in the history.',
-      onConfirm: () => requestEditorship({ id: props.feature.id, type: props.feature.type }),
+      onConfirm: () =>
+        requestEditorship({ id: props.feature.id, type: props.feature.type })
+          .unwrap()
+          .then(() => navigate(editPath))
+          .catch((error) => console.warn('Editorship request failed', error)),
     });
   };
 
+  // A card opened from the member's profile closes back to it.
+  const backTo = (location.state as { from?: string } | null)?.from === '/me' ? '/me' : closePath;
   const onCloseClicked = () => {
-    navigate({ pathname: closePath, search: searchParams.toString() });
+    navigate({ pathname: backTo, search: searchParams.toString() });
   };
 
   const onRefreshClicked = () => {

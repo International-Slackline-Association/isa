@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { db } from '../../../../core/db';
+import { logger } from '../../../../core/logger';
 import { Request, Route } from '../../../http';
 import { jsonRoute, validateApiPayload, verifyRequestClaims } from '../../utils';
 
@@ -38,7 +39,34 @@ export const requireAgreement = (routes: Record<string, Route>): Record<string, 
     }),
   );
 
+const detailsOf = (featureType: string, featureId: string) =>
+  featureType === 'line'
+    ? db.getLineDetails(featureId)
+    : featureType === 'spot'
+      ? db.getSpotDetails(featureId)
+      : featureType === 'guide'
+        ? db.getGuideDetails(featureId)
+        : Promise.resolve(null);
+
+// Groups stay in the Communities tab.
+const getMyFeatures = async (req: Request) => {
+  const { isaId } = verifyRequestClaims(req);
+  const owned = (await db.getFeaturesOwnedBy(isaId)).filter((e) => e.featureType !== 'group');
+  const features = await Promise.all(
+    owned.map(async (e) => {
+      const details = await detailsOf(e.featureType, e.featureId);
+      return details
+        ? { featureType: e.featureType, featureId: e.featureId, name: ('name' in details && details.name) || null, createdDateTime: details.createdDateTime }
+        : null;
+    }),
+  );
+  const found = features.filter((f): f is NonNullable<typeof f> => f !== null);
+  logger.info('own features listed', { count: found.length, missing: owned.length - found.length });
+  return { features: found.sort((a, b) => b.createdDateTime.localeCompare(a.createdDateTime)) };
+};
+
 export const meRoutes: Record<string, Route> = {
   'GET /me/agreement': jsonRoute(getAgreement),
+  'GET /me/features': jsonRoute(getMyFeatures),
   'POST /me/agreement': jsonRoute(acceptAgreement),
 };

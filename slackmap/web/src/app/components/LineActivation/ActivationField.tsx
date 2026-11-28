@@ -12,7 +12,10 @@ import SensorsIcon from '@mui/icons-material/Sensors';
 import ShareIcon from '@mui/icons-material/Share';
 import { Box, Button, ButtonBase, Checkbox, Chip, FormControlLabel, Link, Stack, Typography } from '@mui/material';
 
+import { lineApi } from 'app/api/line-api';
 import { meApi } from 'app/api/me-api';
+import { spotApi } from 'app/api/spot-api';
+import type { AppDispatch } from 'store';
 import { useSignInDialog } from 'app/components/Dialogs/useSignInDialog';
 import { useResumeAfterSignIn } from 'app/signIn';
 import { selectIsUserSignedIn } from 'app/slices/app/selectors';
@@ -278,10 +281,23 @@ export const ActivationField = (props: Props) => {
         : undefined;
   const code = activationAuth && activationAuth !== 'owner' ? activationAuth.code : undefined;
   const manageLink = link ? manageLinkOf(props.target, link) : undefined;
-  // Never a signed-in call right after an anonymous action: the two would be one moment in the logs.
-  const changed = (named: boolean) => {
-    props.onChanged();
-    if (named && isSignedIn) refetchMine();
+  // Never a signed-in call right after an anonymous action: the two would be one moment in the logs. After one, the
+  // card is updated from what the action returned instead of being fetched again.
+  type CardActivation = NonNullable<Props['activation']>;
+  const changed = (named: boolean, anonymousResult?: (current?: CardActivation) => CardActivation | undefined) => {
+    if (named || !anonymousResult) {
+      props.onChanged();
+      if (named && isSignedIn) refetchMine();
+      return;
+    }
+    const patch = (details: { activation?: CardActivation }) => {
+      details.activation = anonymousResult(details.activation);
+    };
+    const update =
+      props.target.type === 'line'
+        ? lineApi.util.updateQueryData('getLineDetails', props.target.id, patch)
+        : spotApi.util.updateQueryData('getSpotDetails', props.target.id, patch);
+    (dispatch as AppDispatch)(update);
   };
   const isNamed = Boolean(activation?.activatedBy);
 
@@ -354,7 +370,7 @@ export const ActivationField = (props: Props) => {
       setStep(undefined);
       setExtendUntil(undefined);
       dispatch(showSuccessNotification(`Extended until ${formatUntil(newUntil)}`));
-      changed(isNamed);
+      changed(isNamed, (current) => current && { ...current, until: newUntil });
     });
 
   const onDeactivate = () =>
@@ -363,7 +379,7 @@ export const ActivationField = (props: Props) => {
       await deactivate(props.target, activationAuth);
       setStep(undefined);
       dispatch(showSuccessNotification(fromDates ? 'Deactivated for this date' : 'Deactivated'));
-      changed(isNamed);
+      changed(isNamed, () => undefined);
     });
 
   const onShare = async () => {
@@ -500,7 +516,11 @@ export const ActivationField = (props: Props) => {
           variant="contained"
           onClick={() => {
             setStep(undefined);
-            changed(mode === 'named');
+            changed(mode === 'named', () =>
+              doneFrom !== undefined && doneUntil !== undefined && link
+                ? { from: doneFrom, until: doneUntil, activatedAt: link.activatedAt, fromDates: false }
+                : undefined,
+            );
           }}
         >
           Done

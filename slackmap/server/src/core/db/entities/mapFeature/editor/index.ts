@@ -1,9 +1,11 @@
 import { DeleteCommand, GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { ddb } from '../../../../aws/clients';
 import {
+  INDEX_NAMES,
   KEY_FIELDS,
   TABLE_NAME,
   batchDelete,
+  recursiveQuery,
   composeKey,
   composeKeyStrictly,
   destructKey,
@@ -95,6 +97,22 @@ const getFeatureEditors = async (
     });
 };
 
+const getFeaturesOwnedBy = async (userId: string) => {
+  const { items } = await recursiveQuery((lastEvaluatedKey) =>
+    ddb.send(
+      new QueryCommand({
+        TableName: TABLE_NAME,
+        IndexName: INDEX_NAMES.GSI,
+        ExclusiveStartKey: lastEvaluatedKey,
+        KeyConditionExpression: '#SK_GSI = :SK_GSI AND #GSI_SK = :GSI_SK',
+        ExpressionAttributeNames: { '#SK_GSI': KEY_FIELDS.SK_GSI, '#GSI_SK': KEY_FIELDS.GSI_SK },
+        ExpressionAttributeValues: { ':SK_GSI': keyComposers.SK_GSI({ userId }), ':GSI_SK': composeKeyStrictly('type', 'owner') },
+      }),
+    ),
+  );
+  return items.map((i) => converter.itemToEntity(i as Item));
+};
+
 const putFeatureEditor = async (editor: Entity) => {
   return ddb.send(new PutCommand({ TableName: TABLE_NAME, Item: converter.entityToItem(editor) }));
 };
@@ -132,6 +150,7 @@ export const mapFeatureDB = {
   converter,
   getFeatureEditor,
   getFeatureEditors,
+  getFeaturesOwnedBy,
   putFeatureEditor,
   deleteFeatureEditor,
   deleteAllFeatureEditors,
