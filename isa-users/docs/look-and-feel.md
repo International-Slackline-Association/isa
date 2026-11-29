@@ -1,14 +1,12 @@
 ---
 type: explanation
 title: "Look and feel"
-description: "Why the ISA account web app looks like SlackMap: the model it follows, title font; decided against: a member card, ISA ID claims."
+description: "What is the ISA account web app's own on top of the ISA look and feel; decided against: a member card, ISA ID claims."
 ---
 
 # Look and feel
 
-The account web app gives the same feeling as SlackMap. [SlackMap's look and feel](/slackmap/docs/look-and-feel.md) is the model, in ISA green.
-
-- Titles are plain Barlow, as in SlackMap, not the brand's Barlow Condensed.
+The account web app follows the [ISA look and feel](/isa-brand/docs/look-and-feel.md).
 
 ## Decided against
 

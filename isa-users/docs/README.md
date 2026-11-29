@@ -13,7 +13,7 @@ Account and authentication management for the ISA. The Cognito user pool is the 
 - Touching the user pool, its clients, or sign-up and email verification: [the user pool](user-pool.md): what may never change
 - Running locally or deploying: [operating](operating.md)
 - What is set up by hand and what other apps rely on: [manual operations](manual-operations.md)
-- Changing how the account web app looks: [look and feel](look-and-feel.md): it follows SlackMap
+- Changing how the account web app looks: [look and feel](look-and-feel.md): what was decided against
 - What is open: [notes](notes.md)
 
 ## From higher scopes

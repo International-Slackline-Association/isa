@@ -50,7 +50,7 @@
   --isa-color-category-hue-violet-dark: #4338CA;
   --isa-color-category-hue-purple-light: #F3E8FF;
   --isa-color-category-hue-purple-dark: #6B21A8;
-  --isa-font-family-heading: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --isa-font-family-heading: Barlow, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --isa-font-family-body: Barlow, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --isa-font-family-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }

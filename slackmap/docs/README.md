@@ -21,7 +21,7 @@ The world slackline map at `slackmap.com`: slackliners document their lines, spo
 - Touching the browser check, the session cookie or the terms: [data access](data-access.md)
 - Touching activations, passes or the activation routes: [activations](activations.md): an anonymous activation must never be tied to a person
 - Giving a partner the map data: [giving an app access](/docs/engineering/app-access-steps.md); what partners are told is the [partners page](/slackmap/web/src/app/pages/Partners/index.tsx), kept true with `/v1` and the files
-- Touching how the web app looks: [look and feel](look-and-feel.md): one coherent look, so a screen uses the theme's parts and never paints its own
+- Touching how the web app looks: [look and feel](look-and-feel.md): what is SlackMap's own on top of the ISA look
 
 ## From higher scopes
 
