@@ -1,21 +1,16 @@
-import { ChangeEvent, MouseEvent, useEffect, useRef, useState } from 'react';
-
-import { uploadData } from 'aws-amplify/storage';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 
 import logoWhite from '../isa-brand/logos/isa-wide/isa-wide-white.svg';
 
-import { User, put } from '../api';
+import { User } from '../api';
 import { navigate } from '../router';
+import { Avatar } from './Avatar';
 import { Icon, IconName } from './Icons';
-import { Spinner } from './Spinner';
 import { showError, showSuccess } from './Toast';
 
 interface Props {
   user: User;
-  refetchUser: () => void;
   path: string;
-  open: boolean;
-  onClose: () => void;
   onSignOut: () => void;
 }
 
@@ -23,6 +18,14 @@ const links: { title: string; href: string; icon: IconName }[] = [
   { title: 'Profile', href: '/user/profile', icon: 'account' },
   { title: 'Certificates', href: '/user/certificates', icon: 'certificate' },
 ];
+
+const apps: { title: string; href: string; icon: IconName }[] = [
+  { title: 'SlackMap', href: 'https://slackmap.com', icon: 'pin' },
+  { title: 'SportHub', href: 'https://slacklinesport.org', icon: 'trophy' },
+  { title: 'SlackData', href: 'https://www.slackdata.org', icon: 'chart' },
+];
+
+const contactHref = `mailto:account@slacklineinternational.org?subject=${encodeURIComponent('ISA Account Contact')}`;
 
 export function Sidebar(props: Props) {
   const followLink = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -32,62 +35,74 @@ export function Sidebar(props: Props) {
   };
 
   return (
-    <>
-      {props.open && <div className="backdrop" onClick={props.onClose} />}
-      <nav className={`sidebar ${props.open ? 'open' : ''}`}>
-        <ProfileHeader user={props.user} refetchUser={props.refetchUser} />
-        <hr />
-        <ul className="nav-links">
-          {links.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className={props.path === link.href ? 'active' : ''}
-                onClick={(e) => followLink(e, link.href)}
-              >
-                <Icon name={link.icon} />
-                {link.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <footer className="sidebar-footer">
-          <a
-            className="sidebar-logo"
-            href="https://www.slacklineinternational.org"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <img alt="International Slackline Association" src={logoWhite} width="100%" />
-          </a>
-          <div className="footer-links">
-            <button className="small-link" onClick={props.onSignOut}>
-              <Icon name="logout" size={16} />
-              Logout
-            </button>
+    <nav className="panel">
+      <a
+        className="panel-logo"
+        href="https://www.slacklineinternational.org"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img alt="International Slackline Association home" src={logoWhite} />
+      </a>
+      <ProfileRow user={props.user} onSignOut={props.onSignOut} />
+      <p className="section-title">Your account</p>
+      <ul className="nav-links">
+        {links.map((link) => (
+          <li key={link.href}>
             <a
-              className="small-link"
-              href={`mailto:account@slacklineinternational.org?subject=${encodeURIComponent('ISA Account Contact')}`}
+              href={link.href}
+              className={props.path === link.href ? 'active' : ''}
+              onClick={(e) => followLink(e, link.href)}
             >
-              <Icon name="email" size={16} />
-              Contact
+              <Icon name={link.icon} size={20} />
+              {link.title}
             </a>
-          </div>
-          <p className="copyright">
-            Copyright © 2022 International Slackline Association. All rights reserved.
-          </p>
-        </footer>
-      </nav>
+          </li>
+        ))}
+      </ul>
+      <p className="section-title">ISA apps</p>
+      <ul className="nav-links apps">
+        {apps.map((app) => (
+          <li key={app.href}>
+            <a href={app.href} target="_blank" rel="noopener noreferrer">
+              <Icon name={app.icon} size={20} />
+              {app.title}
+              <span className="trailing">
+                <Icon name="openInNew" size={16} />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div className="panel-footer">
+        <Footer />
+      </div>
+    </nav>
+  );
+}
+
+export function Footer() {
+  return (
+    <>
+      <div className="footer-links">
+        <a href={contactHref}>Contact</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
+        <a
+          href="https://github.com/International-Slackline-Association/isa"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open source
+        </a>
+      </div>
+      <p className="copyright">© International Slackline Association</p>
     </>
   );
 }
 
-// No HEIC: without it in `accept`, iOS converts photos to JPEG; the server cannot read HEIC.
-const allowedFileTypes = ['image/jpg', 'image/png', 'image/jpeg', 'image/webp'];
-
-function ProfileHeader({ user, refetchUser }: { user: User; refetchUser: () => void }) {
+function ProfileRow({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -99,121 +114,78 @@ function ProfileHeader({ user, refetchUser }: { user: User; refetchUser: () => v
     return () => document.removeEventListener('pointerdown', closeOutside);
   }, [menuOpen]);
 
-  const updatePicture = async (processingBucketKey: string | null) => {
-    setIsUpdating(true);
-    try {
-      await put('user/profilePicture', { processingBucketKey });
-      showSuccess('Saved Changes');
-      refetchUser();
-    } catch {
-      // put shows the error
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-
-  const onFileChosen = async (e: ChangeEvent<HTMLInputElement>) => {
-    const input = e.target;
-    const file = input.files?.[0];
-    input.value = '';
+  const copyId = () => {
     setMenuOpen(false);
-    if (!file) return;
-    if (!allowedFileTypes.includes(file.type)) {
-      showError(`Allowed image types are: ${allowedFileTypes.join(', ')}`);
-      return;
-    }
-    const ext = file.type.split('/')[1];
-    const randomId = Math.random().toString(36).substring(2, 8);
-    const path = `public/isa-users/${user.userId}/${randomId}.${ext}`;
-    setIsUpdating(true);
-    try {
-      await uploadData({ path, data: file, options: { contentType: file.type } }).result;
-    } catch (error) {
-      console.error(error);
-      setIsUpdating(false);
-      showError('Uploading failed for unknown reason: Try with a smaller image file please');
-      return;
-    }
-    await updatePicture(path);
+    navigator.clipboard.writeText(user.userId).then(
+      () => showSuccess('ISA ID copied'),
+      (error) => {
+        console.error(error);
+        showError(`Could not copy. Your ISA ID: ${user.userId}`);
+      },
+    );
   };
-
-  const pictureUrl = user.profilePictureS3Key
-    ? `https://images.slacklineinternational.org/${user.profilePictureS3Key}`
-    : undefined;
 
   return (
-    <div className="profile-header">
-      <div className="profile-row">
-        <div className="avatar-menu" ref={menuRef}>
-          <button
-            className="avatar"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-haspopup="true"
-            aria-expanded={menuOpen}
-            aria-label="Profile picture"
-            disabled={isUpdating}
-          >
-            {isUpdating ? (
-              <Spinner />
-            ) : pictureUrl ? (
-              <img alt="Profile" src={pictureUrl} />
-            ) : (
-              `${user.name?.substring(0, 1) ?? ''} ${user.surname?.substring(0, 1) ?? ''}`
-            )}
-          </button>
-          {menuOpen && (
-            <ul className="menu">
+    <div className="profile-row">
+      <Avatar user={user} />
+      <div className="profile-row-text">
+        <span className="profile-row-name">
+          {user.name} {user.surname}
+        </span>
+        <span className="mono">{user.userId}</span>
+      </div>
+      <div className="menu-anchor" ref={menuRef}>
+        <button
+          className="icon-button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-haspopup="true"
+          aria-expanded={menuOpen}
+          aria-label="Account"
+        >
+          <Icon name="more" size={20} />
+        </button>
+        {menuOpen && (
+          <>
+            <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />
+            <ul className="menu end sheet">
               <li>
-                <label>
-                  <Icon name="image" size={20} />
-                  Upload Profile Picture
-                  <input
-                    type="file"
-                    accept={allowedFileTypes.join(', ')}
-                    onChange={onFileChosen}
-                    hidden
-                  />
-                </label>
+                <button onClick={copyId}>
+                  <Icon name="copy" size={18} />
+                  Copy ISA ID
+                </button>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    updatePicture(null);
-                  }}
-                >
-                  <Icon name="delete" size={20} />
-                  Remove Profile Picture
+                <a href={contactHref} onClick={() => setMenuOpen(false)}>
+                  <Icon name="email" size={18} />
+                  Contact ISA
+                </a>
+              </li>
+              {apps.map((app) => (
+                <li key={app.href} className="menu-app">
+                  <a
+                    href={app.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <Icon name={app.icon} size={18} />
+                    Open {app.title}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <hr />
+              </li>
+              <li>
+                <button onClick={onSignOut}>
+                  <Icon name="logout" size={18} />
+                  Sign out
                 </button>
               </li>
             </ul>
-          )}
-        </div>
-        <div className="profile-name">
-          <span>{user.name}</span>
-          <span>{user.surname}</span>
-        </div>
+          </>
+        )}
       </div>
-      <div className="isa-id">
-        ISA ID: <b>{user.userId}</b>
-        <button
-          className="icon-button"
-          title="Copy to clipboard"
-          aria-label="Copy ISA ID"
-          onClick={() => navigator.clipboard.writeText(user.userId)}
-        >
-          <Icon name="copy" size={16} />
-        </button>
-      </div>
-      {user.createdDateTime && (
-        <div className="isa-id">
-          Member since{' '}
-          {new Date(user.createdDateTime).toLocaleDateString(undefined, {
-            year: 'numeric',
-            month: 'long',
-          })}
-        </div>
-      )}
     </div>
   );
 }

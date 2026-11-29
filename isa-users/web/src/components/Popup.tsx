@@ -7,7 +7,7 @@ export function Popup(props: { title: string; buttonClassName?: string; children
   return (
     <>
       <button
-        className={props.buttonClassName ?? 'text-button'}
+        className={props.buttonClassName ?? 'button text'}
         onClick={() => dialogRef.current?.showModal()}
       >
         {props.title}

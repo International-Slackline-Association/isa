@@ -33,7 +33,7 @@ export function Toast() {
   if (!message) return null;
   return (
     <div className={`toast ${message.kind}`} role="alert">
-      <Icon name={message.kind === 'error' ? 'error' : 'check'} />
+      <Icon name={message.kind === 'error' ? 'error' : 'check'} size={20} />
       <span>{message.text}</span>
       <button className="icon-button" onClick={() => set(null)} aria-label="Close">
         <Icon name="close" size={20} />

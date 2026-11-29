@@ -12,7 +12,7 @@ The world slackline map at `slackmap.com`: slackliners document their lines, spo
 
 - Before any change: [the vision](/slackmap/README.md): simplicity is the first principle
 - Running it locally, changing the table or the buckets, or setting up a new stage: [operating](operating.md)
-- Working on or with test.slackmap.com: [the test stage](test-stage.md): it differs from prod on purpose
+- Working on or with test.slackmap.com, or looking at the running app as an agent: [the test stage](test-stage.md): it differs from prod on purpose
 - What is set up by hand and what other apps rely on: [manual operations](manual-operations.md)
 - Querying or adding to the table: [table design](table-design.md)
 - Working on the communities map or groups: [communities](communities.md)

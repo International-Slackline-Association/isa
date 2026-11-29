@@ -1,11 +1,9 @@
-import { ComponentType, useEffect, useState } from 'react';
-
-import logoWhite from './isa-brand/logos/isa-wide/isa-wide-white.svg';
+import { ComponentType, useEffect } from 'react';
 
 import { User, useFetch } from './api';
 import { useAuth } from './auth';
-import { Icon } from './components/Icons';
-import { Sidebar } from './components/Sidebar';
+import { Contours } from './components/Contours';
+import { Footer, Sidebar } from './components/Sidebar';
 import { Spinner } from './components/Spinner';
 import { Toast } from './components/Toast';
 import { VerifyEmailBanner } from './components/VerifyEmailBanner';
@@ -40,10 +38,7 @@ function AccountApp() {
       {auth.state === 'loading' ? (
         <FullPageSpinner />
       ) : auth.state === 'signedOut' ? (
-        <>
-          <Topbar />
-          <SignIn onSignIn={auth.signIn} />
-        </>
+        <SignIn onSignIn={auth.signIn} />
       ) : (
         <SignedIn onSignOut={auth.signOut} />
       )}
@@ -55,55 +50,33 @@ function AccountApp() {
 function SignedIn({ onSignOut }: { onSignOut: () => void }) {
   const { data: user, refetch } = useFetch<User>('user/details');
   const path = usePath();
-  const [menuOpen, setMenuOpen] = useState(false);
   const Page = pages[path];
 
   useEffect(() => {
     if (!Page) navigate('/user/profile', { replace: true });
   }, [Page]);
 
-  useEffect(() => setMenuOpen(false), [path]);
-
   if (!user?.email || !Page) return <FullPageSpinner />;
 
   return (
-    <div className="layout">
-      <Topbar onMenu={() => setMenuOpen((open) => !open)} />
-      <Sidebar
-        user={user}
-        refetchUser={refetch}
-        path={path}
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onSignOut={onSignOut}
-      />
+    <>
+      <Contours />
+      <Sidebar user={user} path={path} onSignOut={onSignOut} />
       <main className="page">
         <VerifyEmailBanner />
         <Page user={user} refetchUser={refetch} />
+        <footer className="page-footer">
+          <Footer />
+        </footer>
       </main>
-    </div>
-  );
-}
-
-function Topbar({ onMenu }: { onMenu?: () => void }) {
-  return (
-    <header className="topbar">
-      <a href="https://www.slacklineinternational.org" target="_blank" rel="noopener noreferrer">
-        <img alt="International Slackline Association" src={logoWhite} height="32" />
-      </a>
-      {onMenu && (
-        <button className="icon-button" onClick={onMenu} aria-label="Menu">
-          <Icon name="menu" />
-        </button>
-      )}
-    </header>
+    </>
   );
 }
 
 function FullPageSpinner() {
   return (
     <div className="full-page-spinner">
-      <Spinner size={64} />
+      <Spinner size={48} />
     </div>
   );
 }

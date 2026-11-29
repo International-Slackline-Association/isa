@@ -40,7 +40,7 @@ export function VerifyEmailBanner() {
           <span>
             Your email <b>{email}</b> is not verified. Without it you cannot reset your password.
           </span>
-          <button className="button outlined" onClick={send} disabled={state === 'sending'}>
+          <button className="button small" onClick={send} disabled={state === 'sending'}>
             Send verification email
           </button>
         </>
