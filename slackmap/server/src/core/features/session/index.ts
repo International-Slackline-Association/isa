@@ -5,9 +5,11 @@ import { logger } from '../../logger';
 import { dataUrl, webDomain } from '../../domain';
 
 const tableName = process.env.SLACKMAP_SESSIONS_TABLE_NAME as string;
-const sessionSeconds = 12 * 60 * 60;
+const sessionSeconds = 30 * 24 * 60 * 60;
+// What the partners page promises.
+const appSessionSeconds = 12 * 60 * 60;
 // The busiest real visitor made 103 API calls in a day and 25 in a minute.
-const callsPerSession = 600;
+const callsPerSessionPerDay = 600;
 // Generous, because mobile networks put many people behind one IP.
 const sessionsPerNetworkPerHour = 20;
 // A session also opens the API, so a partner cannot take sessions without end to sweep it.
@@ -69,8 +71,8 @@ const verifyTurnstile = async (token: string, ip: string | undefined) => {
 };
 
 // The same cookies a browser gets, which data. checks by their signature alone.
-const signedCookies = (now: number) => {
-  const expiresAt = now + sessionSeconds;
+const signedCookies = (now: number, seconds: number) => {
+  const expiresAt = now + seconds;
   const policy = JSON.stringify({
     Statement: [
       {
@@ -86,7 +88,7 @@ const signedCookies = (now: number) => {
   };
   const cookies = cookieNames.map(
     (name) =>
-      `${name}=${values[name]}; Domain=${webDomain}; Path=/; Max-Age=${sessionSeconds}; Secure; HttpOnly; SameSite=Lax`,
+      `${name}=${values[name]}; Domain=${webDomain}; Path=/; Max-Age=${seconds}; Secure; HttpOnly; SameSite=Lax`,
   );
   return { cookies, values, expiresAt };
 };
@@ -98,15 +100,19 @@ export const issueAppSession = async (clientId: string) => {
   if ((await count(`app:${clientId}:${day}`, (day + 2) * 86400)) > sessionsPerAppPerDay) {
     throw new Error('TooManyRequests: Too many sessions for this app today');
   }
-  return signedCookies(now);
+  return signedCookies(now, appSessionSeconds);
 };
 
-export const issueSession = async (token: unknown, headers: Record<string, string | undefined>) => {
+export const issueSession = async (
+  token: unknown,
+  headers: Record<string, string | undefined>,
+  signedIn: boolean,
+) => {
   const ip = viewerIp(headers);
   const now = Math.floor(Date.now() / 1000);
   // Local dev, through its proxy, holds the origin secret instead of passing the check.
   const isDev = Boolean(headers['x-dev-key']) && headers['x-dev-key'] === process.env.ORIGIN_SECRET;
-  if (!isDev) {
+  if (!isDev && !signedIn) {
     if (typeof token !== 'string' || !token) throw new Error('Validation: token is required');
     if (!(await verifyTurnstile(token, ip))) throw new Error('Forbidden: Browser check failed');
   }
@@ -119,7 +125,7 @@ export const issueSession = async (token: unknown, headers: Record<string, strin
     }
   }
 
-  return signedCookies(now);
+  return signedCookies(now, sessionSeconds);
 };
 
 const parseCookies = (header: string | undefined) =>
@@ -150,6 +156,7 @@ export const checkSession = async (headers: Record<string, string | undefined>):
   }
   if (!(expiresAt > Date.now() / 1000)) return 'expired';
 
-  const calls = await count(`session:${hash(signature)}`, expiresAt);
-  return calls > callsPerSession ? 'overLimit' : 'valid';
+  const day = Math.floor(Date.now() / 1000 / 86400);
+  const calls = await count(`session:${hash(signature)}:${day}`, (day + 2) * 86400);
+  return calls > callsPerSessionPerDay ? 'overLimit' : 'valid';
 };

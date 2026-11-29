@@ -1,3 +1,4 @@
+import { fetchAuthSession } from 'aws-amplify/auth';
 import { useEffect, useState } from 'react';
 
 import { apiBaseUrl, domain, sessionRequired } from 'app/api/constants';
@@ -114,14 +115,25 @@ export const showSessionFailure = () => {
   overlay(`SlackMap couldn't start. Make sure cookies are allowed for ${domain}, then reload the page.`);
 };
 
-const startSession = async () => {
-  const token = await getToken();
-  const response = await fetch(sessionUrl, {
+const requestSession = (body: Record<string, string>, idToken?: string) =>
+  fetch(sessionUrl, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token }),
+    headers: {
+      'Content-Type': 'application/json',
+      ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+    },
+    body: JSON.stringify(body),
   });
+
+const startSession = async () => {
+  const idToken = await fetchAuthSession()
+    .then((session) => session.tokens?.idToken?.toString())
+    .catch(() => undefined);
+  let response = idToken ? await requestSession({}, idToken) : undefined;
+  if (!response || (!response.ok && response.status !== 429)) {
+    response = await requestSession({ token: await getToken() });
+  }
   if (!response.ok) throw new Error(`session ${response.status}`);
   const { expiresAt } = (await response.json()) as { expiresAt: number };
   writeExpiry(expiresAt);
