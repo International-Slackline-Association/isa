@@ -49,7 +49,8 @@ export class DataStack extends Stack {
           new backup.BackupPlanRule({
             ruleName: 'Monthly',
             scheduleExpression: events.Schedule.cron({ minute: '0', hour: '5', day: '1' }),
-            deleteAfter: Duration.days(365),
+            // Proves what the map held and when, should a copy of the map data turn up elsewhere.
+            deleteAfter: Duration.days(730),
           }),
         ],
       });

@@ -23,7 +23,7 @@ export const TermsPage = () => (
       <Typography variant="h4" component="h1" gutterBottom>
         Terms of use and data use policy
       </Typography>
-      <Typography variant="caption">Effective 20 November 2026</Typography>
+      <Typography variant="caption">Effective 30 November 2026</Typography>
 
       <Section title="Who we are">
         <P>
@@ -57,12 +57,15 @@ export const TermsPage = () => (
             </Typography>
           </li>
           <li>
-            <Typography variant="body2">download or copy the map data in bulk;</Typography>
+            <Typography variant="body2">
+              download or copy the map data in bulk, or a large part of it in many small steps;
+            </Typography>
           </li>
           <li>
             <Typography variant="body2">
-              republish, mirror or redistribute the map data, or use it in another app, website,
-              service or internal system;
+              republish, mirror or redistribute the map data, or use it, including what you looked up
+              on SlackMap, in another app, map, website, dataset, service or internal system, free or
+              paid;
             </Typography>
           </li>
           <li>
