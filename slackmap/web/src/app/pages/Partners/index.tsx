@@ -209,7 +209,8 @@ export const PartnersPage = () => (
             <b>Lines, spots and guides only.</b> The community groups are not part of API access.
           </Item>
           <Item>
-            <b>Name your application</b> in every request, so we can tell your requests apart.
+            <b>Name your application</b> in every request, so we can tell your requests apart. You
+            choose the name; keep it the same in every request.
           </Item>
           <Item>
             <b>Know the limits of the data.</b> Slackliners report rigged lines themselves and are free
@@ -251,6 +252,11 @@ export const PartnersPage = () => (
 
       <Section id="fetching" title="Fetching a file">
         <P>
+          The map data is free for every person using slackmap.com, without an account; programs need
+          permission. So the files are opened by a session, not by your credentials directly: a person
+          gets one in the browser, your application gets one with its token.
+        </P>
+        <P>
           Your application signs in with its credentials, opens a session, and then downloads the files
           with that session. Keep the client secret on your server; never put it in a browser or a
           mobile app.
@@ -269,8 +275,8 @@ export const PartnersPage = () => (
         </P>
 
         <P>
-          <b>2. Open a session</b> with the token, sending your application's name as the{' '}
-          <code>User-Agent</code>:
+          <b>2. Open a session</b> with the token, sending the name you chose for your application as
+          the <code>User-Agent</code>:
         </P>
         <Code>
           {`curl -X POST -H "Authorization: Bearer $ACCESS_TOKEN" \\
@@ -281,6 +287,10 @@ export const PartnersPage = () => (
           The answer holds <code>cookieHeader</code> and <code>expiresAt</code>, the time the session
           ends in Unix seconds. A session lasts 12 hours, and an application can open at most 24
           sessions a day, so reuse a session until it expires.
+        </P>
+        <P>
+          The same cookies also arrive as <code>Set-Cookie</code> headers. A client that keeps cookies
+          can use those and ignore <code>cookieHeader</code>, which is a copy for clients that do not.
         </P>
 
         <P>
