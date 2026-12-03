@@ -15,4 +15,4 @@ The map data is valuable: free for actual humans; scripters need permission.
 - **Nothing more without asking.** No further defence against scraping is added unless asked for.
 - **Terms and contributor agreement are standard texts.** SlackMap is free and not critical, so keep them simple.
 - **No safety-critical use.** This clause in the terms stays generic. Only safety-critical use is named, with navigation and aviation as examples, because a warning counts where it addresses the risk; no list of individual cases.
-- **A general data source.** SlackMap stays a general data source: third parties may agree with ISA to collect the line data.
+- **A general data source.** SlackMap stays a general data source: third parties may agree with ISA to collect the line data. Access is free and ISA trusts the case a partner gives; how it uses the data is not ISA's responsibility, aviation included.
