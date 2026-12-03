@@ -280,6 +280,31 @@ const clients: Omit<cognito.CfnUserPoolClientProps, 'userPoolId'>[] = [
     preventUserExistenceErrors: 'ENABLED',
     enableTokenRevocation: true,
   },
+  {
+    generateSecret: true,
+    callbackUrLs: ['https://51.255.42.61/'],
+    enablePropagateAdditionalUserContextData: false,
+    idTokenValidity: 60,
+    authSessionValidity: 3,
+    allowedOAuthScopes: ['email', 'openid'],
+    tokenValidityUnits: {
+      idToken: 'minutes',
+      accessToken: 'minutes',
+      refreshToken: 'days',
+    },
+    readAttributes: ['email', 'email_verified'],
+    allowedOAuthFlowsUserPoolClient: true,
+    supportedIdentityProviders: ['COGNITO'],
+    clientName: 'safehigh',
+    allowedOAuthFlows: ['code'],
+    explicitAuthFlows: ['ALLOW_REFRESH_TOKEN_AUTH'],
+    logoutUrLs: ['https://51.255.42.61/'],
+    accessTokenValidity: 60,
+    refreshTokenValidity: 90,
+    writeAttributes: [],
+    preventUserExistenceErrors: 'ENABLED',
+    enableTokenRevocation: true,
+  },
 ];
 
 export class IdentityStack extends Stack {
