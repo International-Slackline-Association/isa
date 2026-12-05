@@ -55,6 +55,7 @@ export const apps: Record<string, string[]> = {
   slackmap: ['isa-users/users.get'],
   sporthub: ['isa-tools/documents.sign', 'isa-users/users.get'],
   'hughes-aerospace': ['slackmap/data.read'],
+  flightrecord: ['slackmap/data.read'],
   'isa-users': [
     'isa-tools/certificates.list',
     'isa-tools/certificates.generate',
