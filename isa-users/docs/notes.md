@@ -6,5 +6,5 @@ description: "Open work in isa-users: SportHub's move to the users API for profi
 
 # ISA users: open
 
-- SportHub's profile edits move to `PATCH /v1/users`; then its table access is removed.
+- SportHub's profile edits move to `PATCH /v1/users` ([SportHub#195](https://github.com/International-Slackline-Association/SportHub/issues/195)); then its table access is removed.
 - SafeHigh's callback and logout URL is its server's IP for now; it changes later.
