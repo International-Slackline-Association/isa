@@ -127,3 +127,44 @@ export const claimVerificationEmail = async (userId: string, day: string, max: n
     ))
   );
 };
+
+// Only the given fields are written, so a concurrent change to other fields is never overwritten.
+export const updateUserFields = async (
+  userId: string,
+  set: Partial<DDBUserDetailItem>,
+  remove: (keyof DDBUserDetailItem)[],
+) => {
+  const names: Record<string, string> = {};
+  const values: Record<string, unknown> = {};
+  const setParts = Object.entries(set).map(([field, value], i) => {
+    names[`#s${i}`] = field;
+    values[`:s${i}`] = value;
+    return `#s${i} = :s${i}`;
+  });
+  const removeParts = remove.map((field, i) => {
+    names[`#r${i}`] = field;
+    return `#r${i}`;
+  });
+  const expression = [
+    setParts.length ? `SET ${setParts.join(', ')}` : '',
+    removeParts.length ? `REMOVE ${removeParts.join(', ')}` : '',
+  ].join(' ');
+
+  return ddb
+    .send(
+      new UpdateCommand({
+        TableName: TABLE_NAME,
+        Key: key({ userId }),
+        UpdateExpression: expression,
+        ConditionExpression: 'attribute_exists(PK)',
+        ExpressionAttributeNames: names,
+        ExpressionAttributeValues: Object.keys(values).length ? values : undefined,
+        ReturnValues: 'ALL_NEW',
+      }),
+    )
+    .then((data) => attrsToItem(data.Attributes as DDBUserDetailAttrs))
+    .catch((error: Error) => {
+      if (error.name === 'ConditionalCheckFailedException') return null;
+      throw error;
+    });
+};

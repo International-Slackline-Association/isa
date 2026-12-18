@@ -1,7 +1,7 @@
 ---
 type: explanation
 title: "How apps reach ISA services"
-description: "How ISA apps, in the monorepo or outside it, call ISA services such as isa-users and isa-tools: each app's own client, one OAuth scope per endpoint, the one access list in isa-users, generic endpoints, the full user profile, users reading their own data, API keys."
+description: "How ISA apps, in the monorepo or outside it, call ISA services such as isa-users and isa-tools: each app's own client, one OAuth scope per endpoint, the one access list in isa-users, generic endpoints, the full user profile, apps changing a user's profile, users reading their own data, API keys."
 related: [app-access-steps.md]
 ---
 
@@ -14,6 +14,8 @@ The goal is not to hide data such as user emails, nor to segregate users so they
 The access list is one, in isa-users, across every service: the user pool is ISA's sign-in, each service defines its own scopes, and one place says which app may call what. A list per service, with a client per app in each, was considered and not taken.
 
 isa-users' user endpoint returns the full profile: a narrower endpoint per purpose was considered and not taken.
+
+An app may also change a user's profile details: isa-users' profile is the source, and an app writes through to it. Never the email, which is the sign-in. Who on the app's side may change whom is the app's; its admins changing other users' profiles is accepted.
 
 API keys were considered and rejected.
 

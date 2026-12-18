@@ -1,6 +1,6 @@
 // pnpm run build && pnpm run invoke api GET /user/details --sub <cognito sub> --username <cognito username> --email <email>
 // pnpm run invoke api GET /verify/confirm-email?token=x
-// pnpm run invoke api GET /v1/users?ids=a,b --client <app client id>   another app's client-credentials call
+// pnpm run invoke api GET /v1/users?ids=a,b --client <app client id> [--scope <full scope names>]   another app's client-credentials call
 // Calls the built api handler like API Gateway would. Without --sub/--username/--email/--client there are no authorizer claims,
 // as on the /verify resource. Only the api handler is invocable here; the cognito trigger takes a Cognito event.
 import { createRequire } from 'node:module';
@@ -15,6 +15,7 @@ const { values, positionals } = parseArgs({
     username: { type: 'string' },
     email: { type: 'string' },
     client: { type: 'string' },
+    scope: { type: 'string', default: 'isa-users/users.get' },
   },
 });
 const [name, method, target] = positionals;
@@ -38,7 +39,7 @@ if (values.data !== undefined && !Object.keys(headers).some((h) => h.toLowerCase
 const query = Object.fromEntries(url.searchParams);
 
 const claims = values.client
-  ? { sub: values.client, client_id: values.client, token_use: 'access', scope: 'isa-users/users.get' }
+  ? { sub: values.client, client_id: values.client, token_use: 'access', scope: values.scope }
   : { sub: values.sub, 'cognito:username': values.username, email: values.email };
 const hasClaims = Object.values(claims).some((value) => value !== undefined);
 
