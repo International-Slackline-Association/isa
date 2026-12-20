@@ -23,6 +23,7 @@ import {
 
 import { getActivePoints, useMapDataVersion } from 'app/api/geojson-data';
 import { useInfoDialog } from 'app/components/Dialogs/useInfoDialog';
+import { EmbedCode } from 'app/components/EmbedFrame/EmbedCode';
 import { InstallButton, InstallHint } from 'app/components/InstallApp';
 import { useSessionReady } from 'app/session';
 import { selectIsUserSignedIn } from 'app/slices/app/selectors';
@@ -93,6 +94,13 @@ const PanelFooter = () => {
           onClick={() => showInfoDialog({ title: 'FAQ', description: <FAQ /> })}
         >
           FAQ
+        </Link>
+        <Link
+          component="button"
+          sx={linkSx}
+          onClick={() => showInfoDialog({ title: 'Embed this map', description: <EmbedCode /> })}
+        >
+          Embed
         </Link>
         <Link sx={linkSx} href="mailto:slackmap@slacklineinternational.org?subject=Slackmap%20Contact">
           Contact

@@ -129,6 +129,16 @@ export const PartnersPage = () => (
         application.
       </P>
 
+      <Section id="embed" title="Only showing the map on your website?">
+        <P>
+          No request is needed: embed it. Open the map on SlackMap where you want it, a region, a country
+          or the communities map, and choose <b>Embed</b> at the bottom of the side panel for the code. Or
+          add <b>#embed</b> to the end of the map's address and use that in an iframe. The embedded map stays live,
+          and a click on a line, spot or group opens it on SlackMap.
+        </P>
+        <Code>{`<iframe src="https://slackmap.com/communities/country/ch#embed" width="100%" height="480" style="border:0" loading="lazy" title="SlackMap"></iframe>`}</Code>
+      </Section>
+
       <Part id="api-access" title="Part 1: How API access works" />
 
       <Section id="who" title="Who can request access">

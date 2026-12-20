@@ -18,7 +18,7 @@ The world slackline map at `slackmap.com`: slackliners document their lines, spo
 - Working on the communities map or groups: [communities](communities.md)
 - Touching how shared links display or what search engines see, or the pages CloudFront sends to the API: [link previews and search engines](link-previews.md)
 - Answering a usage question: [usage analytics](usage-analytics.md)
-- Touching the browser check, the session cookie or the terms: [data access](data-access.md)
+- Touching the browser check, the session cookie, the embed or the terms: [data access](data-access.md)
 - Touching activations, passes or the activation routes: [activations](activations.md): an anonymous activation must never be tied to a person
 - Giving a partner the map data: [giving an app access](/docs/engineering/app-access-steps.md); what partners are told is the [partners page](/slackmap/web/src/app/pages/Partners/index.tsx), kept true with `/v1` and the files
 - Touching how the web app looks: [look and feel](look-and-feel.md): what is SlackMap's own on top of the ISA look

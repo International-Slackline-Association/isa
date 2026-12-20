@@ -1,11 +1,12 @@
 import { Box, Typography, darken } from '@mui/material';
 
+import { isEmbed } from 'app/embed';
 import { appColors } from 'styles/theme/colors';
 
 import { MAP_PADDING_RIGHT_FOR_FEATURE_CARD } from '../constants';
 
 export const MapLoadingPlaceholder = (props: { pad?: boolean }) => {
-  const rightPadding = props.pad ? `${MAP_PADDING_RIGHT_FOR_FEATURE_CARD}px` : undefined;
+  const rightPadding = props.pad && !isEmbed ? `${MAP_PADDING_RIGHT_FOR_FEATURE_CARD}px` : undefined;
   return (
     <Box
       sx={{

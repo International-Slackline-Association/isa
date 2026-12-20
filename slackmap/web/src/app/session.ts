@@ -2,11 +2,13 @@ import { fetchAuthSession } from 'aws-amplify/auth';
 import { useEffect, useState } from 'react';
 
 import { apiBaseUrl, domain, sessionRequired } from 'app/api/constants';
+import { isEmbed } from 'app/embed';
 
 // Public.
 const turnstileSiteKey = '0x4AAAAAAGDecDHSrTlBoDNO';
 const sessionUrl = `${apiBaseUrl}/session`;
 const expiryStorageKey = 'slackmapSessionExpiresAt';
+const embedStorageKey = 'slackmapEmbedSession';
 // Renew a little before the cookie runs out, so a request never races its expiry.
 const renewMarginSeconds = 30 * 60;
 
@@ -20,9 +22,19 @@ declare global {
   }
 }
 
+type EmbedSession = { expiresAt: number; policy: string; signature: string; keyPairId: string };
+
 // Kept in memory too, so a browser without storage still checks once per page load.
 let knownExpiry = 0;
+let embedSession: EmbedSession | undefined;
+const readEmbedSession = () => {
+  try {
+    embedSession ??= JSON.parse(localStorage.getItem(embedStorageKey) ?? 'null') ?? undefined;
+  } catch {}
+  return embedSession;
+};
 const readExpiry = () => {
+  if (isEmbed) return readEmbedSession()?.expiresAt ?? 0;
   try {
     return Math.max(knownExpiry, Number(localStorage.getItem(expiryStorageKey)) || 0);
   } catch {
@@ -35,6 +47,23 @@ const writeExpiry = (expiresAt: number) => {
     localStorage.setItem(expiryStorageKey, String(expiresAt));
   } catch {}
 };
+const writeEmbedSession = (session: EmbedSession) => {
+  embedSession = session;
+  try {
+    localStorage.setItem(embedStorageKey, JSON.stringify(session));
+  } catch {}
+};
+
+// Browsers drop an embedded page's cookies to other sites, so the embed carries its session in the URL,
+// which CloudFront takes as a signed URL.
+export const withSession = (url: string) => {
+  const session = isEmbed && readEmbedSession();
+  if (!session) return url;
+  // Appended as they are: CloudFront's base64 is URL-safe, and URLSearchParams would encode its ~ as %7E.
+  const query = `Policy=${session.policy}&Signature=${session.signature}&Key-Pair-Id=${session.keyPairId}`;
+  return `${url}${url.includes('?') ? '&' : '?'}${query}`;
+};
+
 const hasSession = () => !sessionRequired || readExpiry() - renewMarginSeconds > Date.now() / 1000;
 
 const loadTurnstile = () =>
@@ -112,10 +141,14 @@ let failureShown = false;
 export const showSessionFailure = () => {
   if (failureShown) return;
   failureShown = true;
-  overlay(`SlackMap couldn't start. Make sure cookies are allowed for ${domain}, then reload the page.`);
+  overlay(
+    isEmbed
+      ? `SlackMap couldn't start here. Reload the page or open ${domain}.`
+      : `SlackMap couldn't start. Make sure cookies are allowed for ${domain}, then reload the page.`,
+  );
 };
 
-const requestSession = (body: Record<string, string>, idToken?: string) =>
+const requestSession = (body: Record<string, string | boolean>, idToken?: string) =>
   fetch(sessionUrl, {
     method: 'POST',
     credentials: 'include',
@@ -126,7 +159,15 @@ const requestSession = (body: Record<string, string>, idToken?: string) =>
     body: JSON.stringify(body),
   });
 
+const startEmbedSession = async () => {
+  const host = document.referrer ? new URL(document.referrer).origin : undefined;
+  const response = await requestSession({ token: await getToken(), embed: true, ...(host ? { host } : {}) });
+  if (!response.ok) throw new Error(`session ${response.status}`);
+  writeEmbedSession((await response.json()) as EmbedSession);
+};
+
 const startSession = async () => {
+  if (isEmbed) return startEmbedSession();
   const idToken = await fetchAuthSession()
     .then((session) => session.tokens?.idToken?.toString())
     .catch(() => undefined);

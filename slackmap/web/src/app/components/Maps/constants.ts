@@ -1,5 +1,6 @@
 import type { FogSpecification as Fog } from 'mapbox-gl';
 import { dataBaseUrl } from 'app/api/constants';
+import { withSession } from 'app/session';
 import { appColors } from 'styles/theme/colors';
 
 export const MAPBOX_TOKEN = import.meta.env.VITE_APP_SLACKMAP_MAPBOX_TOKEN;
@@ -12,7 +13,7 @@ export const defaultMapSettings = {
   // The map data needs the session cookie, which a cross-origin request only sends when asked to.
   transformRequest: (url: string) =>
     url.startsWith(`${dataBaseUrl}/`)
-      ? { url, credentials: 'include' as const }
+      ? { url: withSession(url), credentials: 'include' as const }
       : { url },
   fog: {
     'horizon-blend': 0.05,

@@ -15,11 +15,13 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 
 import { AppPanel } from './components/AppPanel';
 import { ContributorAgreementDialog } from './components/ContributorAgreement';
+import { EmbedFrame } from './components/EmbedFrame';
 import { withErrorBoundry } from './components/ErrorBoundary';
 import { refillPasses } from './components/LineActivation/passes';
 import { MaintenancePage } from './components/MaintenancePage';
 import { PageHeadReset } from './components/PageItemCard';
 import { SignInReturn } from './signIn';
+import { isEmbed } from './embed';
 
 const CreateGroupPage = lazy(() => import('./pages/Create/Group').then((m) => ({ default: m.CreateGroupPage })));
 const GroupEditPage = lazy(() => import('./pages/Group/GroupEditPage').then((m) => ({ default: m.GroupEditPage })));
@@ -86,6 +88,18 @@ export function App() {
       />
       {import.meta.env.VITE_APP_MAINTENANCE_MODE === 'true' ? (
         <MaintenancePage />
+      ) : isEmbed ? (
+        <BrowserRouter>
+          <PageHeadReset />
+          <EmbedFrame>
+            <Suspense fallback={null}>
+              <Routes>
+                <Route path="/communities/*" element={<CommunitiesPage />} />
+                <Route path="*" element={<SlacklineMapPage />} />
+              </Routes>
+            </Suspense>
+          </EmbedFrame>
+        </BrowserRouter>
       ) : (
         <BrowserRouter>
           <PageHeadReset />

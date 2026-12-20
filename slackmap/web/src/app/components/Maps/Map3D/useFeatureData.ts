@@ -4,16 +4,16 @@ import type { FeatureCollection, LineString } from 'geojson';
 
 import { geoJsonURL } from 'app/api/constants';
 import { useMapDataVersion, versionedUrl } from 'app/api/geojson-data';
-import { ensureSession, showSessionFailure, useSessionReady } from 'app/session';
+import { ensureSession, showSessionFailure, useSessionReady, withSession } from 'app/session';
 
 import type { FeatureData } from './engine/features';
 
 const fetchGeoJson = async (url: string): Promise<FeatureCollection> => {
   await ensureSession();
-  let response = await fetch(url, { credentials: 'include' });
+  let response = await fetch(withSession(url), { credentials: 'include' });
   if (response.status === 403) {
     await ensureSession(true);
-    response = await fetch(url, { credentials: 'include' });
+    response = await fetch(withSession(url), { credentials: 'include' });
     if (response.status === 403) showSessionFailure();
   }
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);

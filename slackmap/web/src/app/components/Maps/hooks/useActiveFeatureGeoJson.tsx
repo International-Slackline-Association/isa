@@ -3,6 +3,7 @@ import { MapRef } from 'react-map-gl/mapbox';
 
 import { FeatureCollection } from 'geojson';
 import { usePanelInset } from 'app/components/AppPanel/panelInset';
+import { isEmbed } from 'app/embed';
 import { useMediaQuery } from 'utils/hooks/useMediaQuery';
 
 import { MAP_PADDING_RIGHT_FOR_FEATURE_CARD, mapPaddingBottomForFeatureSheet } from '../constants';
@@ -25,11 +26,11 @@ export const useActiveFeatureGeoJson = (
 
   useEffect(() => {
     if (activeFeatureGeoJson) {
-      const rightPadding = isDesktop ? MAP_PADDING_RIGHT_FOR_FEATURE_CARD : 0;
+      const rightPadding = isDesktop && !isEmbed ? MAP_PADDING_RIGHT_FOR_FEATURE_CARD : 0;
       const padding = {
         top: 0,
         left: leftPadding,
-        bottom: isDesktop ? 0 : mapPaddingBottomForFeatureSheet(),
+        bottom: isDesktop || isEmbed ? 0 : mapPaddingBottomForFeatureSheet(),
         right: rightPadding,
       };
       const current = mapRef.current?.getPadding();

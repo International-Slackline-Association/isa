@@ -1,7 +1,7 @@
 ---
 type: how-to
 title: "Usage analytics"
-description: "How to answer questions about slackmap usage on demand: the API request log and the CloudFront access logs of data.slackmap.com and images.slackmap.com, their fields, and what they answer with CloudWatch Logs Insights (consumers, countries, networks, routes, signed-in users, sessions, errors)."
+description: "How to answer questions about slackmap usage on demand: the API request log and the CloudFront access logs of data.slackmap.com and images.slackmap.com, their fields, and what they answer with CloudWatch Logs Insights (consumers, embedding sites, countries, networks, routes, signed-in users, sessions, errors)."
 ---
 
 # Usage analytics
@@ -31,6 +31,7 @@ Both keep 180 days and hold no IP addresses. The anonymous activation routes' `R
 - How often a partner downloads: the user agent it sends, in the CDN log.
 - Scripts and scrapers: a cloud provider's `asn`, or a non-browser user agent.
 - Who holds a session: `session` on the API line; sessions opened by sign-in instead of the browser check: `POST /session` lines with an `isaId`; calls that skipped CloudFront: `viaCloudFront` false.
+- Which sites embed the map: `Embed session` lines, `host`.
 - Countries over time, route popularity and latency, errors by route, signed-in users (`isaId`) per week, partner calls (`appClientId`).
 
 Counts are approximate: CloudFront delivers its logs best-effort, and calls made straight to the API's `execute-api` address carry no country.

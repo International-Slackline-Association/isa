@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { featureCollection } from '@turf/turf';
 import { Feature, FeatureCollection, Point } from 'geojson';
 
-import { ensureSession, showSessionFailure } from 'app/session';
+import { ensureSession, showSessionFailure, withSession } from 'app/session';
 
 import { geoJsonURL } from './constants';
 
@@ -34,7 +34,7 @@ export const versionedUrl = (url: string, version: number) => (version ? `${url}
 
 const lastModified = async (kind: MapDataKind) => {
   await ensureSession();
-  const response = await fetch(lastRewrittenFile[kind], { method: 'HEAD', credentials: 'include', cache: 'no-store' });
+  const response = await fetch(withSession(lastRewrittenFile[kind]), { method: 'HEAD', credentials: 'include', cache: 'no-store' });
   return response.headers.get('last-modified');
 };
 
@@ -87,10 +87,10 @@ const fetchCache = async (
 ): Promise<FeatureCollection> => {
   if (!cache[key]) {
     await ensureSession();
-    let response = await fetch(url, { credentials: 'include' });
+    let response = await fetch(withSession(url), { credentials: 'include' });
     if (response.status === 403) {
       await ensureSession(true);
-      response = await fetch(url, { credentials: 'include' });
+      response = await fetch(withSession(url), { credentials: 'include' });
       if (response.status === 403) showSessionFailure();
     }
     cache[key] = await response.json();

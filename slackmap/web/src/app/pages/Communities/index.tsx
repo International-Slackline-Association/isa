@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 
 import { Box, Stack } from '@mui/material';
 
+import { isEmbed, openOnSlackMap } from 'app/embed';
 import { communityApi } from 'app/api/community-api';
 import { AddMenu } from 'app/components/AddMenu';
 import { getSlacklineGroupsGeoJsonOfCountry } from 'app/api/geojson-data';
@@ -27,7 +28,7 @@ export function CommunitiesPage() {
   const { activeFeature } = useActiveCommunityFeature();
   const activeGroupId = activeFeature?.type === 'slacklineGroup' ? activeFeature.id : undefined;
   const { data: activeGroup } = communityApi.useGetGroupDetailsQuery(activeGroupId!, {
-    skip: !activeGroupId,
+    skip: !activeGroupId || isEmbed,
   });
 
   const updateActiveFeatureGeoJson = useCallback(async () => {
@@ -47,11 +48,12 @@ export function CommunitiesPage() {
   const navigateToFeature = useCallback(
     (id: string, type?: CommunityMapFeatureType) => {
       if (!type) return;
+      const open = isEmbed ? openOnSlackMap : navigate;
 
       if (type === 'slacklineGroup' || type === 'isaMemberGroup') {
-        navigate(`/communities/group/${id}`);
+        open(`/communities/group/${id}`);
       } else if (type === 'communityCountry') {
-        navigate(`/communities/country/${id}`);
+        open(`/communities/country/${id}`);
       }
     },
     [navigate],
@@ -64,7 +66,7 @@ export function CommunitiesPage() {
   const onSelectedFeatureChange = useCallback(
     (feature?: MapGeoJSONFeature) => {
       if (!feature) {
-        navigate('/communities');
+        if (!isEmbed) navigate('/communities');
         return;
       }
 
@@ -95,14 +97,14 @@ export function CommunitiesPage() {
           flexShrink: 0,
         }}
       >
-        <AddMenu />
+        {!isEmbed && <AddMenu />}
         <CommunityMap
           onSelectedFeatureChange={onSelectedFeatureChange}
           activeCommunityFeature={activeFeature}
           activeCommunityFeatureGeoJson={activeFeatureGeoJson}
         />
       </Box>
-      {activeFeature && (
+      {activeFeature && !isEmbed && (
         <Box
           sx={{
             flex: 1,

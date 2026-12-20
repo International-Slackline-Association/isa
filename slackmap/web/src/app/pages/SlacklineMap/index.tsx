@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { Box, Slide, Stack } from '@mui/material';
 
+import { isEmbed, openOnSlackMap } from 'app/embed';
 import { getSlacklinePointFeaturesOfCountry } from 'app/api/geojson-data';
 import { GetGuideDetailsAPIResponse } from 'app/api/guide-api';
 import { GetLineDetailsAPIResponse } from 'app/api/line-api';
@@ -46,6 +47,7 @@ export function SlacklineMapPage() {
   }>();
 
   const { activeFeature } = useActiveSlacklineFeature();
+  const cardShown = Boolean(activeFeature) && !isEmbed;
 
   const [lastActiveFeature, setLastActiveFeature] = useState(activeFeature);
 
@@ -90,14 +92,15 @@ export function SlacklineMapPage() {
   const navigateToFeature = useCallback(
     (id: string, type?: SlacklineMapFeatureType) => {
       if (!type) return;
+      const open = isEmbed ? openOnSlackMap : navigate;
 
       const search = camera3d ? `?${searchParams.toString()}` : '';
       if (type === 'group') {
-        navigate(`/communities/group/${id}`);
+        open(`/communities/group/${id}`);
       } else if (isFeatureTypeMainFeature(type)) {
-        navigate(`/${type}/${id}${search}`);
+        open(`/${type}/${id}${search}`);
       } else if (type === 'country') {
-        navigate(`/country/${id}${search}`);
+        open(`/country/${id}${search}`);
       }
     },
     [navigate, camera3d, searchParams],
@@ -155,7 +158,7 @@ export function SlacklineMapPage() {
       // Underneath 3D the 2D map only follows; 3D keeps the place.
       if (camera3d) return;
       dispatch(appActions.updateLastMapLocation({ longitude, latitude, zoom, bearing }));
-      if (!activeFeature) {
+      if (!activeFeature && !isEmbed) {
         const next = new URLSearchParams(window.location.search);
         next.set('map', mapUrlSearchParams.stringify(longitude, latitude, zoom));
         setSearchParams(next, { replace: true });
@@ -191,12 +194,12 @@ export function SlacklineMapPage() {
         height: '100%',
         overflowX: 'hidden',
         // How much of the map's right edge the open card covers, for the controls to stay clear of it.
-        '--card-inset': isDesktop && (activeFeature || lastActiveFeature) ? 'max(30vw, 352px)' : '0px',
+        '--card-inset': isDesktop && !isEmbed && (activeFeature || lastActiveFeature) ? 'max(30vw, 352px)' : '0px',
         // On phones the open card is a sheet over the lower 60%; the map's controls sit above it.
-        '& .mapboxgl-ctrl-bottom-right': !isDesktop && activeFeature ? { bottom: '60%', mb: '0 !important' } : {},
+        '& .mapboxgl-ctrl-bottom-right': !isDesktop && cardShown ? { bottom: '60%', mb: '0 !important' } : {},
       }}
     >
-      {!activeFeature && <WelcomeTutorial />}
+      {!activeFeature && !isEmbed && <WelcomeTutorial />}
       <Box
         sx={{
           height: '100%',
@@ -205,7 +208,7 @@ export function SlacklineMapPage() {
           flexShrink: 0,
         }}
       >
-        <AddMenu />
+        {!isEmbed && <AddMenu />}
         {options.FilterChips}
         {options.MapStyleMenu}
         {/* Under 3D the 2D map's own controls would show through. */}
@@ -239,14 +242,14 @@ export function SlacklineMapPage() {
           selected={activeFeature}
           onSelect={(f) => navigateToFeature(f.id, f.type)}
           padding={
-            activeFeature
+            cardShown
               ? isDesktop
                 ? { right: Math.max(window.innerWidth * 0.3, 352) + 12, bottom: 0 }
                 : { right: 0, bottom: window.innerHeight * 0.6 }
               : undefined
           }
           controlsBottom={
-            !isDesktop && activeFeature ? 'calc(60% + 12px)' : { xs: `calc(140px + ${safeArea.bottom})`, lg: 34 }
+            !isDesktop && cardShown ? 'calc(60% + 12px)' : isEmbed ? 34 : { xs: `calc(140px + ${safeArea.bottom})`, lg: 34 }
           }
         />
         {mode.available && (
@@ -256,13 +259,13 @@ export function SlacklineMapPage() {
             onChange={mode.setMode}
             sx={{
               left: 'calc(var(--panel-inset, 0px) + (100% - var(--panel-inset, 0px) - var(--card-inset, 0px)) / 2)',
-              bottom: !isDesktop && activeFeature ? 'calc(60% + 12px)' : { xs: `calc(76px + ${safeArea.bottom})`, lg: 24 },
+              bottom: !isDesktop && cardShown ? 'calc(60% + 12px)' : isEmbed ? 24 : { xs: `calc(76px + ${safeArea.bottom})`, lg: 24 },
             }}
           />
         )}
       </Box>
 
-      <Slide
+      {!isEmbed && <Slide
         in={Boolean(activeFeature)}
         direction={isDesktop ? 'left' : 'up'}
         onExited={() => setLastActiveFeature(undefined)}
@@ -315,7 +318,7 @@ export function SlacklineMapPage() {
             />
           )}
         </Box>
-      </Slide>
+      </Slide>}
     </Stack>
   );
 }
