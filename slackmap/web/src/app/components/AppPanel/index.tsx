@@ -137,7 +137,8 @@ const PanelFooter = () => {
   return (
     <Box>
       <InfoDialog />
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', rowGap: 0.5, flex: 1 }}>
         <Link
           component="button"
           sx={linkSx}
@@ -163,6 +164,7 @@ const PanelFooter = () => {
         </Link>
       </Stack>
       <LanguageSelect />
+      </Stack>
       <Typography sx={{ fontSize: 11.5, color: 'text.secondary', mt: 0.5 }}>
         ©{' '}
         <Link href="https://www.slacklineinternational.org" target="_blank" color="inherit" underline="hover">
