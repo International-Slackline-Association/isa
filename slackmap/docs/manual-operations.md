@@ -12,7 +12,7 @@ Not managed by CDK. Every `slackmap-*` parameter serves both stages, except the 
 |---|---|---|
 | Certificate `slackmap.com`, `*.slackmap.com` | ACM, us-east-1 | For prod's distributions. |
 | Certificate `test.slackmap.com`, `*.test.slackmap.com` | ACM, us-east-1 | For test's distributions. |
-| Cloudflare CNAMEs `slackmap.com`, `www`, `api`, `data`, `images` | Cloudflare, slackmap.com | All → the distributions of `slackmap-prod-app`. DNS only. |
+| Cloudflare CNAMEs `slackmap.com`, `www`, `api`, `data`, `images`, `terrain` | Cloudflare, slackmap.com | All → the distributions of `slackmap-prod-app`. DNS only. |
 | Cloudflare CNAMEs `test`, `api.test`, `data.test`, `images.test`, `terrain.test` | Cloudflare, slackmap.com | All → the distributions of `slackmap-test-app`. DNS only. |
 | Turnstile widget `slackmap` | Cloudflare, Turnstile | Mode managed, hostname `slackmap.com` (covers its subdomains). Its site key is in [session.ts](/slackmap/web/src/app/session.ts). |
 | SSM `slackmap-turnstile-secret` | Parameter Store | The widget's secret. |
