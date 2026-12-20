@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "pnpm --filter isa-users-web run start",
-    "build": "pnpm --filter isa-users-web run build",
+    "build": "pnpm -r run checkTs && pnpm --filter isa-users-web run build",
     "checkTs": "pnpm -r run checkTs",
     "synth": "pnpm run build && pnpm --filter isa-users-infra exec cdk synth --profile isa-admin",
     "diff": "pnpm run build && pnpm --filter isa-users-infra exec cdk diff --profile isa-admin",

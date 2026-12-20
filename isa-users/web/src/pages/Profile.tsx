@@ -8,17 +8,104 @@ import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icons';
 import { Spinner } from '../components/Spinner';
 import { showError, showSuccess } from '../components/Toast';
+import { Text, locale, messages } from '../i18n';
+
+const text = messages({
+  male: { en: 'Male', es: 'Masculino', fr: 'Homme', pt: 'Masculino' },
+  female: { en: 'Female', es: 'Femenino', fr: 'Femme', pt: 'Feminino' },
+  other: {
+    en: 'Non-Binary/Other',
+    es: 'No binario/Otro',
+    fr: 'Non binaire/Autre',
+    pt: 'Não binário/Outro',
+  },
+  required: { en: 'Required', es: 'Obligatorio', fr: 'Obligatoire', pt: 'Obrigatório' },
+  invalidPhone: {
+    en: 'Invalid phone number',
+    es: 'Número de teléfono no válido',
+    fr: 'Numéro de téléphone invalide',
+    pt: 'Número de telefone inválido',
+  },
+  saved: { en: 'Saved', es: 'Guardado', fr: 'Enregistré', pt: 'Salvo' },
+  memberSince: {
+    en: (date: string) => `Member since ${date}`,
+    es: (date: string) => `Miembro desde ${date}`,
+    fr: (date: string) => `Membre depuis ${date}`,
+    pt: (date: string) => `Membro desde ${date}`,
+  },
+  aboutYou: { en: 'About you', es: 'Sobre ti', fr: 'À propos de vous', pt: 'Sobre você' },
+  name: { en: 'Name', es: 'Nombre', fr: 'Prénom', pt: 'Nome' },
+  surname: { en: 'Surname', es: 'Apellido', fr: 'Nom', pt: 'Sobrenome' },
+  gender: { en: 'Gender', es: 'Género', fr: 'Genre', pt: 'Gênero' },
+  birthDate: {
+    en: 'Birth date',
+    es: 'Fecha de nacimiento',
+    fr: 'Date de naissance',
+    pt: 'Data de nascimento',
+  },
+  reach: {
+    en: 'How to reach you',
+    es: 'Cómo contactarte',
+    fr: 'Comment vous joindre',
+    pt: 'Como falar com você',
+  },
+  email: { en: 'Email', es: 'Email', fr: 'E-mail', pt: 'E-mail' },
+  phone: {
+    en: 'Phone, with country code',
+    es: 'Teléfono, con prefijo del país',
+    fr: 'Téléphone, avec indicatif du pays',
+    pt: 'Telefone, com código do país',
+  },
+  where: { en: 'Where you are', es: 'Dónde estás', fr: 'Où vous êtes', pt: 'Onde você está' },
+  city: { en: 'City', es: 'Ciudad', fr: 'Ville', pt: 'Cidade' },
+  country: { en: 'Country', es: 'País', fr: 'Pays', pt: 'País' },
+  unsaved: {
+    en: 'Unsaved changes',
+    es: 'Cambios sin guardar',
+    fr: 'Modifications non enregistrées',
+    pt: 'Alterações não salvas',
+  },
+  discard: { en: 'Discard', es: 'Descartar', fr: 'Annuler', pt: 'Descartar' },
+  save: { en: 'Save', es: 'Guardar', fr: 'Enregistrer', pt: 'Salvar' },
+  allowedTypes: {
+    en: (types: string) => `Allowed image types are: ${types}`,
+    es: (types: string) => `Tipos de imagen permitidos: ${types}`,
+    fr: (types: string) => `Types d'image autorisés : ${types}`,
+    pt: (types: string) => `Tipos de imagem permitidos: ${types}`,
+  },
+  uploadFailed: {
+    en: 'Uploading failed for unknown reason: Try with a smaller image file please',
+    es: 'La subida falló por un motivo desconocido. Prueba con una imagen más pequeña.',
+    fr: 'Le téléversement a échoué pour une raison inconnue. Essayez avec une image plus petite.',
+    pt: 'O envio falhou por um motivo desconhecido. Tente com uma imagem menor.',
+  },
+  picture: {
+    en: 'Profile picture',
+    es: 'Foto de perfil',
+    fr: 'Photo de profil',
+    pt: 'Foto de perfil',
+  },
+  upload: {
+    en: 'Upload a photo',
+    es: 'Subir una foto',
+    fr: 'Téléverser une photo',
+    pt: 'Enviar uma foto',
+  },
+  remove: { en: 'Remove photo', es: 'Quitar foto', fr: 'Supprimer la photo', pt: 'Remover foto' },
+});
+
 
 const phoneRegExp = /^$|^(\+\d{1,2}\s?)?1?-?\.?\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/;
 
+const regionNames = new Intl.DisplayNames(locale, { type: 'region' });
 const countryList = Object.entries(countries)
-  .map(([code, value]) => ({ code, name: value.name }))
-  .sort((a, b) => a.name.localeCompare(b.name));
+  .map(([code, value]) => ({ code, name: regionNames.of(code) ?? value.name }))
+  .sort((a, b) => a.name.localeCompare(b.name, locale));
 
 const genders = [
-  { label: 'Male', value: 'm' },
-  { label: 'Female', value: 'f' },
-  { label: 'Non-Binary/Other', value: 'o' },
+  { label: text.male, value: 'm' },
+  { label: text.female, value: 'f' },
+  { label: text.other, value: 'o' },
 ];
 
 type Form = Record<
@@ -34,11 +121,12 @@ type Form = Record<
 
 function validate(form: Form) {
   const v = Object.fromEntries(Object.entries(form).map(([k, value]) => [k, value.trim()])) as Form;
-  if (!v.name) return { field: 'name', message: 'Required' } as const;
-  if (!v.surname) return { field: 'surname', message: 'Required' } as const;
-  if (!['m', 'f', 'o'].includes(v.gender)) return { field: 'gender', message: 'Required' } as const;
+  if (!v.name) return { field: 'name', message: text.required } as const;
+  if (!v.surname) return { field: 'surname', message: text.required } as const;
+  if (!['m', 'f', 'o'].includes(v.gender))
+    return { field: 'gender', message: text.required } as const;
   if (!phoneRegExp.test(v.phoneNumber))
-    return { field: 'phoneNumber', message: 'Invalid phone number' } as const;
+    return { field: 'phoneNumber', message: text.invalidPhone } as const;
   return {
     data: {
       name: v.name,
@@ -65,7 +153,7 @@ const formOf = (user: User): Form => ({
 export function Profile({ user, refetchUser }: { user: User; refetchUser: () => void }) {
   const [saved, setSaved] = useState<Form>(() => formOf(user));
   const [form, setForm] = useState<Form>(saved);
-  const [error, setError] = useState<{ field: keyof Form; message: string }>();
+  const [error, setError] = useState<{ field: keyof Form; message: Text }>();
   const [isSaving, setIsSaving] = useState(false);
   const isDirty = (Object.keys(form) as (keyof Form)[]).some((k) => form[k] !== saved[k]);
 
@@ -89,7 +177,7 @@ export function Profile({ user, refetchUser }: { user: User; refetchUser: () => 
     setIsSaving(true);
     try {
       await put('user/details', result.data);
-      showSuccess('Saved');
+      showSuccess(text.saved);
       setSaved(form);
       refetchUser();
     } catch {
@@ -100,7 +188,7 @@ export function Profile({ user, refetchUser }: { user: User; refetchUser: () => 
   };
 
   const memberSince = user.createdDateTime
-    ? new Date(user.createdDateTime).toLocaleDateString(undefined, { year: 'numeric', month: 'long' })
+    ? new Date(user.createdDateTime).toLocaleDateString(locale, { year: 'numeric', month: 'long' })
     : undefined;
 
   return (
@@ -111,19 +199,19 @@ export function Profile({ user, refetchUser }: { user: User; refetchUser: () => 
           <h1>
             {user.name} {user.surname}
           </h1>
-          {memberSince && <p className="caption">Member since {memberSince}</p>}
+          {memberSince && <p className="caption">{text.memberSince(memberSince)}</p>}
         </div>
       </div>
       <form noValidate autoComplete="off" onSubmit={submit}>
-        <p className="section-title">About you</p>
+        <p className="section-title">{text.aboutYou}</p>
         <div className="form-grid">
-          <Field label="Name" required error={errorFor('name')}>
+          <Field label={text.name} required error={errorFor('name')}>
             <input value={form.name} onChange={set('name')} />
           </Field>
-          <Field label="Surname" required error={errorFor('surname')}>
+          <Field label={text.surname} required error={errorFor('surname')}>
             <input value={form.surname} onChange={set('surname')} />
           </Field>
-          <Field label="Gender" required error={errorFor('gender')}>
+          <Field label={text.gender} required error={errorFor('gender')}>
             <select value={form.gender} onChange={set('gender')}>
               <option value="" disabled />
               {genders.map((g) => (
@@ -133,16 +221,16 @@ export function Profile({ user, refetchUser }: { user: User; refetchUser: () => 
               ))}
             </select>
           </Field>
-          <Field label="Birth date">
+          <Field label={text.birthDate}>
             <input type="date" value={form.birthDate} onChange={set('birthDate')} />
           </Field>
         </div>
-        <p className="section-title">How to reach you</p>
+        <p className="section-title">{text.reach}</p>
         <div className="form-grid">
-          <Field label="Email">
+          <Field label={text.email}>
             <input value={user.email} disabled />
           </Field>
-          <Field label="Phone, with country code" error={errorFor('phoneNumber')}>
+          <Field label={text.phone} error={errorFor('phoneNumber')}>
             <input
               type="tel"
               value={form.phoneNumber}
@@ -151,12 +239,12 @@ export function Profile({ user, refetchUser }: { user: User; refetchUser: () => 
             />
           </Field>
         </div>
-        <p className="section-title">Where you are</p>
+        <p className="section-title">{text.where}</p>
         <div className="form-grid">
-          <Field label="City">
+          <Field label={text.city}>
             <input value={form.city} onChange={set('city')} />
           </Field>
-          <Field label="Country">
+          <Field label={text.country}>
             <select value={form.country} onChange={set('country')}>
               <option value="" />
               {countryList.map((c) => (
@@ -169,13 +257,13 @@ export function Profile({ user, refetchUser }: { user: User; refetchUser: () => 
         </div>
         {isDirty && (
           <div className="save-bar" role="status">
-            Unsaved changes
+            {text.unsaved}
             <button type="button" className="button small" onClick={discard} disabled={isSaving}>
-              Discard
+              {text.discard}
             </button>
             <button type="submit" className="button primary small" disabled={isSaving}>
               {isSaving && <Spinner size={16} />}
-              Save
+              {text.save}
             </button>
           </div>
         )}
@@ -184,7 +272,7 @@ export function Profile({ user, refetchUser }: { user: User; refetchUser: () => 
   );
 }
 
-function Field(props: { label: string; required?: boolean; error?: string; children: ReactNode }) {
+function Field(props: { label: Text; required?: boolean; error?: Text; children: ReactNode }) {
   return (
     <label className={`field ${props.error ? 'has-error' : ''}`}>
       <span className="field-label">
@@ -218,7 +306,7 @@ function PictureMenu({ user, refetchUser }: { user: User; refetchUser: () => voi
     setIsUpdating(true);
     try {
       await put('user/profilePicture', { processingBucketKey });
-      showSuccess('Saved');
+      showSuccess(text.saved);
       refetchUser();
     } catch {
       // put shows the error
@@ -234,7 +322,7 @@ function PictureMenu({ user, refetchUser }: { user: User; refetchUser: () => voi
     setMenuOpen(false);
     if (!file) return;
     if (!allowedFileTypes.includes(file.type)) {
-      showError(`Allowed image types are: ${allowedFileTypes.join(', ')}`);
+      showError(text.allowedTypes(allowedFileTypes.join(', ')));
       return;
     }
     const ext = file.type.split('/')[1];
@@ -246,7 +334,7 @@ function PictureMenu({ user, refetchUser }: { user: User; refetchUser: () => voi
     } catch (error) {
       console.error(error);
       setIsUpdating(false);
-      showError('Uploading failed for unknown reason: Try with a smaller image file please');
+      showError(text.uploadFailed);
       return;
     }
     await updatePicture(path);
@@ -259,7 +347,7 @@ function PictureMenu({ user, refetchUser }: { user: User; refetchUser: () => voi
         onClick={() => setMenuOpen((open) => !open)}
         aria-haspopup="true"
         aria-expanded={menuOpen}
-        aria-label="Profile picture"
+        aria-label={text.picture}
         disabled={isUpdating}
       >
         {isUpdating ? (
@@ -278,7 +366,7 @@ function PictureMenu({ user, refetchUser }: { user: User; refetchUser: () => voi
           <li>
             <label>
               <Icon name="image" size={18} />
-              Upload a photo
+              {text.upload}
               <input type="file" accept={allowedFileTypes.join(', ')} onChange={onFileChosen} hidden />
             </label>
           </li>
@@ -291,7 +379,7 @@ function PictureMenu({ user, refetchUser }: { user: User; refetchUser: () => voi
                 }}
               >
                 <Icon name="delete" size={18} />
-                Remove photo
+                {text.remove}
               </button>
             </li>
           )}

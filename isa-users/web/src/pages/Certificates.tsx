@@ -7,6 +7,56 @@ import riggerMark from '../isa-brand/logos/certifications/rigger-filled-color.sv
 import { CertificatesResponse, put, useFetch } from '../api';
 import { Icon } from '../components/Icons';
 import { Spinner } from '../components/Spinner';
+import { locale, messages } from '../i18n';
+
+const text = messages({
+  title: {
+    en: 'Your certificates',
+    es: 'Tus certificados',
+    fr: 'Vos certificats',
+    pt: 'Seus certificados',
+  },
+  intro: {
+    en: 'Pick a language to get the PDF. Not all certificates are available as PDF yet; missing a language?',
+    es: 'Elige un idioma para obtener el PDF. Todavía no todos los certificados están disponibles en PDF. ¿Te falta un idioma?',
+    fr: "Choisissez une langue pour obtenir le PDF. Tous les certificats ne sont pas encore disponibles en PDF. Une langue manque ?",
+    pt: 'Escolha um idioma para obter o PDF. Nem todos os certificados estão disponíveis em PDF ainda. Falta um idioma?',
+  },
+  tellUs: { en: 'Tell us', es: 'Avísanos', fr: 'Dites-le-nous', pt: 'Avise-nos' },
+  loadFailed: {
+    en: 'Your certificates could not be loaded.',
+    es: 'No se pudieron cargar tus certificados.',
+    fr: "Vos certificats n'ont pas pu être chargés.",
+    pt: 'Não foi possível carregar seus certificados.',
+  },
+  empty: {
+    en: 'Certificates from ISA courses and awards show up here.',
+    es: 'Aquí aparecen los certificados de cursos y premios de la ISA.',
+    fr: 'Les certificats des cours et distinctions ISA apparaissent ici.',
+    pt: 'Os certificados de cursos e prêmios da ISA aparecem aqui.',
+  },
+  making: {
+    en: 'Making the PDF…',
+    es: 'Creando el PDF…',
+    fr: 'Création du PDF…',
+    pt: 'Gerando o PDF…',
+  },
+  open: { en: 'Open PDF', es: 'Abrir PDF', fr: 'Ouvrir le PDF', pt: 'Abrir PDF' },
+  noPdf: {
+    en: 'No PDF yet',
+    es: 'Aún sin PDF',
+    fr: 'Pas encore de PDF',
+    pt: 'Ainda sem PDF',
+  },
+  mailSubject: {
+    en: 'Certificates',
+    es: 'Certificados',
+    fr: 'Certificats',
+    pt: 'Certificados',
+  },
+});
+
+const languageNames = new Intl.DisplayNames(locale, { type: 'language' });
 
 // isa-brand has marks only for these certifications.
 const marks: Record<string, string> = {
@@ -39,20 +89,23 @@ export function Certificates() {
 
   return (
     <section className="card">
-      <h1>Your certificates</h1>
+      <h1>{text.title}</h1>
       <p className="caption" style={{ marginTop: 4 }}>
-        Pick a language to get the PDF. Not all certificates are available as PDF yet; missing a
-        language?{' '}
-        <a href="mailto:account@slacklineinternational.org?subject=Certificates">Tell us</a>.
+        {text.intro}{' '}
+        <a
+          href={`mailto:account@slacklineinternational.org?subject=${encodeURIComponent(text.mailSubject)}`}
+        >
+          {text.tellUs}
+        </a>
       </p>
       {isFetching ? (
         <div className="empty">
           <Spinner size={32} />
         </div>
       ) : !data ? (
-        <p className="empty">Your certificates could not be loaded.</p>
+        <p className="empty">{text.loadFailed}</p>
       ) : data.certificates.length === 0 ? (
-        <p className="empty">Certificates from ISA courses and awards show up here.</p>
+        <p className="empty">{text.empty}</p>
       ) : (
         <div className="certificates">
           {data.certificates.map((certificate) => {
@@ -66,7 +119,7 @@ export function Certificates() {
                 </div>
                 {generatingId === certificate.certId ? (
                   <div className="languages">
-                    <span className="caption">Making the PDF…</span>
+                    <span className="caption">{text.making}</span>
                     <Spinner size={20} />
                   </div>
                 ) : generated?.certificateId === certificate.certId ? (
@@ -77,10 +130,10 @@ export function Certificates() {
                     rel="noopener noreferrer"
                   >
                     <Icon name="openInNew" size={16} />
-                    Open PDF
+                    {text.open}
                   </a>
                 ) : languages.length === 0 ? (
-                  <span className="caption">No PDF yet</span>
+                  <span className="caption">{text.noPdf}</span>
                 ) : (
                   <div className="languages">
                     {languages.map((language) => (
@@ -92,7 +145,7 @@ export function Certificates() {
                           generate(certificate.certificateType, certificate.certId, language)
                         }
                       >
-                        {language}
+                        {languageNames.of(language)}
                       </button>
                     ))}
                   </div>

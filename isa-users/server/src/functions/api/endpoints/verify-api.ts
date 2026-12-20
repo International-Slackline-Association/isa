@@ -6,6 +6,7 @@ import {
 import { cisProvider } from '../../../core/aws/clients';
 import * as db from '../../../core/db';
 import { isaToolsApi } from '../../../core/external-api/isa-tools-api';
+import { type Locale, isLocale, localeFromHeaders } from '../../../core/i18n';
 import { logger } from '../../../core/logger';
 import { generateISAIdFromUsername } from '../../../core/utils';
 import { sendEmailVerificationLink } from '../../cognito/verify';
@@ -16,8 +17,33 @@ const forgotPasswordUrl =
   `https://${process.env.AUTH_DOMAIN}/forgotPassword?client_id=${process.env.ACCOUNT_CLIENT_ID}` +
   `&response_type=code&redirect_uri=${encodeURIComponent(`https://${process.env.ACCOUNT_DOMAIN}`)}`;
 
+const text = {
+  verified: {
+    en: (email: string) => `${email} has been verified.`,
+    es: (email: string) => `${email} ha sido verificado.`,
+    fr: (email: string) => `${email} a été vérifiée.`,
+    pt: (email: string) => `${email} foi verificado.`,
+  },
+  next: {
+    en: (reset: string, signIn: string) => `You can now <a href="${reset}">reset your password</a> or <a href="${signIn}">sign in</a>.`,
+    es: (reset: string, signIn: string) => `Ahora puedes <a href="${reset}">restablecer tu contraseña</a> o <a href="${signIn}">iniciar sesión</a>.`,
+    fr: (reset: string, signIn: string) => `Vous pouvez maintenant <a href="${reset}">réinitialiser votre mot de passe</a> ou <a href="${signIn}">vous connecter</a>.`,
+    pt: (reset: string, signIn: string) => `Agora você pode <a href="${reset}">redefinir sua senha</a> ou <a href="${signIn}">entrar</a>.`,
+  },
+  failed: {
+    en: 'Verification failed',
+    es: 'La verificación ha fallado',
+    fr: 'La vérification a échoué',
+    pt: 'A verificação falhou',
+  },
+} satisfies Record<string, Record<Locale, string | ((...args: never[]) => string)>>;
+
+const localeOf = (request: Request, chosen: unknown): Locale =>
+  isLocale(chosen) ? chosen : localeFromHeaders(request.headers);
+
 export const verifyEmail = async (request: Request) => {
   const token = request.query.token as string;
+  const locale = localeOf(request, request.query.lang);
 
   const { content, isVerified } = await isaToolsApi.verifySignedDocument(token);
 
@@ -37,13 +63,12 @@ export const verifyEmail = async (request: Request) => {
     );
     logger.info('Email verified');
     return html(
-      `<html><body style="font-family: sans-serif"><h3>${email} has been verified.</h3>` +
-        `<p>You can now <a href="${forgotPasswordUrl}">reset your password</a> or ` +
-        `<a href="https://${process.env.ACCOUNT_DOMAIN}">sign in</a>.</p></body></html>`,
+      `<html lang="${locale}"><body style="font-family: sans-serif"><h3>${text.verified[locale](email)}</h3>` +
+        `<p>${text.next[locale](forgotPasswordUrl, `https://${process.env.ACCOUNT_DOMAIN}`)}</p></body></html>`,
     );
   }
 
-  return html(`<html><body><h3>Verification failed</h3></body></html>`);
+  return html(`<html lang="${locale}"><body><h3>${text.failed[locale]}</h3></body></html>`);
 };
 
 const maxEmailsPerDay = 3;
@@ -78,7 +103,8 @@ export const sendVerificationEmail = async (request: Request) => {
     return {};
   }
   try {
-    await sendEmailVerificationLink(cognitoUser.Username, cognitoEmail);
+    const locale = localeOf(request, request.body?.locale);
+    await sendEmailVerificationLink(cognitoUser.Username, cognitoEmail, locale, locale);
     logger.info('Verification email sent', { isaId });
   } catch (error) {
     logger.error('Verification email failed', { isaId, error: (error as Error).message });

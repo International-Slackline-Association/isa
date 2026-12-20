@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "checkTs": "tsc --noEmit",
+    "checkText": "node scripts/check-text.mjs",
     "brand": "node ../../isa-brand/pull.mjs src/isa-brand",
     "start": "vite dev",
-    "build": "vite build",
+    "build": "tsc --noEmit && node scripts/check-text.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

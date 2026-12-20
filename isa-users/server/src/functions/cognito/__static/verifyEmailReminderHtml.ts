@@ -1,6 +1,6 @@
 export default `
 <!DOCTYPE html>
-<html>
+<html lang="{{LANG}}">
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
@@ -382,10 +382,10 @@ export default `
                           "
                         />
                         <p>
-                          Please verify your email address by clicking the button below. The link will expire in 7 days.
+                          {{INTRO}}
                         </p>
                         <p>
-                          If you did not create an account with us, please ignore this email.
+                          {{IGNORE}}
                         </p>
                         
 
@@ -398,7 +398,7 @@ export default `
                                     <tr>
                                       <td>
                                         <a href="{{VERIFICATION_URL}}" target="_blank"
-                                          >Verify your email address</a
+                                          >{{BUTTON}}</a
                                         >
                                       </td>
                                     </tr>

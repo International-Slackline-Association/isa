@@ -1,8 +1,18 @@
+import { messages } from '../i18n';
 import { LegalPage } from './LegalPage';
+
+const text = messages({
+  title: {
+    en: 'Terms of Use',
+    es: 'Condiciones de uso',
+    fr: "Conditions d'utilisation",
+    pt: 'Termos de uso',
+  },
+});
 
 export function TermsAndConditions() {
   return (
-    <LegalPage title="Terms of Use" effective="13 November 2026">
+    <LegalPage title={text.title} effective="2026-11-13">
       <p>
         These terms apply to the ISA Account, run by the International Slackline Association (ISA),
         c/o Swiss Alpine-Club SAC, Monbijoustrasse 61, 3000 Bern 14, Switzerland. By creating or

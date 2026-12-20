@@ -3,10 +3,89 @@ import { MouseEvent, useEffect, useRef, useState } from 'react';
 import logoWhite from '../isa-brand/logos/isa-wide/isa-wide-white.svg';
 
 import { User } from '../api';
+import { Text, messages } from '../i18n';
 import { navigate } from '../router';
 import { Avatar } from './Avatar';
 import { Icon, IconName } from './Icons';
+import { LanguageSelect } from './LanguageSelect';
 import { showError, showSuccess } from './Toast';
+
+const text = messages({
+  home: {
+    en: 'International Slackline Association home',
+    es: 'Inicio de la International Slackline Association',
+    fr: "Accueil de l'International Slackline Association",
+    pt: 'Página inicial da International Slackline Association',
+  },
+  profile: { en: 'Profile', es: 'Perfil', fr: 'Profil', pt: 'Perfil' },
+  certificates: {
+    en: 'Certificates',
+    es: 'Certificados',
+    fr: 'Certificats',
+    pt: 'Certificados',
+  },
+  yourAccount: {
+    en: 'Your account',
+    es: 'Tu cuenta',
+    fr: 'Votre compte',
+    pt: 'Sua conta',
+  },
+  isaApps: { en: 'ISA apps', es: 'Apps de la ISA', fr: 'Applis ISA', pt: 'Apps da ISA' },
+  contactSubject: {
+    en: 'ISA Account Contact',
+    es: 'Contacto Cuenta ISA',
+    fr: 'Contact Compte ISA',
+    pt: 'Contato Conta ISA',
+  },
+  contact: { en: 'Contact', es: 'Contacto', fr: 'Contact', pt: 'Contato' },
+  terms: { en: 'Terms', es: 'Condiciones', fr: 'Conditions', pt: 'Termos' },
+  privacy: { en: 'Privacy', es: 'Privacidad', fr: 'Confidentialité', pt: 'Privacidade' },
+  openSource: {
+    en: 'Open source',
+    es: 'Código abierto',
+    fr: 'Open source',
+    pt: 'Código aberto',
+  },
+  copyright: {
+    en: '© International Slackline Association',
+    es: '© International Slackline Association',
+    fr: '© International Slackline Association',
+    pt: '© International Slackline Association',
+  },
+  idCopied: {
+    en: 'ISA ID copied',
+    es: 'ISA ID copiado',
+    fr: 'ISA ID copié',
+    pt: 'ISA ID copiado',
+  },
+  copyFailed: {
+    en: (id: string) => `Could not copy. Your ISA ID: ${id}`,
+    es: (id: string) => `No se pudo copiar. Tu ISA ID: ${id}`,
+    fr: (id: string) => `Copie impossible. Votre ISA ID : ${id}`,
+    pt: (id: string) => `Não foi possível copiar. Seu ISA ID: ${id}`,
+  },
+  account: { en: 'Account', es: 'Cuenta', fr: 'Compte', pt: 'Conta' },
+  copyId: {
+    en: 'Copy ISA ID',
+    es: 'Copiar ISA ID',
+    fr: "Copier l'ISA ID",
+    pt: 'Copiar ISA ID',
+  },
+  contactIsa: {
+    en: 'Contact ISA',
+    es: 'Contactar con la ISA',
+    fr: "Contacter l'ISA",
+    pt: 'Contatar a ISA',
+  },
+  openApp: {
+    en: (app: string) => `Open ${app}`,
+    es: (app: string) => `Abrir ${app}`,
+    fr: (app: string) => `Ouvrir ${app}`,
+    pt: (app: string) => `Abrir ${app}`,
+  },
+  signOut: { en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter', pt: 'Sair' },
+});
+
 
 interface Props {
   user: User;
@@ -14,9 +93,9 @@ interface Props {
   onSignOut: () => void;
 }
 
-const links: { title: string; href: string; icon: IconName }[] = [
-  { title: 'Profile', href: '/user/profile', icon: 'account' },
-  { title: 'Certificates', href: '/user/certificates', icon: 'certificate' },
+const links: { title: Text; href: string; icon: IconName }[] = [
+  { title: text.profile, href: '/user/profile', icon: 'account' },
+  { title: text.certificates, href: '/user/certificates', icon: 'certificate' },
 ];
 
 const apps: { title: string; href: string; icon: IconName }[] = [
@@ -25,7 +104,7 @@ const apps: { title: string; href: string; icon: IconName }[] = [
   { title: 'SlackData', href: 'https://www.slackdata.org', icon: 'chart' },
 ];
 
-const contactHref = `mailto:account@slacklineinternational.org?subject=${encodeURIComponent('ISA Account Contact')}`;
+const contactHref = `mailto:account@slacklineinternational.org?subject=${encodeURIComponent(text.contactSubject)}`;
 
 export function Sidebar(props: Props) {
   const followLink = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -42,10 +121,10 @@ export function Sidebar(props: Props) {
         target="_blank"
         rel="noopener noreferrer"
       >
-        <img alt="International Slackline Association home" src={logoWhite} />
+        <img alt={text.home} src={logoWhite} />
       </a>
       <ProfileRow user={props.user} onSignOut={props.onSignOut} />
-      <p className="section-title">Your account</p>
+      <p className="section-title">{text.yourAccount}</p>
       <ul className="nav-links">
         {links.map((link) => (
           <li key={link.href}>
@@ -60,7 +139,7 @@ export function Sidebar(props: Props) {
           </li>
         ))}
       </ul>
-      <p className="section-title">ISA apps</p>
+      <p className="section-title">{text.isaApps}</p>
       <ul className="nav-links apps">
         {apps.map((app) => (
           <li key={app.href}>
@@ -85,18 +164,19 @@ export function Footer() {
   return (
     <>
       <div className="footer-links">
-        <a href={contactHref}>Contact</a>
-        <a href="/terms">Terms</a>
-        <a href="/privacy">Privacy</a>
+        <a href={contactHref}>{text.contact}</a>
+        <a href="/terms">{text.terms}</a>
+        <a href="/privacy">{text.privacy}</a>
         <a
           href="https://github.com/International-Slackline-Association/isa"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open source
+          {text.openSource}
         </a>
       </div>
-      <p className="copyright">© International Slackline Association</p>
+      <LanguageSelect />
+      <p className="copyright">{text.copyright}</p>
     </>
   );
 }
@@ -117,10 +197,10 @@ function ProfileRow({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   const copyId = () => {
     setMenuOpen(false);
     navigator.clipboard.writeText(user.userId).then(
-      () => showSuccess('ISA ID copied'),
+      () => showSuccess(text.idCopied),
       (error) => {
         console.error(error);
-        showError(`Could not copy. Your ISA ID: ${user.userId}`);
+        showError(text.copyFailed(user.userId));
       },
     );
   };
@@ -140,7 +220,7 @@ function ProfileRow({ user, onSignOut }: { user: User; onSignOut: () => void }) 
           onClick={() => setMenuOpen((open) => !open)}
           aria-haspopup="true"
           aria-expanded={menuOpen}
-          aria-label="Account"
+          aria-label={text.account}
         >
           <Icon name="more" size={20} />
         </button>
@@ -151,13 +231,13 @@ function ProfileRow({ user, onSignOut }: { user: User; onSignOut: () => void }) 
               <li>
                 <button onClick={copyId}>
                   <Icon name="copy" size={18} />
-                  Copy ISA ID
+                  {text.copyId}
                 </button>
               </li>
               <li>
                 <a href={contactHref} onClick={() => setMenuOpen(false)}>
                   <Icon name="email" size={18} />
-                  Contact ISA
+                  {text.contactIsa}
                 </a>
               </li>
               {apps.map((app) => (
@@ -169,7 +249,7 @@ function ProfileRow({ user, onSignOut }: { user: User; onSignOut: () => void }) 
                     onClick={() => setMenuOpen(false)}
                   >
                     <Icon name={app.icon} size={18} />
-                    Open {app.title}
+                    {text.openApp(app.title)}
                   </a>
                 </li>
               ))}
@@ -179,7 +259,7 @@ function ProfileRow({ user, onSignOut }: { user: User; onSignOut: () => void }) 
               <li>
                 <button onClick={onSignOut}>
                   <Icon name="logout" size={18} />
-                  Sign out
+                  {text.signOut}
                 </button>
               </li>
             </ul>

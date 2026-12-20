@@ -18,7 +18,7 @@ const cognitoTrigger = async (event: PreSignUpTriggerEvent | PostConfirmationTri
     }
     if (event.triggerSource === 'PostConfirmation_ConfirmSignUp') {
       try {
-        await sendEmailVerificationLink(event.userName, event.request.userAttributes.email);
+        await sendEmailVerificationLink(event.userName, event.request.userAttributes.email, 'en', undefined);
       } catch (e) {
         // The event holds the user's attributes, so only the trigger source is logged.
         logger.error((e as Error).message, { triggerSource: event.triggerSource });

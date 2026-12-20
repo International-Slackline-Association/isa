@@ -1,8 +1,18 @@
+import { messages } from '../i18n';
 import { LegalPage } from './LegalPage';
+
+const text = messages({
+  title: {
+    en: 'Privacy Policy',
+    es: 'Política de privacidad',
+    fr: 'Politique de confidentialité',
+    pt: 'Política de privacidade',
+  },
+});
 
 export function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy Policy" effective="13 November 2026">
+    <LegalPage title={text.title} effective="2026-11-13">
       <p>
         This policy explains how the International Slackline Association (ISA) handles personal
         data in the ISA Account: the account you sign in with on account.slacklineinternational.org

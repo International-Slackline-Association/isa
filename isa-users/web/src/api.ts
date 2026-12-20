@@ -5,6 +5,17 @@ import type { getUserDetails } from '@server/functions/api/endpoints/user-api';
 
 import { idToken } from './auth';
 import { showError } from './components/Toast';
+import { messages } from './i18n';
+
+// The server's message is for developers: the console keeps it, the reader gets this.
+const text = messages({
+  failed: {
+    en: 'Something went wrong. Please try again.',
+    es: 'Algo salió mal. Inténtalo de nuevo.',
+    fr: "Une erreur s'est produite. Veuillez réessayer.",
+    pt: 'Algo deu errado. Tente novamente.',
+  },
+});
 
 const API_URL = 'https://account-api.slacklineinternational.org';
 
@@ -47,7 +58,7 @@ async function send<T>(method: 'PUT' | 'POST', path: string, body: unknown) {
     return await request<T>(method, path, body);
   } catch (error) {
     console.error(error);
-    showError(`Error: ${(error as Error).message}`);
+    showError(text.failed);
     throw error;
   }
 }
@@ -65,7 +76,7 @@ export function useFetch<T>(path: string) {
       })
       .catch((error: Error) => {
         console.error(error);
-        showError(`Error: ${error.message}`);
+        showError(text.failed);
         if (!ignore) setState((s) => ({ ...s, isFetching: false }));
       });
     return () => {
