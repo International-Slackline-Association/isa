@@ -13,12 +13,32 @@ import { Box, Link, Typography } from '@mui/material';
 
 import { countryApi } from 'app/api/country-api';
 import { format } from 'date-fns';
-import ReactHtmlParser from 'html-react-parser';
+import { dateLocale } from 'dateLocale';
+import { ChangelogText } from './ChangelogText';
 
 import { LoadingIndicator } from '../LoadingIndicator';
 import { FeatureDetailFieldLayout } from './DetailFieldLayout';
 import { ChangelogActionIcon } from './FeatureHistoryField';
 import { withoutActivationsNearNamedChanges } from 'app/components/LineActivation/activationTimes';
+import { messages } from 'i18n';
+
+const text = messages({
+  history: { en: 'History', es: 'Historial', fr: 'Historique', pt: 'Histórico' },
+  loadMore: { en: 'Load more', es: 'Cargar más', fr: 'Afficher plus', pt: 'Carregar mais' },
+  enabledBefore: { en: 'Enabled the', es: 'Se activó el', fr: 'Activation du', pt: 'Ativado o' },
+  historyTracking: {
+    en: 'History Tracking',
+    es: 'registro de historial',
+    fr: "suivi de l'historique",
+    pt: 'registro de histórico',
+  },
+  enabledAfter: {
+    en: '. Changes after this date will be visible here.',
+    es: '. Los cambios posteriores a esta fecha se verán aquí.',
+    fr: '. Les modifications après cette date sont visibles ici.',
+    pt: '. As alterações após esta data aparecem aqui.',
+  },
+});
 
 interface Props {
   code: string;
@@ -41,10 +61,11 @@ export const EnabledHistoryTimelineItem = () => (
           color: (t) => t.palette.text.secondary,
         }}
       >
-        {format(new Date('2023-05-06'), 'dd MMM yyy, HH:mm')}
+        {format(new Date('2023-05-06'), 'PPp', { locale: dateLocale })}
       </Typography>
       <Typography variant="body2">
-        Enabled the <b>History Tracking</b>. Changes after this date will be visible here.
+        {text.enabledBefore} <b>{text.historyTracking}</b>
+        {text.enabledAfter}
       </Typography>
     </TimelineContent>
   </TimelineItem>
@@ -67,7 +88,7 @@ export const CountryHistoryField = (props: Props) => {
   };
 
   return (
-    <FeatureDetailFieldLayout icon={<HistoryIcon />} header={'History'}>
+    <FeatureDetailFieldLayout icon={<HistoryIcon />} header={text.history}>
       {!changelogs ? (
         isFetching ? (
           <LoadingIndicator />
@@ -100,7 +121,7 @@ export const CountryHistoryField = (props: Props) => {
                       color: (t) => t.palette.text.secondary,
                     }}
                   >
-                    {format(new Date(changelog.date), 'dd MMM yyy, HH:mm')}
+                    {format(new Date(changelog.date), 'PPp', { locale: dateLocale })}
                   </Typography>
                   <Link
                     component="button"
@@ -113,7 +134,7 @@ export const CountryHistoryField = (props: Props) => {
                       textAlign: 'left',
                     }}
                   >
-                    {ReactHtmlParser(changelog.htmlText)}
+                    <ChangelogText changelog={changelog} scope="country" />
                   </Link>
                 </TimelineContent>
               </TimelineItem>
@@ -124,7 +145,7 @@ export const CountryHistoryField = (props: Props) => {
                 onClick={() => setCursor(changelogs.pagination.cursor)}
                 variant="text"
               >
-                Load more
+                {text.loadMore}
               </Button>
             ) : (
               <EnabledHistoryTimelineItem />

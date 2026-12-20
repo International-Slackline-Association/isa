@@ -4,6 +4,7 @@ import { ensureSession, showSessionFailure } from 'app/session';
 import type { AppState } from 'app/slices/app/types';
 import { AuthState } from 'app/slices/app/types';
 import { fetchAuthSession } from 'aws-amplify/auth';
+import { locale } from 'i18n';
 
 export const isaAccountApi = createApi({
   reducerPath: 'isaAccountApi',
@@ -25,6 +26,7 @@ const slackmapQuery = fetchBaseQuery({
   baseUrl: apiBaseUrl,
   credentials: 'include',
   prepareHeaders: async (headers, { getState }) => {
+    headers.set('Accept-Language', locale);
     const isSignedIn = (getState() as { app: AppState }).app.authState === AuthState.SignedIn;
     if (isSignedIn) {
       const token = await fetchAuthSession()

@@ -3,6 +3,16 @@ import { ControlPosition, MarkerProps, useControl } from 'react-map-gl/mapbox';
 
 import MapboxGeocoder, { GeocoderOptions } from '@mapbox/mapbox-gl-geocoder';
 import '@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css';
+import { locale, messages } from 'i18n';
+
+const text = messages({
+  searchLocation: {
+    en: 'Search location...',
+    es: 'Buscar ubicación...',
+    fr: 'Rechercher un lieu...',
+    pt: 'Buscar local...',
+  },
+});
 
 type GeocoderControlProps = Omit<GeocoderOptions, 'accessToken' | 'mapboxgl' | 'marker'> & {
   mapboxAccessToken: string;
@@ -23,6 +33,8 @@ export const GeocoderControl = (props: GeocoderControlProps) => {
   const geocoder = useControl<MapboxGeocoder>(
     () => {
       const ctrl = new MapboxGeocoder({
+        placeholder: text.searchLocation,
+        language: locale,
         ...props,
         marker: false,
         accessToken: props.mapboxAccessToken,

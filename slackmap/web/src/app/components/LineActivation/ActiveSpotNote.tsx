@@ -7,9 +7,21 @@ import { booleanPointInPolygon, distance } from '@turf/turf';
 import { getActivePoints, useMapDataVersion } from 'app/api/geojson-data';
 import { spotApi } from 'app/api/spot-api';
 import type { Feature, FeatureCollection, LineString, Polygon } from 'geojson';
+import { messages } from 'i18n';
 import { ui } from 'styles/theme/ui';
 
 import { formatUntil } from './activationTimes';
+
+const text = messages({
+  inActiveSpot: { en: 'In an active spot,', es: 'En un spot activo,', fr: 'Dans un spot actif,', pt: 'Em um spot ativo,' },
+  thisSpot: { en: 'this spot', es: 'este spot', fr: 'ce spot', pt: 'este spot' },
+  until: {
+    en: (until: string) => `, until ${until}.`,
+    es: (until: string) => `, hasta ${until}.`,
+    fr: (until: string) => `, jusqu'à ${until}.`,
+    pt: (until: string) => `, até ${until}.`,
+  },
+});
 
 type ActiveSpot = Awaited<ReturnType<typeof getActivePoints>>[number];
 
@@ -66,11 +78,11 @@ const SpotContaining = (props: { spot: ActiveSpot; anchors: number[][] }) => {
   if (!inside) return null;
   return (
     <Typography variant="body2" sx={{ color: ui.activeInk, bgcolor: ui.activeTint, borderRadius: '12px', px: 1.5, py: 1 }}>
-      In an active spot,{' '}
+      {text.inActiveSpot}{' '}
       <Link component="button" variant="body2" onClick={() => navigate(`/spot/${props.spot.id}`)} sx={{ fontWeight: 600 }}>
-        {data?.name || 'this spot'}
+        {data?.name || text.thisSpot}
       </Link>
-      , until {formatUntil(props.spot.activeUntil)}.
+      {text.until(formatUntil(props.spot.activeUntil))}
     </Typography>
   );
 };

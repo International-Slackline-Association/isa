@@ -2,8 +2,28 @@ import { apiBaseUrl } from 'app/api/constants';
 import { reloadMapDataAfterWrite } from 'app/api/geojson-data';
 import { ensureSession } from 'app/session';
 import { fetchAuthSession } from 'aws-amplify/auth';
+import { Text, locale, messages } from 'i18n';
 
 import { Pass, returnPass, takePass, toBase64Url } from './passes';
+
+const text = messages({
+  signIn: {
+    en: 'Sign in to activate with your name',
+    es: 'Inicia sesión para activar con tu nombre',
+    fr: 'Connectez-vous pour activer avec votre nom',
+    pt: 'Entre para ativar com seu nome',
+  },
+  failed: { en: 'Something went wrong', es: 'Algo salió mal', fr: 'Une erreur est survenue', pt: 'Algo deu errado' },
+});
+
+export class ActivationError extends Error {
+  constructor(
+    readonly text: Text,
+    readonly code?: string,
+  ) {
+    super(text);
+  }
+}
 
 // The activation's activatedAt is kept with the code, so a code from an earlier activation on the same line or spot is recognized as dead.
 type StoredLink = { code: string; activatedAt?: number };
@@ -72,13 +92,13 @@ type Opts = { named?: boolean; dates?: boolean };
 // Only the named routes send the login; every other call must not carry who is signed in.
 const send = async (method: string, target: ActivationTarget, body: unknown, opts: Opts) => {
   const token = opts.named ? await fetchAuthSession().then((s) => s.tokens?.idToken?.toString()) : undefined;
-  if (opts.named && !token) throw new Error('Sign in to activate with your name');
+  if (opts.named && !token) throw new ActivationError(text.signIn);
   const path = `${opts.named ? '/named' : ''}${opts.dates ? '/dates' : ''}`;
   const request = () =>
     fetch(`${apiBaseUrl}/${target.type}/${encodeURIComponent(target.id)}/activation${path}`, {
       method,
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { 'Content-Type': 'application/json', 'Accept-Language': locale, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(body),
     });
   await ensureSession();
@@ -88,7 +108,8 @@ const send = async (method: string, target: ActivationTarget, body: unknown, opt
     response = await request();
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message || 'Something went wrong');
+  // The server answers in the language of Accept-Language.
+  if (!response.ok) throw new ActivationError((data.message as Text | undefined) || text.failed, data.code);
   return data;
 };
 
@@ -115,7 +136,7 @@ export const activateAnonymously = async (target: ActivationTarget, until: numbe
     return result;
   } catch (error) {
     // Refused before it was spent (already active, a bad date): the pass is still good.
-    if (!/pass (was |already )?used|Invalid pass/i.test((error as Error).message)) returnPass(pass);
+    if (!(error instanceof ActivationError && error.code === 'PassSpent')) returnPass(pass);
     throw error;
   }
 };

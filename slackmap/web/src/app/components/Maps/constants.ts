@@ -1,6 +1,7 @@
 import type { FogSpecification as Fog } from 'mapbox-gl';
 import { dataBaseUrl } from 'app/api/constants';
 import { withSession } from 'app/session';
+import { locale } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 
 export const MAPBOX_TOKEN = import.meta.env.VITE_APP_SLACKMAP_MAPBOX_TOKEN;
@@ -8,6 +9,7 @@ export const MAPBOX_TOKEN = import.meta.env.VITE_APP_SLACKMAP_MAPBOX_TOKEN;
 export const defaultMapSettings = {
   mapboxAccessToken: MAPBOX_TOKEN,
   attributionControl: false,
+  language: locale,
   pitchWithRotate: false,
   maxPitch: 0,
   // The map data needs the session cookie, which a cross-origin request only sends when asked to.

@@ -3,6 +3,7 @@ import { Request } from '../../../http';
 import { jsonRoute, validateApiPayload, verifyRequestClaims } from '../../utils';
 import { getUserDetails } from '../../../../core/features/isaUser';
 import { sendNewMessageEmail } from '../../../../core/utils/email/sendMessage';
+import { localeOfUser } from '../../../../core/i18n';
 
 import { sendUserMessageSchema } from './schema';
 
@@ -28,10 +29,10 @@ export const sendUserMessage = async (req: Request) => {
   } else {
     recipientUserId = body.recipient.userId;
   }
-  if (!recipientEmail && recipientUserId) {
-    const receiverDetails = await getUserDetails(recipientUserId, { includeEmail: true });
-    recipientEmail = receiverDetails?.email;
-  }
+  const receiverDetails = recipientUserId
+    ? await getUserDetails(recipientUserId, { includeEmail: true })
+    : undefined;
+  if (!recipientEmail) recipientEmail = receiverDetails?.email ?? undefined;
 
   if (senderDetails && recipientEmail) {
     await sendNewMessageEmail({
@@ -44,6 +45,7 @@ export const sendUserMessage = async (req: Request) => {
       },
       context_url: body.context_url,
       message: body.message,
+      locale: localeOfUser(receiverDetails?.language),
     });
   }
 

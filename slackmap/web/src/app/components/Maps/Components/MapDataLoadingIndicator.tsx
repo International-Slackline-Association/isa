@@ -3,9 +3,25 @@ import type { MapRef } from 'react-map-gl/mapbox';
 
 import { Box, CircularProgress, Typography } from '@mui/material';
 
+import { messages } from 'i18n';
 import { shadow } from 'styles/theme/ui';
 
 import { useSessionReady } from 'app/session';
+
+const text = messages({
+  loadingData: {
+    en: 'Loading map data…',
+    es: 'Cargando datos del mapa…',
+    fr: 'Chargement des données de la carte…',
+    pt: 'Carregando dados do mapa…',
+  },
+  checkingBrowser: {
+    en: 'Checking your browser…',
+    es: 'Comprobando tu navegador…',
+    fr: 'Vérification de votre navigateur…',
+    pt: 'Verificando seu navegador…',
+  },
+});
 
 // Shown over the drawn map while the browser check runs and the map data downloads, so an empty
 // map does not read as a map without data.
@@ -61,7 +77,7 @@ export const MapDataLoadingIndicator = (props: {
       >
         <CircularProgress size={18} thickness={5} />
         <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 500 }}>
-          {sessionReady ? 'Loading map data…' : 'Checking your browser…'}
+          {sessionReady ? text.loadingData : text.checkingBrowser}
         </Typography>
       </Box>
     </Box>

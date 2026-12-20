@@ -2,14 +2,21 @@ import React, { useState } from 'react';
 
 import { Button, TextField } from '@mui/material';
 
+import { Text, messages } from 'i18n';
+
 import { PopupDialog } from './PopupDialog';
 
+const text = messages({
+  cancel: { en: 'Cancel', es: 'Cancelar', fr: 'Annuler', pt: 'Cancelar' },
+  confirm: { en: 'Confirm', es: 'Confirmar', fr: 'Confirmer', pt: 'Confirmar' },
+});
+
 interface ConfirmDialogProps {
-  title: string;
-  description: string;
-  textBoxLabel: string;
-  confirmText?: string;
-  cancelText?: string;
+  title: Text;
+  description: Text;
+  textBoxLabel: Text;
+  confirmText?: Text;
+  cancelText?: Text;
   onConfirm: (text: string) => void;
   onCancel?: () => void;
 }
@@ -19,7 +26,7 @@ export const useTextBoxDialog = () => {
   const [dialogProps, setDialogProps] = useState<ConfirmDialogProps | null>(null);
 
   const TextBoxDialog: React.FC = () => {
-    const [text, setText] = useState('');
+    const [answer, setAnswer] = useState('');
     const cancel = () => {
       setIsOpen(false);
       dialogProps?.onCancel?.();
@@ -34,16 +41,16 @@ export const useTextBoxDialog = () => {
         description={dialogProps?.description}
         onSubmit={(event) => {
           event.preventDefault();
-          dialogProps?.onConfirm(text);
+          dialogProps?.onConfirm(answer);
           setIsOpen(false);
         }}
         actions={
           <>
             <Button variant="outlined" onClick={cancel}>
-              {dialogProps?.cancelText || 'Cancel'}
+              {dialogProps?.cancelText || text.cancel}
             </Button>
-            <Button type="submit" variant="contained" disabled={text.length <= 5}>
-              {dialogProps?.confirmText || 'Confirm'}
+            <Button type="submit" variant="contained" disabled={answer.length <= 5}>
+              {dialogProps?.confirmText || text.confirm}
             </Button>
           </>
         }
@@ -56,8 +63,8 @@ export const useTextBoxDialog = () => {
           multiline
           minRows={3}
           fullWidth
-          value={text}
-          onChange={(event) => setText(event.target.value)}
+          value={answer}
+          onChange={(event) => setAnswer(event.target.value)}
         />
       </PopupDialog>
     );

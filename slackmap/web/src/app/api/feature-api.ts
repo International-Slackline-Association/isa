@@ -6,9 +6,26 @@ import {
 } from '@server/functions/api/endpoints/feature/api';
 import { DeleteFeatureRequestPostBody } from '@server/functions/api/endpoints/feature/schema';
 import { baseApi } from 'store/rtk-query';
+import { messages } from 'i18n';
 import { showSuccessNotification } from 'utils';
 
 import { reloadMapDataAfterWrite } from './geojson-data';
+
+const text = messages({
+  editorshipGranted: {
+    en: 'Editorship Granted',
+    es: 'Permiso de edición concedido',
+    fr: 'Droits de modification accordés',
+    pt: 'Permissão de edição concedida',
+  },
+  featureDeleted: { en: 'Feature Deleted', es: 'Elemento eliminado', fr: 'Élément supprimé', pt: 'Item excluído' },
+  deleteRequestSent: {
+    en: 'Delete Request Sent',
+    es: 'Solicitud de eliminación enviada',
+    fr: 'Demande de suppression envoyée',
+    pt: 'Pedido de exclusão enviado',
+  },
+});
 
 type GetFeatureChangelogsResponse = Awaited<ReturnType<typeof getFeatureChangelogs>>;
 type RequestTemporaryEditorshipResponse = Awaited<ReturnType<typeof requestTemporaryEditorship>>;
@@ -66,7 +83,7 @@ export const featureApi = baseApi
         invalidatesTags: ['featureEditors'],
         async onQueryStarted(_, { dispatch, queryFulfilled }) {
           await queryFulfilled.then(() => {
-            dispatch(showSuccessNotification('Editorship Granted'));
+            dispatch(showSuccessNotification(text.editorshipGranted));
           });
         },
       }),
@@ -81,7 +98,7 @@ export const featureApi = baseApi
         async onQueryStarted({ type }, { dispatch, queryFulfilled }) {
           reloadMapDataAfterWrite(type === 'group' ? 'groups' : 'features', queryFulfilled);
           await queryFulfilled.then(() => {
-            dispatch(showSuccessNotification('Feature Deleted'));
+            dispatch(showSuccessNotification(text.featureDeleted));
           });
         },
       }),
@@ -97,7 +114,7 @@ export const featureApi = baseApi
         invalidatesTags: [],
         async onQueryStarted(_, { dispatch, queryFulfilled }) {
           await queryFulfilled.then(() => {
-            dispatch(showSuccessNotification('Delete Request Sent'));
+            dispatch(showSuccessNotification(text.deleteRequestSent));
           });
         },
       }),

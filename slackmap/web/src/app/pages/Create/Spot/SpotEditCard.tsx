@@ -19,6 +19,63 @@ import { CancelEditButton, EditingTextFieldHeader, restrictionSelectOptions } fr
 import { spotTypeOptions } from 'utils/spotTypes';
 
 import { SpotDetailsForm } from './types';
+import { messages } from 'i18n';
+
+const text = messages({
+  addSpot: { en: 'Add a spot', es: 'Agregar un spot', fr: 'Ajouter un spot', pt: 'Adicionar um spot' },
+  editSpot: { en: 'Edit spot', es: 'Editar spot', fr: 'Modifier le spot', pt: 'Editar spot' },
+  details: { en: 'Details', es: 'Detalles', fr: 'Détails', pt: 'Detalhes' },
+  name: { en: 'Name of the spot', es: 'Nombre del spot', fr: 'Nom du spot', pt: 'Nome do spot' },
+  pickAll: {
+    en: 'Pick all that apply.',
+    es: 'Elige todos los que correspondan.',
+    fr: "Choisissez tous ceux qui s'appliquent.",
+    pt: 'Escolha todos os que se aplicam.',
+  },
+  spotType: { en: 'Spot type', es: 'Tipo de spot', fr: 'Type de spot', pt: 'Tipo de spot' },
+  description: { en: 'Description', es: 'Descripción', fr: 'Description', pt: 'Descrição' },
+  access: { en: 'Access', es: 'Acceso', fr: 'Accès', pt: 'Acesso' },
+  contact: { en: 'Contact', es: 'Contacto', fr: 'Contact', pt: 'Contato' },
+  extra: {
+    en: 'Additional details',
+    es: 'Detalles adicionales',
+    fr: 'Informations complémentaires',
+    pt: 'Detalhes adicionais',
+  },
+  restrictionHint: {
+    en: 'Access restriction warnings will be displayed to viewers to prevent further problems with access. "Partial" restriction warnings need to be taken seriously, defined procedures need to be followed, "Full" restriction means the spot is either illegal or can not be rigged anymore.',
+    es: 'Las advertencias de restricción de acceso se muestran a quienes vean el spot para evitar más problemas de acceso. Las advertencias de restricción "parcial" deben tomarse en serio y hay que seguir los procedimientos definidos; la restricción "total" significa que el spot es ilegal o que ya no se puede montar en él.',
+    fr: "Les avertissements de restriction d'accès sont affichés aux visiteurs pour éviter d'autres problèmes d'accès. Une restriction « partielle » doit être prise au sérieux et les procédures définies doivent être suivies ; une restriction « totale » signifie que le spot est illégal ou qu'on ne peut plus y installer de ligne.",
+    pt: 'Os avisos de restrição de acesso são mostrados a quem visualiza, para evitar mais problemas de acesso. Avisos de restrição "parcial" devem ser levados a sério e os procedimentos definidos devem ser seguidos; restrição "total" significa que o spot é ilegal ou não pode mais ser usado para montar.',
+  },
+  restriction: { en: 'Restriction', es: 'Restricción', fr: 'Restriction', pt: 'Restrição' },
+  restrictionLevel: {
+    en: 'Restriction level',
+    es: 'Nivel de restricción',
+    fr: 'Niveau de restriction',
+    pt: 'Nível de restrição',
+  },
+  restrictionDetails: {
+    en: 'Restriction details',
+    es: 'Detalles de la restricción',
+    fr: 'Détails de la restriction',
+    pt: 'Detalhes da restrição',
+  },
+  restrictionPlaceholder: {
+    en: "Don't forget to add your contact info for people to reach you",
+    es: 'No olvides agregar tu contacto para que puedan comunicarse contigo',
+    fr: "N'oubliez pas d'ajouter vos coordonnées pour que l'on puisse vous joindre",
+    pt: 'Não esqueça de adicionar seu contato para que as pessoas possam falar com você',
+  },
+  photosHint: {
+    en: 'Upload your photos for better experience. Max 3 photos. All the photos are publicly viewable.',
+    es: 'Sube tus fotos para una mejor experiencia. Máximo 3 fotos. Todas las fotos son públicas.',
+    fr: 'Ajoutez vos photos pour une meilleure expérience. 3 photos maximum. Toutes les photos sont visibles publiquement.',
+    pt: 'Envie suas fotos para uma experiência melhor. Máximo de 3 fotos. Todas as fotos ficam públicas.',
+  },
+  photos: { en: 'Photos', es: 'Fotos', fr: 'Photos', pt: 'Fotos' },
+  save: { en: 'Save', es: 'Guardar', fr: 'Enregistrer', pt: 'Salvar' },
+});
 
 interface Props {
   // Whether the drawing on the map differs from the saved or empty one.
@@ -62,7 +119,7 @@ export const SpotEditCard = (props: Props) => {
     <Box component="form" onSubmit={formik.handleSubmit} sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: 'background.paper' }}>
       <Box sx={{ px: 2, pt: 2, pb: 1.25 }}>
         <>
-            <Typography variant="h4" component="h1">{isCreateMode ? 'Add a spot' : 'Edit spot'}</Typography>
+            <Typography variant="h4" component="h1">{isCreateMode ? text.addSpot : text.editSpot}</Typography>
           </>
       </Box>
       <Stack spacing={1.5} sx={{ flex: 1, overflowY: 'auto', px: 2, pb: 2, scrollbarWidth: 'thin' }}>
@@ -75,11 +132,11 @@ export const SpotEditCard = (props: Props) => {
         </Stack>
         <>
           <Stack spacing={1}>
-            <EditingTextFieldHeader>Details</EditingTextFieldHeader>
+            <EditingTextFieldHeader>{text.details}</EditingTextFieldHeader>
 
-            <EditingTextField formik={formik} field={'name'} label={'Name of the spot'} />
-            <EditingTextFieldHeader subHeader="Pick all that apply.">
-              Spot type
+            <EditingTextField formik={formik} field={'name'} label={text.name} />
+            <EditingTextFieldHeader subHeader={text.pickAll}>
+              {text.spotType}
             </EditingTextFieldHeader>
             <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
               {spotTypeOptions.map((option) => {
@@ -105,37 +162,37 @@ export const SpotEditCard = (props: Props) => {
             <EditingTextField
               formik={formik}
               field={'description'}
-              label={'Description'}
+              label={text.description}
               multiline
             />
             <EditingTextField
               formik={formik}
               field={'accessInfo'}
-              label={'Access'}
+              label={text.access}
               multiline
             />
             <EditingTextField
               formik={formik}
               field={'contactInfo'}
-              label={'Contact'}
+              label={text.contact}
               multiline
             />
             <EditingTextField
               formik={formik}
               field={'extraInfo'}
-              label={'Additional details'}
+              label={text.extra}
               multiline
             />
 
-            <EditingTextFieldHeader subHeader='Access restriction warnings will be displayed to viewers to prevent further problems with access. "Partial" restriction warnings need to be taken seriously, defined procedures need to be followed, "Full" restriction means the line is either illegal or can not be rigged anymore.'>
-              Restriction
+            <EditingTextFieldHeader subHeader={text.restrictionHint}>
+              {text.restriction}
             </EditingTextFieldHeader>
 
             <EditingTextField
               formik={formik}
               select
               field="restrictionLevel"
-              label="Restriction level"
+              label={text.restrictionLevel}
               required
             >
               <MenuItem value={''}></MenuItem>
@@ -149,13 +206,13 @@ export const SpotEditCard = (props: Props) => {
             <EditingTextField
               formik={formik}
               field={'restrictionInfo'}
-              label={'Restriction details'}
+              label={text.restrictionDetails}
               multiline
-              placeholder="Don't forget to add your contact info for people to reach you"
+              placeholder={text.restrictionPlaceholder}
             />
 
-            <EditingTextFieldHeader subHeader="Upload your photos for better experience. Max 3 photos. All the photos are publicly viewable.">
-              Photos
+            <EditingTextFieldHeader subHeader={text.photosHint}>
+              {text.photos}
             </EditingTextFieldHeader>
 
             <S3ImageList
@@ -174,7 +231,7 @@ export const SpotEditCard = (props: Props) => {
           hasChanges={formik.dirty || Boolean(props.mapChanged)}
         />
         <Button variant="contained" type="submit" disabled={props.disableSubmit} loading={props.isSubmitting}>
-          Save
+          {text.save}
         </Button>
       </Stack>
     </Box>

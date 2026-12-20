@@ -25,6 +25,7 @@ import {
 } from '../../utils';
 import { deleteFeatureRequestSchema } from './schema';
 import { webUrl } from '../../../../core/domain';
+import { TranslatedError, thisFeature } from '../../../../core/i18n';
 
 export const getFeatureChangelogs = async (
   req: Request<{ id: string; type: MapFeatureType }>,
@@ -40,38 +41,7 @@ export const getFeatureChangelogs = async (
     },
   );
 
-  const items = changelogs
-    .map((c) => {
-      const item = { ...c, htmlText: '' };
-      const fullname = c.user?.fullname ?? 'Unknown User';
-      switch (c.actionType) {
-        case 'created':
-          item.htmlText = `<b>${fullname}</b> has created the ${c.featureType}.`;
-          break;
-        case 'updatedDetails':
-          item.htmlText = `<b>${fullname}</b> updated the <b>${
-            c.updatedPathsString || 'details'
-          }</b> of the ${c.featureType}.`;
-          break;
-        case 'grantedTemporaryEditor':
-          item.htmlText = `<b>${fullname}</b> has been granted temporary editor rights for the ${c.featureType}.`;
-          break;
-        case 'activated':
-          item.htmlText = c.anonymous
-            ? `The ${c.featureType} was activated anonymously.`
-            : `<b>${fullname}</b> activated the ${c.featureType}.`;
-          break;
-        case 'updatedOwners':
-          item.htmlText = `<b>${fullname}</b> changed the owner of the ${c.featureType}.`;
-          break;
-        default:
-          break;
-      }
-      return item;
-    })
-    .filter((c) => c.htmlText !== '');
-
-  return { items, pagination: constructPaginationResponse(lastEvaluatedKey) };
+  return { items: changelogs, pagination: constructPaginationResponse(lastEvaluatedKey) };
 };
 
 const getFeatureItem = async (id: string, type: MapFeatureType) => {
@@ -112,13 +82,23 @@ export const requestTemporaryEditorship = async (
 
   const item = await getFeatureItem(featureId, featureType);
   if ('isaMemberType' in item && item.isaMemberType) {
-    throw new Error('Forbidden: Groups recognized by ISA are edited by ISA only');
+    throw new TranslatedError('Forbidden', {
+      en: 'Groups recognized by ISA are edited by ISA only',
+      es: 'Los grupos reconocidos por la ISA solo los edita la ISA',
+      fr: 'Les groupes reconnus par l’ISA sont modifiés par l’ISA uniquement',
+      pt: 'Grupos reconhecidos pela ISA são editados apenas pela ISA',
+    });
   }
   const feature = genericFeatureFromItem(item);
 
   // A temporary grant would replace an owner's permanent one.
   if (await validateMapFeatureEditor(feature.id, feature.type, requestClaims.isaId)) {
-    throw new Error(`Validation: You can already edit this ${feature.type}`);
+    throw new TranslatedError('Validation', {
+      en: `You can already edit this ${feature.type}`,
+      es: `Ya puedes editar ${thisFeature.es[feature.type]}`,
+      fr: `Vous pouvez déjà modifier ${thisFeature.fr[feature.type]}`,
+      pt: `Você já pode editar ${thisFeature.pt[feature.type]}`,
+    });
   }
   await addTemporaryEditorToMapFeature(feature.id, feature.type, requestClaims.isaId);
   await addTemporaryEditorChangelogToFeature(
@@ -144,7 +124,12 @@ export const deleteFeature = async (
     shouldThrow: true,
   });
   if (!canDeleteFeature(editor)) {
-    throw new Error('Forbidden: Only explicit editors can delete a feaure');
+    throw new TranslatedError('Forbidden', {
+      en: 'Only explicit editors can delete a feaure',
+      es: 'Solo los editores pueden eliminar un elemento',
+      fr: 'Seuls les éditeurs peuvent supprimer un élément',
+      pt: 'Apenas editores podem excluir um elemento',
+    });
   }
   switch (req.params.type) {
     case 'line':
@@ -180,7 +165,12 @@ export const deleteFeatureRequest = async (
 
   const requester = await getUserDetails(isaId, { includeEmail: true });
   if (!requester?.email) {
-    throw new Error('Validation: Your account has no email to answer to');
+    throw new TranslatedError('Validation', {
+      en: 'Your account has no email to answer to',
+      es: 'Tu cuenta no tiene un email al que responder',
+      fr: 'Votre compte n’a pas d’e-mail auquel répondre',
+      pt: 'Sua conta não tem um e-mail para resposta',
+    });
   }
   // The owners are the editors who can delete it.
   const owners = (await db.getFeatureEditors(id, type)).filter(canDeleteFeature);

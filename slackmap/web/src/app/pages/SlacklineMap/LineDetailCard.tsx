@@ -16,9 +16,40 @@ import { FeatureDetailRestrictionField } from 'app/components/FeatureDetailField
 import { ActivationField } from 'app/components/LineActivation/ActivationField';
 import { ActiveSpotNote } from 'app/components/LineActivation/ActiveSpotNote';
 import { format } from 'date-fns';
+import { dateLocale } from 'dateLocale';
+import { messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 import { imageUrlFromS3Key } from 'utils';
 import { LineTerrainSection } from 'app/components/Maps/Map3D/LineTerrainSection';
+
+const text = messages({
+  noName: { en: 'No name', es: 'Sin nombre', fr: 'Sans nom', pt: 'Sem nome' },
+  active: { en: 'Active', es: 'Activa', fr: 'Active', pt: 'Ativa' },
+  line: { en: 'Line', es: 'Línea', fr: 'Ligne', pt: 'Linha' },
+  updated: {
+    en: (date: string) => `Updated ${date}`,
+    es: (date: string) => `Actualizado ${date}`,
+    fr: (date: string) => `Mis à jour ${date}`,
+    pt: (date: string) => `Atualizado ${date}`,
+  },
+  length: { en: 'length', es: 'longitud', fr: 'longueur', pt: 'comprimento' },
+  height: { en: 'height', es: 'altura', fr: 'hauteur', pt: 'altura' },
+  measured: { en: 'Measured', es: 'Medida', fr: 'Mesurée', pt: 'Medida' },
+  approx: { en: 'Approx.', es: 'Aprox.', fr: 'Approx.', pt: 'Aprox.' },
+  accuracy: { en: 'accuracy', es: 'precisión', fr: 'précision', pt: 'precisão' },
+  notMeasured: { en: 'not measured', es: 'sin medir', fr: 'non mesurée', pt: 'não medida' },
+  thisLine: { en: 'this line', es: 'esta línea', fr: 'cette ligne', pt: 'esta linha' },
+  description: { en: 'Description', es: 'Descripción', fr: 'Description', pt: 'Descrição' },
+  anchors: { en: 'Anchors', es: 'Anclajes', fr: 'Ancrages', pt: 'Ancoragens' },
+  access: { en: 'Access', es: 'Acceso', fr: 'Accès', pt: 'Acesso' },
+  gear: { en: 'Gear', es: 'Material', fr: 'Matériel', pt: 'Equipamento' },
+  additionalDetails: {
+    en: 'Additional details',
+    es: 'Detalles adicionales',
+    fr: 'Informations complémentaires',
+    pt: 'Detalhes adicionais',
+  },
+});
 
 interface Props {
   lineId: string;
@@ -56,14 +87,16 @@ export const LineDetailCard = (props: Props) => {
     <FeatureCard
       loading={isFetching || !lineDetails}
       image={cover || '/images/coverImageFallback.svg'}
-      title={lineDetails?.name || 'No name'}
+      title={lineDetails?.name || text.noName}
       tags={
         lineDetails && (
           <>
-            {lineDetails.activation && lineDetails.activation.from <= Date.now() / 1000 && <FeatureTag label="Active" color="active" />}
-            <FeatureTag label={capitalize(lineDetails.type) || 'Line'} dot={appColors.lineStrokeColor} />
+            {lineDetails.activation && lineDetails.activation.from <= Date.now() / 1000 && <FeatureTag label={text.active} color="active" />}
+            <FeatureTag label={capitalize(lineDetails.type) || text.line} dot={appColors.lineStrokeColor} />
             <FeatureTag
-              label={`Updated ${format(new Date(lineDetails.lastModifiedDateTime ?? lineDetails.createdDateTime), 'MMM yyyy')}`}
+              label={text.updated(
+                format(new Date(lineDetails.lastModifiedDateTime ?? lineDetails.createdDateTime), 'LLL yyyy', { locale: dateLocale }),
+              )}
             />
           </>
         )
@@ -83,14 +116,14 @@ export const LineDetailCard = (props: Props) => {
         <>
           <FeatureStats
             items={[
-              { value: `${lineDetails.length || '?'} m`, label: 'length' },
-              { value: `${lineDetails.height || '?'} m`, label: 'height' },
-              { value: lineDetails.isMeasured ? 'Measured' : 'Approx.', label: lineDetails.isMeasured ? 'accuracy' : 'not measured' },
+              { value: `${lineDetails.length || '?'} m`, label: text.length },
+              { value: `${lineDetails.height || '?'} m`, label: text.height },
+              { value: lineDetails.isMeasured ? text.measured : text.approx, label: lineDetails.isMeasured ? text.accuracy : text.notMeasured },
             ]}
           />
           <ActivationField
             target={{ type: 'line', id: props.lineId }}
-            featureName={lineDetails.name || 'this line'}
+            featureName={lineDetails.name || text.thisLine}
             activation={lineDetails.activation}
             activationDates={lineDetails.activationDates}
             onChanged={refetch}
@@ -101,16 +134,16 @@ export const LineDetailCard = (props: Props) => {
           <OutdatedInfoField
             updatedDate={new Date(lineDetails.lastModifiedDateTime ?? lineDetails.createdDateTime)?.toISOString()}
           />
-          <FeatureDetailInfoField header="Description" content={lineDetails.description} skipIfEmpty infoType="description" />
-          <FeatureDetailInfoField header="Anchors" content={lineDetails.anchorsInfo} skipIfEmpty infoType="anchors" />
-          <FeatureDetailInfoField header="Access" content={lineDetails.accessInfo} skipIfEmpty infoType="access" />
-          <FeatureDetailInfoField header="Gear" content={lineDetails.gearInfo} skipIfEmpty infoType="gear" />
+          <FeatureDetailInfoField header={text.description} content={lineDetails.description} skipIfEmpty infoType="description" />
+          <FeatureDetailInfoField header={text.anchors} content={lineDetails.anchorsInfo} skipIfEmpty infoType="anchors" />
+          <FeatureDetailInfoField header={text.access} content={lineDetails.accessInfo} skipIfEmpty infoType="access" />
+          <FeatureDetailInfoField header={text.gear} content={lineDetails.gearInfo} skipIfEmpty infoType="gear" />
           <FeatureContactField
             content={lineDetails.contactInfo}
             contactUserId={lineDetails.creatorUserId}
             feature={{ id: lineDetails.id, type: 'line' }}
           />
-          <FeatureDetailInfoField header="Additional details" content={lineDetails.extraInfo} skipIfEmpty infoType="additional" />
+          <FeatureDetailInfoField header={text.additionalDetails} content={lineDetails.extraInfo} skipIfEmpty infoType="additional" />
           <FeatureMediaField images={lineDetails.anchorImages} type={'anchor-images'} />
           <FeatureMediaField images={lineDetails.images} />
           <FeatureHistoryField featureId={props.lineId} featureType="line" createdDateTime={lineDetails.createdDateTime} />

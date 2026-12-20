@@ -16,6 +16,25 @@ import {
 import { selectUserInfo } from 'app/slices/app/selectors';
 import { uploadData } from 'aws-amplify/storage';
 import { imageUrlFromS3Key, showErrorNotification } from 'utils';
+import { messages } from 'i18n';
+
+const text = messages({
+  allowedTypes: {
+    en: (types: string) => `Allowed image types are: ${types}`,
+    es: (types: string) => `Tipos de imagen permitidos: ${types}`,
+    fr: (types: string) => `Types d'image autorisés : ${types}`,
+    pt: (types: string) => `Tipos de imagem permitidos: ${types}`,
+  },
+  uploadFailed: {
+    en: 'Uploading failed for unknown reason: Try with a smaller image file please',
+    es: 'La subida falló por un motivo desconocido: prueba con una imagen más pequeña',
+    fr: "L'envoi a échoué pour une raison inconnue : essayez avec une image plus petite",
+    pt: 'O envio falhou por um motivo desconhecido: tente com uma imagem menor',
+  },
+  setAsCover: { en: 'Set as cover', es: 'Usar como portada', fr: 'Définir comme couverture', pt: 'Usar como capa' },
+  uploading: { en: 'Uploading…', es: 'Subiendo…', fr: 'Envoi…', pt: 'Enviando…' },
+  addPhoto: { en: 'Add a photo', es: 'Agregar una foto', fr: 'Ajouter une photo', pt: 'Adicionar uma foto' },
+});
 
 export interface S3PhotoMeta {
   s3Key: string;
@@ -62,9 +81,7 @@ export const S3ImageList = (props: Props) => {
       const file = e.target.files[0] as File;
       if (file) {
         if (!allowedFileTypes.includes(file.type)) {
-          dispatch(
-            showErrorNotification(`Allowed image types are: ${allowedFileTypes.join(', ')}`),
-          );
+          dispatch(showErrorNotification(text.allowedTypes(allowedFileTypes.join(', '))));
           e.target.value = null;
           return;
         }
@@ -86,11 +103,7 @@ export const S3ImageList = (props: Props) => {
           .catch((error) => {
             console.error(error);
             setIsUploadingImage(false);
-            dispatch(
-              showErrorNotification(
-                'Uploading failed for unknown reason: Try with a smaller image file please',
-              ),
-            );
+            dispatch(showErrorNotification(text.uploadFailed));
           })
           .finally(() => {
             e.target.value = null;
@@ -148,7 +161,7 @@ export const S3ImageList = (props: Props) => {
                       size="small"
                       onClick={() => makeCoverPhotoClicked(item.id!)}
                     >
-                      Set as cover
+                      {text.setAsCover}
                     </Button>
                   )}
 
@@ -183,7 +196,7 @@ export const S3ImageList = (props: Props) => {
             }}
           >
             <AddPhotoAlternateOutlinedIcon fontSize="small" />
-            {isUploadingImage ? 'Uploading…' : 'Add a photo'}
+            {isUploadingImage ? text.uploading : text.addPhoto}
           </Box>
           <input
             id={`upload-photo-${props.htmlId}`}

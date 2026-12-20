@@ -2,13 +2,20 @@ import React, { useState } from 'react';
 
 import Button from '@mui/material/Button';
 
+import { Text, messages } from 'i18n';
+
 import { PopupDialog } from './PopupDialog';
 
+const text = messages({
+  cancel: { en: 'Cancel', es: 'Cancelar', fr: 'Annuler', pt: 'Cancelar' },
+  confirm: { en: 'Confirm', es: 'Confirmar', fr: 'Confirmer', pt: 'Confirmar' },
+});
+
 interface Props {
-  title: string;
-  description: string;
-  confirmText?: string;
-  cancelText?: string;
+  title: Text;
+  description: Text;
+  confirmText?: Text;
+  cancelText?: Text;
   destructive?: boolean;
   onConfirm: () => void;
 }
@@ -26,7 +33,7 @@ export const useConfirmDialog = () => {
       actions={
         <>
           <Button variant="outlined" onClick={() => setIsOpen(false)}>
-            {dialogProps?.cancelText || 'Cancel'}
+            {dialogProps?.cancelText || text.cancel}
           </Button>
           <Button
             variant="contained"
@@ -36,7 +43,7 @@ export const useConfirmDialog = () => {
               dialogProps?.onConfirm();
             }}
           >
-            {dialogProps?.confirmText || 'Confirm'}
+            {dialogProps?.confirmText || text.confirm}
           </Button>
         </>
       }

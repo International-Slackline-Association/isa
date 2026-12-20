@@ -5,6 +5,7 @@ import { SessionState, checkSession } from '../core/features/session';
 import { logger } from '../core/logger';
 import { generateISAIdFromUsername } from '../core/utils';
 import { parseExpectedError } from '../core/utils/error';
+import { TranslatedError, localeFromHeaders } from '../core/i18n';
 import { webDomain, webUrl } from '../core/domain';
 
 export type User = {
@@ -213,7 +214,9 @@ export const createHandler = (
         const data = { httpRequest: { path, method, userId: user?.isaId }, route: routeKey ?? null, status, stack };
         if (isExpectedError) logger.warn(message, data);
         else logger.error(message, data);
-        return json({ status, message, code }, status);
+        const shown = error instanceof TranslatedError ? error.texts[localeFromHeaders(headers)] : message;
+        const shownCode = error instanceof TranslatedError && error.code ? error.code : code;
+        return json({ status, message: shown, code: shownCode }, status);
       }
     };
 

@@ -1,7 +1,23 @@
 import { Alert, AlertColor, AlertTitle, Box } from '@mui/material';
 
 import { SlacklineRestrictionLevel } from '@server/core/types';
+import { Text, messages } from 'i18n';
 import { trimString } from 'utils';
+
+const text = messages({
+  partial: {
+    en: 'Partially restricted access',
+    es: 'Acceso parcialmente restringido',
+    fr: 'Accès partiellement restreint',
+    pt: 'Acesso parcialmente restrito',
+  },
+  full: {
+    en: 'Fully restricted access',
+    es: 'Acceso totalmente restringido',
+    fr: 'Accès totalement restreint',
+    pt: 'Acesso totalmente restrito',
+  },
+});
 
 interface Props {
   level?: SlacklineRestrictionLevel;
@@ -11,18 +27,18 @@ interface Props {
 
 export const FeatureDetailRestrictionField = (props: Props) => {
   let severity: AlertColor | undefined;
-  let warningText: string | undefined;
+  let warningText: Text | undefined;
   if (!props.level) {
     return null;
   }
   switch (props.level) {
     case 'partial':
       severity = 'warning';
-      warningText = 'Partially restricted access';
+      warningText = text.partial;
       break;
     case 'full':
       severity = 'error';
-      warningText = 'Fully restricted access';
+      warningText = text.full;
       break;
     default:
       break;

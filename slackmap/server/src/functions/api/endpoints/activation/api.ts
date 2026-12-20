@@ -23,6 +23,7 @@ import { logger } from '../../../../core/logger';
 
 import { Request, Route } from '../../../http';
 import { jsonRoute, validateApiPayload, verifyRequestClaims } from '../../utils';
+import { TranslatedError, capitalize, thisFeature } from '../../../../core/i18n';
 
 const bytes = z.string().max(2048).transform((value, ctx) => {
   const decoded = Buffer.from(value, 'base64url');
@@ -77,7 +78,12 @@ const ensureCanBeActivated = async (featureType: ActivatableFeatureType, feature
   if (!feature) throw new Error(`NotFound: ${featureType} ${featureId} not found`);
   const existing = await db.getActivation(featureType, featureId);
   if (existing && existing.until > now.getTime() / 1000) {
-    throw new Error(`Validation: This ${featureType} is already active`);
+    throw new TranslatedError('Validation', {
+      en: `This ${featureType} is already active`,
+      es: featureType === 'line' ? 'Esta línea ya está activa' : 'Este spot ya está activo',
+      fr: featureType === 'line' ? 'Cette ligne est déjà active' : 'Ce spot est déjà actif',
+      pt: featureType === 'line' ? 'Esta linha já está ativa' : 'Este spot já está ativo',
+    });
   }
   return feature;
 };
@@ -85,10 +91,23 @@ const ensureCanBeActivated = async (featureType: ActivatableFeatureType, feature
 const saveActivation = async (activation: FeatureActivation, afterSpentPass: boolean) => {
   await db.putActivation(activation, nowSeconds()).catch((error) => {
     if (!isConditionFailed(error)) throw error;
-    throw new Error(
-      afterSpentPass
-        ? `Validation: This ${activation.featureType} was activated a moment ago; your pass was used`
-        : `Validation: This ${activation.featureType} was activated a moment ago`,
+    const line = activation.featureType === 'line';
+    const texts = {
+      en: `This ${activation.featureType} was activated a moment ago`,
+      es: line ? 'Esta línea se activó hace un momento' : 'Este spot se activó hace un momento',
+      fr: line ? 'Cette ligne a été activée à l’instant' : 'Ce spot a été activé à l’instant',
+      pt: line ? 'Esta linha foi ativada há um instante' : 'Este spot foi ativado há um instante',
+    };
+    if (!afterSpentPass) throw new TranslatedError('Validation', texts);
+    throw new TranslatedError(
+      'Validation',
+      {
+        en: `${texts.en}; your pass was used`,
+        es: `${texts.es}; tu pase se usó`,
+        fr: `${texts.fr} ; votre pass a été utilisé`,
+        pt: `${texts.pt}; seu passe foi usado`,
+      },
+      'PassSpent',
     );
   });
 };
@@ -100,11 +119,23 @@ const activateAnonymously = (featureType: ActivatableFeatureType) => async (req:
   const now = new Date();
   const from = activationStart(body.from, now);
   validateActivationEnd(from, body.until, now);
-  if (!(await isPassValid(body.pass, body.signature))) throw new Error('Forbidden: Invalid pass');
+  if (!(await isPassValid(body.pass, body.signature))) {
+    throw new TranslatedError(
+      'Forbidden',
+      { en: 'Invalid pass', es: 'Pase no válido', fr: 'Pass invalide', pt: 'Passe inválido' },
+      'PassSpent',
+    );
+  }
   const feature = await ensureCanBeActivated(featureType, featureId, now);
 
   await db.spendPass(hashOf(body.pass)).catch((error) => {
-    if (isConditionFailed(error)) throw new Error('Forbidden: Pass already used');
+    if (isConditionFailed(error)) {
+      throw new TranslatedError(
+        'Forbidden',
+        { en: 'Pass already used', es: 'Pase ya usado', fr: 'Pass déjà utilisé', pt: 'Passe já usado' },
+        'PassSpent',
+      );
+    }
     throw error;
   });
   const activation = { featureType, featureId, from, until: body.until, activatedAt: activatedAtHour(now), linkHash: body.linkHash };
@@ -150,14 +181,29 @@ const activateWithName = (featureType: ActivatableFeatureType) => async (req: Re
 };
 
 const wrongLink = (error: unknown) => {
-  if (isConditionFailed(error)) throw new Error('Forbidden: This link does not manage a current activation');
+  if (isConditionFailed(error)) throw new TranslatedError('Forbidden', {
+      en: 'This link does not manage a current activation',
+      es: 'Este enlace no gestiona una activación vigente',
+      fr: 'Ce lien ne gère pas d’activation en cours',
+      pt: 'Este link não gerencia uma ativação atual',
+    });
   throw error;
 };
 
 const extend = async (featureType: ActivatableFeatureType, featureId: string, auth: ActivationAuth, until: number) => {
   const current = await db.getActivation(featureType, featureId);
-  if (!current) throw new Error('Forbidden: This link does not manage a current activation');
-  if (until <= current.until) throw new Error('Validation: An extension must end after the current end');
+  if (!current) throw new TranslatedError('Forbidden', {
+      en: 'This link does not manage a current activation',
+      es: 'Este enlace no gestiona una activación vigente',
+      fr: 'Ce lien ne gère pas d’activation en cours',
+      pt: 'Este link não gerencia uma ativação atual',
+    });
+  if (until <= current.until) throw new TranslatedError('Validation', {
+      en: 'An extension must end after the current end',
+      es: 'Una extensión debe terminar después del fin actual',
+      fr: 'Une prolongation doit se terminer après la fin actuelle',
+      pt: 'Uma extensão deve terminar depois do fim atual',
+    });
   validateActivationEnd(current.from, until, new Date());
   await db.extendActivation(featureType, featureId, auth, until, nowSeconds()).catch(wrongLink);
   logger.info('activation extended', { featureType, featureId, until, via: via(auth) });
@@ -213,7 +259,12 @@ const deactivateAsOwner = (featureType: ActivatableFeatureType) => async (req: R
 };
 
 const wrongDates = (error: unknown) => {
-  if (isConditionFailed(error)) throw new Error('Forbidden: This does not manage current dates');
+  if (isConditionFailed(error)) throw new TranslatedError('Forbidden', {
+      en: 'This does not manage current dates',
+      es: 'Esto no gestiona fechas vigentes',
+      fr: 'Ceci ne gère pas de dates en cours',
+      pt: 'Isto não gerencia datas atuais',
+    });
   throw error;
 };
 
@@ -235,7 +286,12 @@ const activateDatesWithName = (featureType: ActivatableFeatureType) => async (re
     remind: body.remind,
   };
   await db.putActivationDates(record, nowSeconds()).catch((error) => {
-    if (isConditionFailed(error)) throw new Error(`Validation: This ${featureType} already has dates`);
+    if (isConditionFailed(error)) throw new TranslatedError('Validation', {
+      en: `This ${featureType} already has dates`,
+      es: `${capitalize(thisFeature.es[featureType])} ya tiene fechas`,
+      fr: `${capitalize(thisFeature.fr[featureType])} a déjà des dates`,
+      pt: `${capitalize(thisFeature.pt[featureType])} já tem datas`,
+    });
     throw error;
   });
   const started = await startDueDate(record, nowSeconds()).catch((error) => {

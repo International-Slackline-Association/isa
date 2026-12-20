@@ -77,7 +77,6 @@ export const DrawableMap = (props: Props) => {
           <GeocoderControl
             mapboxAccessToken={MAPBOX_TOKEN}
             position="top-left"
-            placeholder="Search location..."
             marker={false}
             minLength={3}
           />

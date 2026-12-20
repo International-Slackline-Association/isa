@@ -1,28 +1,29 @@
 import { appActions } from 'app/slices/app';
 import { imagesBaseUrl } from 'app/api/constants';
+import { Text } from 'i18n';
 
-export function showSuccessNotification(message: string) {
+export function showSuccessNotification(message: Text) {
   return appActions.updateSnackbarNotification({
     message: message,
     severity: 'success',
   });
 }
 
-export function showErrorNotification(message: string) {
+export function showErrorNotification(message: Text) {
   return appActions.updateSnackbarNotification({
     message: message,
     severity: 'error',
   });
 }
 
-export function showWarningNotification(message: string) {
+export function showWarningNotification(message: Text) {
   return appActions.updateSnackbarNotification({
     message: message,
     severity: 'warning',
   });
 }
 
-export function showInfoNotification(message: string, duration?: number) {
+export function showInfoNotification(message: Text, duration?: number) {
   return appActions.updateSnackbarNotification({
     message: message,
     severity: 'info',

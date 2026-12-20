@@ -1,4 +1,40 @@
 import { format } from 'date-fns';
+import { dateLocale } from 'dateLocale';
+import { messages } from 'i18n';
+
+const text = messages({
+  now: { en: 'Now', es: 'Ahora', fr: 'Maintenant', pt: 'Agora' },
+  tomorrow: { en: 'Tomorrow', es: 'Mañana', fr: 'Demain', pt: 'Amanhã' },
+  today: { en: 'Today', es: 'Hoy', fr: "Aujourd'hui", pt: 'Hoje' },
+  sameDay: { en: 'Same day', es: 'El mismo día', fr: 'Le jour même', pt: 'No mesmo dia' },
+  nextDay: { en: 'Next day', es: 'Al día siguiente', fr: 'Le lendemain', pt: 'No dia seguinte' },
+  oneWeek: { en: '1 week', es: '1 semana', fr: '1 semaine', pt: '1 semana' },
+  todayInline: { en: 'today', es: 'hoy', fr: "aujourd'hui", pt: 'hoje' },
+  tomorrowInline: { en: 'tomorrow', es: 'mañana', fr: 'demain', pt: 'amanhã' },
+  lastHour: {
+    en: 'within the last hour',
+    es: 'en la última hora',
+    fr: 'dans la dernière heure',
+    pt: 'na última hora',
+  },
+  hoursAgo: {
+    en: (hours: number) => `${hours} h ago`,
+    es: (hours: number) => `hace ${hours} h`,
+    fr: (hours: number) => `il y a ${hours} h`,
+    pt: (hours: number) => `há ${hours} h`,
+  },
+  daysAgo: {
+    en: (days: number) => `${days} d ago`,
+    es: (days: number) => `hace ${days} d`,
+    fr: (days: number) => `il y a ${days} j`,
+    pt: (days: number) => `há ${days} d`,
+  },
+});
+
+const weekday = (date: Date) => {
+  const name = format(date, 'EEEE', { locale: dateLocale });
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
 
 export const maxActivationDays = 14;
 const day = 24 * 3600;
@@ -21,26 +57,28 @@ const addDays = (base: Date, days: number) => {
 const daysToSaturday = () => (6 - new Date().getDay() + 7) % 7;
 
 export const startPresets = () => [
-  { label: 'Now', from: undefined },
-  { label: 'Tomorrow', from: startOfDay(addDays(new Date(), 1)) },
-  ...(daysToSaturday() > 1 ? [{ label: 'Saturday', from: startOfDay(addDays(new Date(), daysToSaturday())) }] : []),
+  { label: text.now, from: undefined },
+  { label: text.tomorrow, from: startOfDay(addDays(new Date(), 1)) },
+  ...(daysToSaturday() > 1
+    ? [{ label: weekday(addDays(new Date(), daysToSaturday())), from: startOfDay(addDays(new Date(), daysToSaturday())) }]
+    : []),
 ];
 
 export const untilPresets = (from?: number) => {
   const base = from ? new Date(from * 1000) : new Date();
   if (from) {
     return [
-      { label: 'Same day', until: endOfDay(base) },
-      { label: 'Next day', until: endOfDay(addDays(base, 1)) },
-      { label: '1 week', until: endOfDay(addDays(base, 6)) },
+      { label: text.sameDay, until: endOfDay(base) },
+      { label: text.nextDay, until: endOfDay(addDays(base, 1)) },
+      { label: text.oneWeek, until: endOfDay(addDays(base, 6)) },
     ];
   }
   const daysToSunday = (7 - base.getDay()) % 7;
   return [
-    { label: 'Today', until: endOfDay(base) },
-    { label: 'Tomorrow', until: endOfDay(addDays(base, 1)) },
-    ...(daysToSunday > 1 ? [{ label: 'Sunday', until: endOfDay(addDays(base, daysToSunday)) }] : []),
-    { label: '1 week', until: endOfDay(addDays(base, 7)) },
+    { label: text.today, until: endOfDay(base) },
+    { label: text.tomorrow, until: endOfDay(addDays(base, 1)) },
+    ...(daysToSunday > 1 ? [{ label: weekday(addDays(base, daysToSunday)), until: endOfDay(addDays(base, daysToSunday)) }] : []),
+    { label: text.oneWeek, until: endOfDay(addDays(base, 7)) },
   ];
 };
 
@@ -82,7 +120,7 @@ export const sameDay = (a?: number, b?: number) =>
 const formatMoment = (seconds: number, bound: Bound) => {
   const date = new Date(seconds * 1000);
   const days = Math.round((startOfDay(date) - startOfDay(new Date())) / day);
-  const dayText = days === 0 ? 'today' : days === 1 ? 'tomorrow' : format(date, 'EEE d MMM');
+  const dayText = days === 0 ? text.todayInline : days === 1 ? text.tomorrowInline : format(date, 'EEE d MMM', { locale: dateLocale });
   return hourOf(seconds, bound) === undefined ? dayText : `${dayText}, ${format(date, 'HH:mm')}`;
 };
 export const formatStart = (from: number) => formatMoment(from, 'start');
@@ -90,9 +128,9 @@ export const formatUntil = (until: number) => formatMoment(until, 'end');
 
 export const formatActivatedAgo = (activatedAt: number) => {
   const hours = Math.floor((Date.now() / 1000 - activatedAt) / 3600);
-  if (hours < 1) return 'within the last hour';
-  if (hours < 24) return `${hours} h ago`;
-  return `${Math.floor(hours / 24)} d ago`;
+  if (hours < 1) return text.lastHour;
+  if (hours < 24) return text.hoursAgo(hours);
+  return text.daysAgo(Math.floor(hours / 24));
 };
 
 // A short activation gets no "still up?" nudge; it would show from the start.

@@ -1,11 +1,41 @@
 import { Box, Stack, Typography } from '@mui/material';
 
+import { messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 import { ui } from 'styles/theme/ui';
 
 import type { MeasureResult } from './measure/measureOnGrid';
 
 export type LineNumbers = Omit<MeasureResult, 'higherGround' | 'throughTerrain'>;
+
+const text = messages({
+  profile: {
+    en: (a: string, b: string, length: string) => `Profile: anchors at ${a} and ${b}, ${length} apart`,
+    es: (a: string, b: string, length: string) => `Perfil: anclajes a ${a} y ${b}, separados ${length}`,
+    fr: (a: string, b: string, length: string) => `Profil : ancrages à ${a} et ${b}, espacés de ${length}`,
+    pt: (a: string, b: string, length: string) => `Perfil: ancoragens a ${a} e ${b}, a ${length} de distância`,
+  },
+  anchorA: { en: (h: string) => `A ${h}`, es: (h: string) => `A ${h}`, fr: (h: string) => `A ${h}`, pt: (h: string) => `A ${h}` },
+  anchorB: { en: (h: string) => `B ${h}`, es: (h: string) => `B ${h}`, fr: (h: string) => `B ${h}`, pt: (h: string) => `B ${h}` },
+  length: { en: 'length', es: 'longitud', fr: 'longueur', pt: 'comprimento' },
+  high: {
+    en: 'high above ground',
+    es: 'de altura sobre el suelo',
+    fr: 'de hauteur au-dessus du sol',
+    pt: 'de altura acima do solo',
+  },
+  bAboveA: { en: 'B above A', es: 'B sobre A', fr: 'B au-dessus de A', pt: 'B acima de A' },
+  estimate: {
+    en: (resolution: number, sag: number) =>
+      `Estimated from terrain data (about ${resolution} m), bare ground: trees are not known. Rigged with ${sag} % sag; A and B are heights above sea.`,
+    es: (resolution: number, sag: number) =>
+      `Estimado a partir de datos del terreno (unos ${resolution} m), suelo desnudo: no se conocen los árboles. Montada con ${sag} % de catenaria; A y B son alturas sobre el nivel del mar.`,
+    fr: (resolution: number, sag: number) =>
+      `Estimé à partir des données de relief (environ ${resolution} m), sol nu : les arbres ne sont pas connus. Montée avec ${sag} % de flèche ; A et B sont des altitudes.`,
+    pt: (resolution: number, sag: number) =>
+      `Estimado a partir de dados do terreno (cerca de ${resolution} m), solo nu: as árvores não são conhecidas. Montada com ${sag} % de catenária; A e B são altitudes acima do nível do mar.`,
+  },
+});
 
 const W = 600;
 const H = 150;
@@ -43,7 +73,7 @@ export const LineProfileChart = (props: { numbers: LineNumbers; height?: number;
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Profile: anchors at ${m(ha)} and ${m(hb)}, ${m(L)} apart`}
+        aria-label={text.profile(m(ha), m(hb), m(L))}
         sx={{ width: '100%', height: props.height ?? 120, display: 'block' }}
       >
         {ticks.map((v) => (
@@ -60,10 +90,10 @@ export const LineProfileChart = (props: { numbers: LineNumbers; height?: number;
       </Box>
       <Stack direction="row" sx={{ justifyContent: 'space-between', pl: `${(pad.l / W) * 100}%` }}>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          A {m(ha)}
+          {text.anchorA(m(ha))}
         </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          B {m(hb)}
+          {text.anchorB(m(hb))}
         </Typography>
       </Stack>
     </Box>
@@ -73,9 +103,9 @@ export const LineProfileChart = (props: { numbers: LineNumbers; height?: number;
 export const LineNumbersRow = (props: { numbers: LineNumbers }) => {
   const { length, maxHeight, heightDiff } = props.numbers;
   const items = [
-    { value: m(length), label: 'length' },
-    { value: m(maxHeight), label: 'high above ground' },
-    { value: `${heightDiff > 0 ? '+' : ''}${Math.round(heightDiff)} m`, label: 'B above A' },
+    { value: m(length), label: text.length },
+    { value: m(maxHeight), label: text.high },
+    { value: `${heightDiff > 0 ? '+' : ''}${Math.round(heightDiff)} m`, label: text.bAboveA },
   ];
   return (
     <Stack direction="row" sx={{ '& > * + *': { borderLeft: `1px solid ${ui.line}`, pl: 1.25 }, gap: 1.25 }}>
@@ -92,4 +122,4 @@ export const LineNumbersRow = (props: { numbers: LineNumbers }) => {
 };
 
 export const estimateNote = (numbers: LineNumbers) =>
-  `Estimated from terrain data (about ${Math.max(1, Math.round(numbers.resolution))} m), bare ground: trees are not known. Rigged with ${Math.round(numbers.sag * 1000) / 10} % sag; A and B are heights above sea.`;
+  text.estimate(Math.max(1, Math.round(numbers.resolution)), Math.round(numbers.sag * 1000) / 10);

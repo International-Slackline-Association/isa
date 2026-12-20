@@ -6,6 +6,7 @@ export type IsaUser = {
   fullname: string;
   profilePictureUrl?: string;
   country?: string;
+  language?: string;
 };
 
 type ApiUser = {
@@ -14,6 +15,7 @@ type ApiUser = {
   name?: string;
   surname?: string;
   country?: string;
+  language?: string;
   profilePictureUrl?: string;
 };
 
@@ -56,5 +58,6 @@ export const fetchUsers = async (ids: string[]): Promise<IsaUser[]> => {
     fullname: `${user.name} ${user.surname}`,
     profilePictureUrl: user.profilePictureUrl,
     country: user.country,
+    language: user.language,
   }));
 };

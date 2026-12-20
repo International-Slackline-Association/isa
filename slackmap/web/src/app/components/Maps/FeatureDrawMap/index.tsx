@@ -5,6 +5,7 @@ import { Box } from '@mui/material';
 
 import type { Feature } from 'geojson';
 
+import { messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 import { useMediaQuery } from 'utils/hooks/useMediaQuery';
 
@@ -17,6 +18,11 @@ import { Map3DLayer, useMap3dMode } from '../Map3D/Map3DLayer';
 import { measureLine } from '../Map3D/measure/measureLine';
 import { ModeToggle } from '../Map3D/ModeToggle';
 import { DrawableMap } from '../SlacklineMap/DrawableMap';
+
+const text = messages({
+  done: { en: 'Done', es: 'Listo', fr: 'Terminé', pt: 'Pronto' },
+  next: { en: 'Next', es: 'Siguiente', fr: 'Suivant', pt: 'Próximo' },
+});
 
 const drawings: Record<'line' | 'spot' | 'guide' | 'group', { kinds: DraftKind[]; color: string }> = {
   line: { kinds: ['line'], color: appColors.lineStrokeColor },
@@ -104,7 +110,7 @@ export const FeatureDrawMap = (props: Props) => {
           onChange: props.onChange,
           // Creating, the map is the first step: back leaves the page. Editing, it is reached from the details.
           onBack: () => (editing ? setStep('details') : requestLeave()),
-          nextLabel: editing ? 'Done' : 'Next',
+          nextLabel: editing ? text.done : text.next,
           canNext: editing || props.features.length > 0,
           onNext: () => setStep('details'),
         }}

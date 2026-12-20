@@ -7,18 +7,31 @@ import {
 import { setupListeners } from '@reduxjs/toolkit/query';
 
 import appReducer from 'app/slices/app';
+import { messages } from 'i18n';
 import { showErrorNotification } from 'utils';
 
 import { baseApi, isaAccountApi } from './rtk-query';
 
+const text = messages({
+  error: {
+    en: (message: string) => `Error: ${message}`,
+    es: (message: string) => `Error: ${message}`,
+    fr: (message: string) => `Erreur : ${message}`,
+    pt: (message: string) => `Erro: ${message}`,
+  },
+  anError: {
+    en: 'An error occurred',
+    es: 'Ocurrió un error',
+    fr: 'Une erreur est survenue',
+    pt: 'Ocorreu um erro',
+  },
+});
+
 const rtkQueryErrorLogger: Middleware = (api: MiddlewareAPI) => (next) => (action) => {
   if (isRejectedWithValue(action)) {
-    let e = (action?.payload as any)?.data?.message || action?.error?.message;
-    if (e && e === 'Rejected') {
-      e = 'Unknown';
-    }
-    const message = `Error: ${e}`;
-    api.dispatch(showErrorNotification(message));
+    const serverMessage = (action?.payload as any)?.data?.message;
+    // The server answers in the page's language (Accept-Language).
+    api.dispatch(showErrorNotification(serverMessage ? text.error(serverMessage) : text.anError));
   }
 
   return next(action);

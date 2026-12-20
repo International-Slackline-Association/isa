@@ -6,8 +6,26 @@ import { useNavigate } from 'react-router';
 import { countryApi } from 'app/api/country-api';
 import { CloseAndRefreshActions, FeatureCard, FeatureStats, FlagAvatar } from 'app/components/FeatureCard';
 import { getSlacklinePointFeaturesOfCountry, useMapDataVersion } from 'app/api/geojson-data';
+import { locale, messages } from 'i18n';
 
 import { CountryHistoryField } from '../../components/FeatureDetailFields/CountryHistoryField';
+
+const text = messages({
+  lines: { en: 'Lines', es: 'Líneas', fr: 'Lignes', pt: 'Linhas' },
+  spots: { en: 'Spots', es: 'Spots', fr: 'Spots', pt: 'Spots' },
+  accessGuides: { en: 'Access guides', es: 'Guías de acceso', fr: "Guides d'accès", pt: 'Guias de acesso' },
+  unknown: { en: 'Unknown', es: 'Desconocido', fr: 'Inconnu', pt: 'Desconhecido' },
+});
+
+const regionNames = new Intl.DisplayNames(locale, { type: 'region' });
+// Throws on a code that is not a region; profiles may hold free text.
+const regionName = (code: string) => {
+  try {
+    return regionNames.of(code);
+  } catch {
+    return undefined;
+  }
+};
 
 interface Props {
   countryCode: string;
@@ -55,15 +73,15 @@ export const CountryDetailCard = (props: Props) => {
   const stats = useMemo(
     () => [
       {
-        label: 'Lines',
+        label: text.lines,
         value: statsInfo.lineCount,
       },
       {
-        label: 'Spots',
+        label: text.spots,
         value: statsInfo.spotCount,
       },
       {
-        label: 'Access guides',
+        label: text.accessGuides,
         value: statsInfo.guideCount,
       },
     ],
@@ -74,7 +92,7 @@ export const CountryDetailCard = (props: Props) => {
     <FeatureCard
       loading={isFetching || !countryDetails}
       avatar={<FlagAvatar countryCode={props.countryCode} />}
-      title={countryDetails?.name ?? 'Unknown'}
+      title={countryDetails ? (regionName(props.countryCode) ?? countryDetails.name) : text.unknown}
       actions={<CloseAndRefreshActions onClose={onCloseClicked} onRefresh={onRefreshClicked} />}
     >
       <FeatureStats items={stats.map((stat) => ({ value: stat.value, label: stat.label }))} />

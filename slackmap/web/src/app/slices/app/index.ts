@@ -1,7 +1,17 @@
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
 import { accountApi } from 'app/api/account-api';
+import { Text, messages } from 'i18n';
 
 import { AppState, AuthState, SnackbarNotification } from './types';
+
+const text = messages({
+  anError: {
+    en: 'An error occurred',
+    es: 'Ocurrió un error',
+    fr: 'Une erreur est survenue',
+    pt: 'Ocorreu um erro',
+  },
+});
 
 const initialState: AppState = {
   authState: AuthState.Loading,
@@ -37,7 +47,7 @@ const appSlice = createSlice({
       let notification: SnackbarNotification;
       if (action.payload === 'error') {
         notification = {
-          message: 'An error occurred',
+          message: text.anError,
           severity: 'error',
           duration: 3000,
         };
@@ -48,7 +58,7 @@ const appSlice = createSlice({
           notification = {
             message:
               action.payload.message ||
-              (action.payload.severity === 'error' ? 'An error occurred' : ''),
+              (action.payload.severity === 'error' ? text.anError : ('' as Text)),
             severity: action.payload.severity,
             duration: action.payload.duration,
           };

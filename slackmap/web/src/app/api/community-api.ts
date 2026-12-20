@@ -5,9 +5,14 @@ import {
   UpdateGroupPostBody,
 } from '@server/functions/api/endpoints/group/schema';
 import { baseApi } from 'store/rtk-query';
+import { messages } from 'i18n';
 import { showSuccessNotification } from 'utils';
 
 import { reloadMapDataAfterWrite } from './geojson-data';
+
+const text = messages({
+  changesSaved: { en: 'Changes Saved', es: 'Cambios guardados', fr: 'Modifications enregistrées', pt: 'Alterações salvas' },
+});
 
 type GetCommunityCountryDetailsAPIResponse = Awaited<ReturnType<typeof getCommunityCountryDetails>>;
 export type GetGroupDetailsAPIResponse = Awaited<ReturnType<typeof getGroupDetails>>;
@@ -32,7 +37,7 @@ export const communityApi = baseApi
         async onQueryStarted(_, { dispatch, queryFulfilled }) {
           reloadMapDataAfterWrite('groups', queryFulfilled);
           await queryFulfilled.then(() => {
-            dispatch(showSuccessNotification('Changes Saved'));
+            dispatch(showSuccessNotification(text.changesSaved));
           });
         },
       }),
@@ -45,7 +50,7 @@ export const communityApi = baseApi
         async onQueryStarted(_, { dispatch, queryFulfilled }) {
           reloadMapDataAfterWrite('groups', queryFulfilled);
           await queryFulfilled.then(() => {
-            dispatch(showSuccessNotification('Changes Saved'));
+            dispatch(showSuccessNotification(text.changesSaved));
           });
         },
       }),

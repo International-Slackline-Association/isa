@@ -14,11 +14,12 @@ Account and authentication management for the ISA. The Cognito user pool is the 
 - Running locally or deploying: [operating](operating.md)
 - What is set up by hand and what other apps rely on: [manual operations](manual-operations.md)
 - Changing how the account web app looks: [look and feel](look-and-feel.md): what was decided against
-- Changing any text a reader sees, in the web app or the verification email, or the profile language: [languages](languages.md): why no language is a default
+- Changing any text a reader sees, or the profile language: [languages](languages.md): what stays English, what an empty language means
 - What is open: [notes](notes.md)
 
 ## From higher scopes
 
+- [Languages in the web apps](/docs/engineering/languages.md): every text in every language, no English default
 - [Infrastructure rules](/docs/engineering/infrastructure.md): the CDK shape and names `infra/` follows
 - [Why one monorepo](/docs/the-monorepo.md): the users and the pool are critical data
 - [Errors](/docs/engineering/errors.md): why errors arrive weekly as issues

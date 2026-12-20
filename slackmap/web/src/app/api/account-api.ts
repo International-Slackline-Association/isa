@@ -6,6 +6,7 @@ interface GetUserBasicDetailsAPIResponse {
   email: string;
   profilePictureUrl?: string;
   isaId: string;
+  language?: string;
 }
 
 export const accountApi = isaAccountApi

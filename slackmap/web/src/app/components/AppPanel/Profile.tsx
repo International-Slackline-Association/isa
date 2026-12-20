@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -26,13 +26,38 @@ import { appActions } from 'app/slices/app';
 import { selectIsUserSignedIn } from 'app/slices/app/selectors';
 import { AuthState } from 'app/slices/app/types';
 import { signIn } from 'app/signIn';
+import { forgetProfileLanguage, messages, rememberProfileLanguage } from 'i18n';
 import { theme } from 'styles/theme';
 
 import { LoadingIndicator } from '../LoadingIndicator';
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const countsLine = (activations: number, features: number) =>
-  `${plural(activations, 'activation')} · ${features} on the map`;
+const text = messages({
+  counts: {
+    en: (activations: number, features: number) =>
+      `${activations} ${activations === 1 ? 'activation' : 'activations'} · ${features} on the map`,
+    es: (activations: number, features: number) =>
+      `${activations} ${activations === 1 ? 'activación' : 'activaciones'} · ${features} en el mapa`,
+    fr: (activations: number, features: number) =>
+      `${activations} ${activations <= 1 ? 'activation' : 'activations'} · ${features} sur la carte`,
+    pt: (activations: number, features: number) =>
+      `${activations} ${activations === 1 ? 'ativação' : 'ativações'} · ${features} no mapa`,
+  },
+  signIn: {
+    en: 'Sign in or sign up',
+    es: 'Inicia sesión o regístrate',
+    fr: 'Se connecter ou s’inscrire',
+    pt: 'Entrar ou cadastrar-se',
+  },
+  back: { en: 'Back', es: 'Atrás', fr: 'Retour', pt: 'Voltar' },
+  account: { en: 'Account', es: 'Cuenta', fr: 'Compte', pt: 'Conta' },
+  isaProfile: {
+    en: 'Your ISA profile',
+    es: 'Tu perfil ISA',
+    fr: 'Votre profil ISA',
+    pt: 'Seu perfil ISA',
+  },
+  signOut: { en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter', pt: 'Sair' },
+});
 
 export const Profile = (props: { onPage?: boolean }) => {
   const isSignedIn = useSelector(selectIsUserSignedIn);
@@ -40,6 +65,10 @@ export const Profile = (props: { onPage?: boolean }) => {
   const { data: userInfo, isFetching } = accountApi.useGetBasicDetailsQuery(undefined, {
     skip: !isSignedIn,
   });
+
+  useEffect(() => {
+    if (userInfo) rememberProfileLanguage(userInfo.language);
+  }, [userInfo]);
 
   const { data: mine } = meApi.useGetMyActivationsQuery(undefined, { skip: !isSignedIn, refetchOnMountOrArgChange: true });
   const { data: features } = meApi.useGetMyFeaturesQuery(undefined, { skip: !isSignedIn, refetchOnMountOrArgChange: true });
@@ -59,12 +88,13 @@ export const Profile = (props: { onPage?: boolean }) => {
 
   const signOutClicked = () => {
     setMenuAnchor(null);
+    forgetProfileLanguage();
     dispatch(appActions.updateAuthState(AuthState.SigningOut));
   };
 
   return !isSignedIn ? (
     <Button fullWidth variant="contained" onClick={signInClicked}>
-      Sign in or sign up
+      {text.signIn}
     </Button>
   ) : isFetching ? (
     <LoadingIndicator />
@@ -82,7 +112,7 @@ export const Profile = (props: { onPage?: boolean }) => {
       }}
     >
       {props.onPage && (
-        <IconButton aria-label="Back" size="small" onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}>
+        <IconButton aria-label={text.back} size="small" onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}>
           <ChevronLeftIcon fontSize="small" />
         </IconButton>
       )}
@@ -96,12 +126,12 @@ export const Profile = (props: { onPage?: boolean }) => {
         </Typography>
         {!props.onPage && mine && features && (
           <Typography variant="caption" noWrap sx={{ display: 'block', color: 'text.secondary' }}>
-            {countsLine(mine.activations.length, features.features.length)}
+            {text.counts(mine.activations.length, features.features.length)}
           </Typography>
         )}
       </Box>
       {props.onPage ? (
-        <IconButton aria-label="Account" size="small" onClick={(e) => setMenuAnchor(e.currentTarget)}>
+        <IconButton aria-label={text.account} size="small" onClick={(e) => setMenuAnchor(e.currentTarget)}>
           <MoreHorizIcon fontSize="small" />
         </IconButton>
       ) : (
@@ -119,13 +149,13 @@ export const Profile = (props: { onPage?: boolean }) => {
             <ListItemIcon>
               <OpenInNewIcon fontSize="small" />
             </ListItemIcon>
-            Your ISA profile
+            {text.isaProfile}
           </MenuItem>
           <MenuItem onClick={signOutClicked}>
             <ListItemIcon>
               <LogoutIcon fontSize="small" />
             </ListItemIcon>
-            Sign out
+            {text.signOut}
           </MenuItem>
         </Menu>
       </ThemeProvider>

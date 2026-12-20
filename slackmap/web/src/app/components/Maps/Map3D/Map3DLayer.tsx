@@ -4,11 +4,16 @@ import { useSearchParams } from 'react-router';
 
 import { Box } from '@mui/material';
 
+import { messages } from 'i18n';
 import { shadow, ui } from 'styles/theme/ui';
 
 import { mapUrlSearchParams } from '../mapUtils';
 import type { Map3DProps } from './index';
 import { Camera3D, camera3dFrom2d, hasFineTerrain, isWebglAvailable, map3dUrlSearchParams, MIN_3D_ZOOM, View2D } from './mode';
+
+const text = messages({
+  loading3d: { en: 'Loading 3D…', es: 'Cargando 3D…', fr: 'Chargement 3D…', pt: 'Carregando 3D…' },
+});
 
 const Map3D = lazy(() => import('./index'));
 
@@ -106,7 +111,7 @@ export const Map3DLayer = (props: Omit<Map3DProps, 'camera' | 'leaving'> & { cam
     <Suspense
       fallback={
         <Box sx={{ position: 'absolute', zIndex: 2, top: '45%', left: '50%', transform: 'translateX(-50%)', px: 1.25, py: 0.5, borderRadius: 999, bgcolor: '#fff', color: ui.text, fontSize: 13, fontWeight: 600, boxShadow: shadow.chip }}>
-          Loading 3D…
+          {text.loading3d}
         </Box>
       }
     >

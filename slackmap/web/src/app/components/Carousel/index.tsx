@@ -6,7 +6,19 @@ import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { Box, IconButton, SxProps, Theme } from '@mui/material';
 
+import { messages } from 'i18n';
 import { shadow, ui } from 'styles/theme/ui';
+
+const text = messages({
+  previous: { en: 'Previous', es: 'Anterior', fr: 'Précédent', pt: 'Anterior' },
+  next: { en: 'Next', es: 'Siguiente', fr: 'Suivant', pt: 'Próximo' },
+  indicator: {
+    en: (n: number) => `Go to slide ${n}`,
+    es: (n: number) => `Ir a la diapositiva ${n}`,
+    fr: (n: number) => `Aller à la diapositive ${n}`,
+    pt: (n: number) => `Ir para o slide ${n}`,
+  },
+});
 
 interface Props {
   children: React.ReactNode[];
@@ -79,12 +91,12 @@ export const Carousel = ({
           {children[index]}
         </Box>
         {count > 1 && canPrev && (
-          <IconButton aria-label="Previous" sx={{ ...navButtonSx, left: 10 }} onClick={() => go(index - 1)}>
+          <IconButton aria-label={text.previous} sx={{ ...navButtonSx, left: 10 }} onClick={() => go(index - 1)}>
             <NavigateBeforeIcon />
           </IconButton>
         )}
         {count > 1 && canNext && (
-          <IconButton aria-label="Next" sx={{ ...navButtonSx, right: 10 }} onClick={() => go(index + 1)}>
+          <IconButton aria-label={text.next} sx={{ ...navButtonSx, right: 10 }} onClick={() => go(index + 1)}>
             <NavigateNextIcon />
           </IconButton>
         )}
@@ -95,7 +107,7 @@ export const Carousel = ({
             <IconButton
               key={i}
               size="small"
-              aria-label={`carousel indicator ${i + 1}`}
+              aria-label={text.indicator(i + 1)}
               onClick={() => onChange(i)}
               sx={{ p: '2px', color: i === index ? ui.blue : ui.line }}
             >

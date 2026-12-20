@@ -6,6 +6,7 @@ import { Box, Button, IconButton, Stack, ToggleButton, ToggleButtonGroup } from 
 
 import type { Feature, Position } from 'geojson';
 
+import { Text, locale, messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 import { shadow, ui } from 'styles/theme/ui';
 
@@ -25,6 +26,177 @@ import {
   newFeatureId,
 } from './draft';
 
+type Kind = DraftKind;
+const the = {
+  en: { line: 'the line', point: 'the point', path: 'the path', area: 'the area' },
+  es: { line: 'la línea', point: 'el punto', path: 'el camino', area: 'el área' },
+  fr: { line: 'la ligne', point: 'le point', path: 'le chemin', area: 'la zone' },
+  pt: { line: 'a linha', point: 'o ponto', path: 'o caminho', area: 'a área' },
+};
+
+const text = messages({
+  line: { en: 'Line', es: 'Línea', fr: 'Ligne', pt: 'Linha' },
+  point: { en: 'Point', es: 'Punto', fr: 'Point', pt: 'Ponto' },
+  path: { en: 'Path', es: 'Camino', fr: 'Chemin', pt: 'Caminho' },
+  area: { en: 'Area', es: 'Área', fr: 'Zone', pt: 'Área' },
+  dragAnchor: {
+    en: (letter: string) => `Drag to move ${letter}`,
+    es: (letter: string) => `Arrastra para mover ${letter}`,
+    fr: (letter: string) => `Faites glisser pour déplacer ${letter}`,
+    pt: (letter: string) => `Arraste para mover ${letter}`,
+  },
+  dragPoint: {
+    en: 'Drag to move the point',
+    es: 'Arrastra para mover el punto',
+    fr: 'Faites glisser pour déplacer le point',
+    pt: 'Arraste para mover o ponto',
+  },
+  placeAnchor: {
+    en: (letter: string) => `Click to place anchor ${letter}`,
+    es: (letter: string) => `Haz clic para colocar el anclaje ${letter}`,
+    fr: (letter: string) => `Cliquez pour placer l’ancrage ${letter}`,
+    pt: (letter: string) => `Clique para colocar a ancoragem ${letter}`,
+  },
+  dragAOrB: {
+    en: 'Drag A or B to move them',
+    es: 'Arrastra A o B para moverlos',
+    fr: 'Faites glisser A ou B pour les déplacer',
+    pt: 'Arraste A ou B para movê-los',
+  },
+  clickTrail: {
+    en: 'Click along the trail, the last point to finish',
+    es: 'Haz clic a lo largo del camino, en el último punto para terminar',
+    fr: 'Cliquez le long du chemin, sur le dernier point pour terminer',
+    pt: 'Clique ao longo do caminho, no último ponto para terminar',
+  },
+  clickCorners: {
+    en: 'Click the corners, the first to close',
+    es: 'Haz clic en las esquinas, en la primera para cerrar',
+    fr: 'Cliquez sur les coins, sur le premier pour fermer',
+    pt: 'Clique nos cantos, no primeiro para fechar',
+  },
+  clickPoint: {
+    en: 'Click to place the point',
+    es: 'Haz clic para colocar el punto',
+    fr: 'Cliquez pour placer le point',
+    pt: 'Clique para colocar o ponto',
+  },
+  clickToStart: {
+    en: (kind: Kind) => `Click to start ${the.en[kind]}`,
+    es: (kind: Kind) => `Haz clic para empezar ${the.es[kind]}`,
+    fr: (kind: Kind) => `Cliquez pour commencer ${the.fr[kind]}`,
+    pt: (kind: Kind) => `Clique para começar ${the.pt[kind]}`,
+  },
+  aimAnchor: {
+    en: (letter: string) => `Move the map to move ${letter}`,
+    es: (letter: string) => `Mueve el mapa para mover ${letter}`,
+    fr: (letter: string) => `Déplacez la carte pour déplacer ${letter}`,
+    pt: (letter: string) => `Mova o mapa para mover ${letter}`,
+  },
+  aimPoint: {
+    en: 'Move the map to move the point',
+    es: 'Mueve el mapa para mover el punto',
+    fr: 'Déplacez la carte pour déplacer le point',
+    pt: 'Mova o mapa para mover o ponto',
+  },
+  aim: { en: 'Move the map to aim', es: 'Mueve el mapa para apuntar', fr: 'Déplacez la carte pour viser', pt: 'Mova o mapa para mirar' },
+  high: {
+    en: (height: string) => `${height} high`,
+    es: (height: string) => `${height} de altura`,
+    fr: (height: string) => `${height} de haut`,
+    pt: (height: string) => `${height} de altura`,
+  },
+  heightDiff: {
+    en: (m: number) => `Δ ${m} m`,
+    es: (m: number) => `Δ ${m} m`,
+    fr: (m: number) => `Δ ${m} m`,
+    pt: (m: number) => `Δ ${m} m`,
+  },
+  climb: {
+    en: (m: number) => `↑ ${m} m`,
+    es: (m: number) => `↑ ${m} m`,
+    fr: (m: number) => `↑ ${m} m`,
+    pt: (m: number) => `↑ ${m} m`,
+  },
+  level: { en: ' · level', es: ' · a nivel', fr: ' · à niveau', pt: ' · nivelada' },
+  estimated: { en: 'estimated', es: 'estimado', fr: 'estimé', pt: 'estimado' },
+  lengthRange: {
+    en: '⚠ lines are 5 to 3000 m long',
+    es: '⚠ las líneas miden de 5 a 3000 m',
+    fr: '⚠ les lignes font de 5 à 3000 m',
+    pt: '⚠ as linhas têm de 5 a 3000 m',
+  },
+  throughTerrain: {
+    en: '⚠ passes through the terrain',
+    es: '⚠ atraviesa el terreno',
+    fr: '⚠ traverse le relief',
+    pt: '⚠ atravessa o terreno',
+  },
+  clear: {
+    en: '✓ clear of terrain',
+    es: '✓ libre del terreno',
+    fr: '✓ dégagée du relief',
+    pt: '✓ livre do terreno',
+  },
+  farFromEntered: {
+    en: (m: number) => `⚠ far from the entered length (${m} m)`,
+    es: (m: number) => `⚠ lejos de la longitud indicada (${m} m)`,
+    fr: (m: number) => `⚠ loin de la longueur saisie (${m} m)`,
+    pt: (m: number) => `⚠ longe do comprimento informado (${m} m)`,
+  },
+  coarse: {
+    en: (m: number) => `◐ coarse terrain here (${m} m)`,
+    es: (m: number) => `◐ terreno poco detallado aquí (${m} m)`,
+    fr: (m: number) => `◐ relief peu précis ici (${m} m)`,
+    pt: (m: number) => `◐ terreno pouco detalhado aqui (${m} m)`,
+  },
+  higherGround: {
+    en: (distance: number, anchor: string, gain: number) => `● higher ground ${distance} m from ${anchor} (+${gain} m)`,
+    es: (distance: number, anchor: string, gain: number) => `● terreno más alto a ${distance} m de ${anchor} (+${gain} m)`,
+    fr: (distance: number, anchor: string, gain: number) => `● terrain plus haut à ${distance} m de ${anchor} (+${gain} m)`,
+    pt: (distance: number, anchor: string, gain: number) => `● terreno mais alto a ${distance} m de ${anchor} (+${gain} m)`,
+  },
+  lengthChange: {
+    en: (before: number, after: number) => `${before} → ${after} m`,
+    es: (before: number, after: number) => `${before} → ${after} m`,
+    fr: (before: number, after: number) => `${before} → ${after} m`,
+    pt: (before: number, after: number) => `${before} → ${after} m`,
+  },
+  placeAnchorHere: {
+    en: (letter: string) => `Place ${letter} here`,
+    es: (letter: string) => `Colocar ${letter} aquí`,
+    fr: (letter: string) => `Placer ${letter} ici`,
+    pt: (letter: string) => `Colocar ${letter} aqui`,
+  },
+  placePointHere: { en: 'Place point here', es: 'Colocar punto aquí', fr: 'Placer le point ici', pt: 'Colocar ponto aqui' },
+  startHere: {
+    en: (kind: Kind) => `Start ${the.en[kind].slice(4)} here`,
+    es: (kind: Kind) => `Empezar ${the.es[kind]} aquí`,
+    fr: (kind: Kind) => `Commencer ${the.fr[kind]} ici`,
+    pt: (kind: Kind) => `Começar ${the.pt[kind]} aqui`,
+  },
+  addCorner: { en: 'Add corner here', es: 'Agregar esquina aquí', fr: 'Ajouter un coin ici', pt: 'Adicionar canto aqui' },
+  addPoint: { en: 'Add point here', es: 'Agregar punto aquí', fr: 'Ajouter un point ici', pt: 'Adicionar ponto aqui' },
+  back: { en: 'Back', es: 'Atrás', fr: 'Retour', pt: 'Voltar' },
+  undo: { en: 'Undo', es: 'Deshacer', fr: 'Annuler', pt: 'Desfazer' },
+  removePoint: { en: 'Remove point', es: 'Quitar punto', fr: 'Retirer le point', pt: 'Remover ponto' },
+  deleteShape: {
+    en: (kind: Kind) => `Delete ${the.en[kind].slice(4)}`,
+    es: (kind: Kind) => `Eliminar ${the.es[kind]}`,
+    fr: (kind: Kind) => `Supprimer ${the.fr[kind]}`,
+    pt: (kind: Kind) => `Excluir ${the.pt[kind]}`,
+  },
+  doneMoving: { en: 'Done moving', es: 'Listo', fr: 'Terminé', pt: 'Pronto' },
+  closeArea: { en: 'Close area', es: 'Cerrar área', fr: 'Fermer la zone', pt: 'Fechar área' },
+  finishPath: { en: 'Finish path', es: 'Terminar camino', fr: 'Terminer le chemin', pt: 'Terminar caminho' },
+  move: {
+    en: (letter: string) => `Move ${letter}`,
+    es: (letter: string) => `Mover ${letter}`,
+    fr: (letter: string) => `Déplacer ${letter}`,
+    pt: (letter: string) => `Mover ${letter}`,
+  },
+});
+
 // Soft warnings only: none of them stops saving.
 const LENGTH_OFF_RATIO = 0.2;
 const COARSE_TERRAIN_M = 5;
@@ -42,16 +214,19 @@ export type DrawEdit = {
   onChange: (features: Feature[]) => void;
   // Phones: back out of the map step, and on to the details.
   onBack: () => void;
-  nextLabel: string;
+  nextLabel: Text;
   canNext: boolean;
   onNext: () => void;
 };
 
 type State = { draft: DraftFeature[]; active?: number };
 
-const m = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)} km` : `${Math.round(v)} m`);
+const m = (v: number) =>
+  v >= 1000
+    ? `${(v / 1000).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`
+    : `${Math.round(v)} m`;
 const lineOf = (draft: DraftFeature[]) => draft.find((f) => f.kind === 'line');
-const toolLabel: Record<DraftKind, string> = { line: 'Line', point: 'Point', path: 'Path', area: 'Area' };
+const toolLabel: Record<DraftKind, Text> = { line: text.line, point: text.point, path: text.path, area: text.area };
 
 // Metres between two positions, close enough for a hint.
 const distance = (a: Position, b: Position) => {
@@ -93,7 +268,7 @@ const Chip = (props: { children: ReactNode; tone: 'warn' | 'ok' | 'info' }) => {
   );
 };
 
-const Crosshair = (props: { label?: string }) => (
+const Crosshair = (props: { label?: Text }) => (
   <Box sx={{ position: 'absolute', zIndex: 2, left: '50%', top: '50%', width: 0, height: 0, pointerEvents: 'none' }}>
     <Box component="svg" viewBox="0 0 40 40" sx={{ position: 'absolute', width: 40, height: 40, left: -20, top: -20 }}>
       <circle cx="20" cy="20" r="9" fill="none" stroke="#fff" strokeWidth="4" />
@@ -105,7 +280,7 @@ const Crosshair = (props: { label?: string }) => (
   </Box>
 );
 
-const CursorHint = (props: { text: string }) => {
+const CursorHint = (props: { text: Text }) => {
   const root = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ x: number; y: number }>();
   useEffect(() => {
@@ -325,19 +500,25 @@ export const DrawTool = (props: {
   const activeFeature = active !== undefined ? draft[active] : undefined;
   const drawingKind = activeFeature?.kind ?? (selected ? draft[selected.f]?.kind : tool);
   const letter = line ? (line.coords.length === 0 ? 'A' : 'B') : 'A';
-  const selectedName = selected ? (draft[selected.f]?.kind === 'line' ? (selected.v === 0 ? 'A' : 'B') : 'the point') : '';
+  const selectedAnchor = selected && draft[selected.f]?.kind === 'line' ? (selected.v === 0 ? 'A' : 'B') : undefined;
   const hint = (() => {
-    if (selected) return `Drag to move ${selectedName}`;
+    if (selected) return selectedAnchor ? text.dragAnchor(selectedAnchor) : text.dragPoint;
     if (tool === 'line' || activeFeature?.kind === 'line') {
-      if (!line || line.coords.length < 2) return `Click to place anchor ${letter}`;
-      return 'Drag A or B to move them';
+      if (!line || line.coords.length < 2) return text.placeAnchor(letter);
+      return text.dragAOrB;
     }
-    if (activeFeature?.kind === 'path') return 'Click along the trail, the last point to finish';
-    if (activeFeature?.kind === 'area') return 'Click the corners, the first to close';
-    if (tool === 'point') return 'Click to place the point';
-    return `Click to start the ${toolLabel[tool].toLowerCase()}`;
+    if (activeFeature?.kind === 'path') return text.clickTrail;
+    if (activeFeature?.kind === 'area') return text.clickCorners;
+    if (tool === 'point') return text.clickPoint;
+    return text.clickToStart(tool);
   })();
-  const aimLabel = selected ? `Move the map to move ${selectedName}` : draft.length === 0 ? 'Move the map to aim' : undefined;
+  const aimLabel = selected
+    ? selectedAnchor
+      ? text.aimAnchor(selectedAnchor)
+      : text.aimPoint
+    : draft.length === 0
+      ? text.aim
+      : undefined;
 
   const moving = preview && (activeFeature?.kind === 'line' || selected);
   const numbers = (() => {
@@ -348,14 +529,15 @@ export const DrawTool = (props: {
       return (
         <>
           <span>{m(n.length)}</span>
-          {n.maxHeight !== undefined && <span>{m(n.maxHeight)} high</span>}
+          {n.maxHeight !== undefined && <span>{text.high(m(n.maxHeight))}</span>}
           {n.heightDiff !== undefined && (
             <Box component="span" sx={{ color: level ? '#1F8A1F' : undefined }}>
-              Δ {Math.round(Math.abs(n.heightDiff))} m{level && ' · level'}
+              {text.heightDiff(Math.round(Math.abs(n.heightDiff)))}
+              {level && text.level}
             </Box>
           )}
           <Box component="span" sx={{ color: ui.muted, fontWeight: 600 }}>
-            estimated
+            {text.estimated}
           </Box>
         </>
       );
@@ -364,38 +546,38 @@ export const DrawTool = (props: {
       return (
         <>
           <span>{m(preview.length)}</span>
-          {preview.climb !== undefined && <span>↑ {Math.round(preview.climb)} m</span>}
+          {preview.climb !== undefined && <span>{text.climb(Math.round(preview.climb))}</span>}
         </>
       );
     }
     return undefined;
   })();
 
-  const chips: { text: string; tone: 'warn' | 'ok' | 'info' }[] = [];
+  const chips: { text: Text; tone: 'warn' | 'ok' | 'info' }[] = [];
   if (result && anchors && !moving) {
-    if (result.length < 5 || result.length > 3000) chips.push({ text: `⚠ lines are 5 to 3000 m long`, tone: 'warn' });
-    chips.push(result.throughTerrain ? { text: '⚠ passes through the terrain', tone: 'warn' } : { text: '✓ clear of terrain', tone: 'ok' });
+    if (result.length < 5 || result.length > 3000) chips.push({ text: text.lengthRange, tone: 'warn' });
+    chips.push(result.throughTerrain ? { text: text.throughTerrain, tone: 'warn' } : { text: text.clear, tone: 'ok' });
     if (edit.enteredLength && Math.abs(result.length - edit.enteredLength) / edit.enteredLength > LENGTH_OFF_RATIO) {
-      chips.push({ text: `⚠ far from the entered length (${Math.round(edit.enteredLength)} m)`, tone: 'warn' });
+      chips.push({ text: text.farFromEntered(Math.round(edit.enteredLength)), tone: 'warn' });
     }
-    if (result.resolution > COARSE_TERRAIN_M) chips.push({ text: `◐ coarse terrain here (${Math.round(result.resolution)} m)`, tone: 'info' });
+    if (result.resolution > COARSE_TERRAIN_M) chips.push({ text: text.coarse(Math.round(result.resolution)), tone: 'info' });
     result.higherGround?.forEach((h, i) => {
-      if (h) chips.push({ text: `● higher ground ${Math.round(h.distance)} m from ${i ? 'B' : 'A'} (+${Math.round(h.gain)} m)`, tone: 'ok' });
+      if (h) chips.push({ text: text.higherGround(Math.round(h.distance), i ? 'B' : 'A', Math.round(h.gain)), tone: 'ok' });
     });
     const was = lineOf(ghost);
     if (was?.coords.length === 2) {
       const before = distance(was.coords[0], was.coords[1]);
-      if (Math.abs(before - result.length) > 1) chips.push({ text: `${Math.round(before)} → ${Math.round(result.length)} m`, tone: 'info' });
+      if (Math.abs(before - result.length) > 1) chips.push({ text: text.lengthChange(Math.round(before), Math.round(result.length)), tone: 'info' });
     }
   }
 
   const canPlace = !(tool === 'line' && line && line.coords.length >= 2 && !activeFeature);
   const placeLabel = (() => {
     const kind = activeFeature?.kind ?? tool;
-    if (kind === 'line') return `Place ${letter} here`;
-    if (kind === 'point') return 'Place point here';
-    if (!activeFeature) return `Start ${toolLabel[kind].toLowerCase()} here`;
-    return kind === 'area' ? 'Add corner here' : 'Add point here';
+    if (kind === 'line') return text.placeAnchorHere(letter);
+    if (kind === 'point') return text.placePointHere;
+    if (!activeFeature) return text.startHere(kind);
+    return kind === 'area' ? text.addCorner : text.addPoint;
   })();
   const canFinish = activeFeature && activeFeature.kind !== 'line' && isComplete(activeFeature);
   const top = 12;
@@ -409,13 +591,13 @@ export const DrawTool = (props: {
         sx={{ position: 'absolute', zIndex: 3, top, left: 'calc(var(--panel-inset, 0px) + 12px)', right: 'calc(var(--card-inset, 0px) + 12px)', alignItems: 'center' }}
       >
         {phone && (
-          <IconButton aria-label="Back" onClick={edit.onBack} sx={{ bgcolor: '#fff', boxShadow: shadow.float, '&:hover': { bgcolor: '#fff' } }}>
+          <IconButton aria-label={text.back} onClick={edit.onBack} sx={{ bgcolor: '#fff', boxShadow: shadow.float, '&:hover': { bgcolor: '#fff' } }}>
             <ArrowBackIcon fontSize="small" />
           </IconButton>
         )}
         <Box sx={{ flex: 1 }} />
         <IconButton
-          aria-label="Undo"
+          aria-label={text.undo}
           disabled={history.current.length === 0}
           onClick={undo}
           sx={{ bgcolor: '#fff', boxShadow: shadow.float, '&:hover': { bgcolor: '#fff' }, '&.Mui-disabled': { bgcolor: '#fff', opacity: 0.6 } }}
@@ -479,23 +661,23 @@ export const DrawTool = (props: {
           {selected && (
             <>
               <Button variant="outlined" onClick={removeSelected} sx={{ bgcolor: '#fff', boxShadow: shadow.float, '&:hover': { bgcolor: '#fff' } }}>
-                Remove point
+                {text.removePoint}
               </Button>
               {draft[selected.f]?.kind !== 'line' && draft[selected.f]?.kind !== 'point' && (
                 <Button variant="outlined" color="error" onClick={deleteShape} sx={{ bgcolor: '#fff', boxShadow: shadow.float, '&:hover': { bgcolor: '#fff' } }}>
-                  Delete {toolLabel[draft[selected.f].kind].toLowerCase()}
+                  {text.deleteShape(draft[selected.f].kind)}
                 </Button>
               )}
               {phone && (
                 <Button variant="contained" onClick={() => setSelected(undefined)} sx={{ flex: 1, bgcolor: appColors.slackmapBlue }}>
-                  Done moving
+                  {text.doneMoving}
                 </Button>
               )}
             </>
           )}
           {!selected && canFinish && (
             <Button variant="outlined" onClick={finish} sx={{ bgcolor: '#fff', boxShadow: shadow.float, '&:hover': { bgcolor: '#fff' } }}>
-              {activeFeature?.kind === 'area' ? 'Close area' : 'Finish path'}
+              {activeFeature?.kind === 'area' ? text.closeArea : text.finishPath}
             </Button>
           )}
           {phone && !selected && canPlace && (
@@ -507,7 +689,7 @@ export const DrawTool = (props: {
             <Stack direction="row" spacing={1} sx={{ flex: 1 }}>
               {(['A', 'B'] as const).map((name, v) => (
                 <Button key={name} variant="outlined" onClick={() => select(draft.indexOf(line), v)} sx={{ flex: 1, bgcolor: '#fff', boxShadow: shadow.float, fontWeight: 800 }}>
-                  Move {name}
+                  {text.move(name)}
                 </Button>
               ))}
             </Stack>

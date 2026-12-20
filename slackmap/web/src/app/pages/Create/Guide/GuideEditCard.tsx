@@ -17,32 +17,53 @@ import { useFormik } from 'formik';
 
 import { CancelEditButton, EditingTextFieldHeader } from '../Line/LineEditCard';
 import { GuideDetailsForm } from './types';
+import { Text, messages } from 'i18n';
 
-const guideTypes: { value: GuideType; label: string }[] = [
-  {
-    value: 'other',
-    label: 'Other',
+const text = messages({
+  other: { en: 'Other', es: 'Otro', fr: 'Autre', pt: 'Outro' },
+  parkingLot: { en: 'Parking Lot', es: 'Estacionamiento', fr: 'Parking', pt: 'Estacionamento' },
+  accessPath: { en: 'Access Path', es: 'Camino de acceso', fr: "Chemin d'accès", pt: 'Trilha de acesso' },
+  campingSpot: { en: 'Camping Spot', es: 'Zona de acampada', fr: 'Lieu de bivouac', pt: 'Área de acampamento' },
+  riggingPath: { en: 'Rigging Path', es: 'Camino de montaje', fr: "Chemin d'installation", pt: 'Trilha de montagem' },
+  information: { en: 'Information', es: 'Información', fr: 'Information', pt: 'Informação' },
+  addGuide: {
+    en: 'Add an access guide',
+    es: 'Agregar una guía de acceso',
+    fr: "Ajouter un guide d'accès",
+    pt: 'Adicionar um guia de acesso',
   },
-  {
-    value: 'parkingLot',
-    label: 'Parking Lot',
+  editGuide: {
+    en: 'Edit access guide',
+    es: 'Editar guía de acceso',
+    fr: "Modifier le guide d'accès",
+    pt: 'Editar guia de acesso',
   },
-  {
-    value: 'accessPath',
-    label: 'Access Path',
+  intro: {
+    en: 'Access guides are used to provide extra visual information for the viewers. You can draw anything that can be helpful for the given area, such like parking lots, campings spots, hiking paths etc..',
+    es: 'Las guías de acceso dan información visual extra a quienes vean el mapa. Puedes dibujar todo lo que sea útil para la zona: estacionamientos, zonas de acampada, senderos, etc.',
+    fr: "Les guides d'accès donnent des informations visuelles supplémentaires aux visiteurs. Vous pouvez dessiner tout ce qui peut être utile pour la zone : parkings, lieux de bivouac, sentiers, etc.",
+    pt: 'Os guias de acesso dão informações visuais extras para quem vê o mapa. Você pode desenhar tudo o que for útil para a área: estacionamentos, áreas de acampamento, trilhas etc.',
   },
-  {
-    value: 'campingSpot',
-    label: 'Camping Spot',
+  details: { en: 'Details', es: 'Detalles', fr: 'Détails', pt: 'Detalhes' },
+  type: { en: 'Type', es: 'Tipo', fr: 'Type', pt: 'Tipo' },
+  description: { en: 'Description', es: 'Descripción', fr: 'Description', pt: 'Descrição' },
+  photosHint: {
+    en: 'Upload your photos for better exprience. Max 2 photos. All the photos are publicly viewable.',
+    es: 'Sube tus fotos para una mejor experiencia. Máximo 2 fotos. Todas las fotos son públicas.',
+    fr: 'Ajoutez vos photos pour une meilleure expérience. 2 photos maximum. Toutes les photos sont visibles publiquement.',
+    pt: 'Envie suas fotos para uma experiência melhor. Máximo de 2 fotos. Todas as fotos ficam públicas.',
   },
-  {
-    value: 'riggingPath',
-    label: 'Rigging Path',
-  },
-  {
-    value: 'information',
-    label: 'Information',
-  },
+  photos: { en: 'Photos', es: 'Fotos', fr: 'Photos', pt: 'Fotos' },
+  save: { en: 'Save', es: 'Guardar', fr: 'Enregistrer', pt: 'Salvar' },
+});
+
+const guideTypes: { value: GuideType; label: Text }[] = [
+  { value: 'other', label: text.other },
+  { value: 'parkingLot', label: text.parkingLot },
+  { value: 'accessPath', label: text.accessPath },
+  { value: 'campingSpot', label: text.campingSpot },
+  { value: 'riggingPath', label: text.riggingPath },
+  { value: 'information', label: text.information },
 ];
 
 interface Props {
@@ -88,16 +109,14 @@ export const GuideEditCard = (props: Props) => {
       <Box sx={{ px: 2, pt: 2, pb: 1.25 }}>
         <>
             <Typography variant="h4" component="h1">
-              {isCreateMode ? 'Add an access guide' : 'Edit access guide'}
+              {isCreateMode ? text.addGuide : text.editGuide}
             </Typography>
           </>
       </Box>
       <Stack spacing={1.5} sx={{ flex: 1, overflowY: 'auto', px: 2, pb: 2, scrollbarWidth: 'thin' }}>
         {isCreateMode && (
           <Typography variant="caption">
-            Access guides are used to provide extra visual information for the viewers. You can draw
-            anything that can be helpful for the given area, such like parking lots, campings spots,
-            hiking paths etc..
+            {text.intro}
           </Typography>
         )}
         <Stack spacing={1}>
@@ -109,9 +128,9 @@ export const GuideEditCard = (props: Props) => {
         </Stack>
         <>
           <Stack spacing={1}>
-            <EditingTextFieldHeader>Details</EditingTextFieldHeader>
+            <EditingTextFieldHeader>{text.details}</EditingTextFieldHeader>
 
-            <EditingTextField formik={formik} select field="type" label="Type" required>
+            <EditingTextField formik={formik} select field="type" label={text.type} required>
               {guideTypes.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
                   {option.label}
@@ -122,12 +141,12 @@ export const GuideEditCard = (props: Props) => {
             <EditingTextField
               formik={formik}
               field={'description'}
-              label={'Description'}
+              label={text.description}
               multiline
             />
 
-            <EditingTextFieldHeader subHeader="Upload your photos for better exprience. Max 2 photos. All the photos are publicly viewable.">
-              Photos
+            <EditingTextFieldHeader subHeader={text.photosHint}>
+              {text.photos}
             </EditingTextFieldHeader>
 
             <S3ImageList
@@ -141,12 +160,12 @@ export const GuideEditCard = (props: Props) => {
       </Stack>
       <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end', px: 2, py: 1.25, borderTop: (t) => `1px solid ${t.palette.divider}` }}>
         <CancelEditButton
-          noun="access guide"
+          noun="guide"
           isCreateMode={isCreateMode}
           hasChanges={formik.dirty || Boolean(props.mapChanged)}
         />
         <Button variant="contained" type="submit" disabled={props.disableSubmit} loading={props.isSubmitting}>
-          Save
+          {text.save}
         </Button>
       </Stack>
     </Box>

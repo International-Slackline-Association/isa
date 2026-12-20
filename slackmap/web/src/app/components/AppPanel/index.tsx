@@ -26,7 +26,9 @@ import { useInfoDialog } from 'app/components/Dialogs/useInfoDialog';
 import { EmbedCode } from 'app/components/EmbedFrame/EmbedCode';
 import { InstallButton, InstallHint } from 'app/components/InstallApp';
 import { useSessionReady } from 'app/session';
+import { LanguageSelect } from 'app/components/LanguageSelect';
 import { selectIsUserSignedIn } from 'app/slices/app/selectors';
+import { Text, messages } from 'i18n';
 import { panelTheme } from 'styles/theme/panelTheme';
 import { radius, safeArea, shadow, ui } from 'styles/theme/ui';
 import { useMediaQuery } from 'utils/hooks/useMediaQuery';
@@ -45,7 +47,55 @@ const collapsedWidth = 52;
 const inset = 12;
 const barHeight = 56;
 
-
+const text = messages({
+  faq: { en: 'FAQ', es: 'Preguntas frecuentes', fr: 'FAQ', pt: 'Perguntas frequentes' },
+  embedTitle: {
+    en: 'Embed this map',
+    es: 'Inserta este mapa',
+    fr: 'Intégrer cette carte',
+    pt: 'Incorpore este mapa',
+  },
+  embed: { en: 'Embed', es: 'Insertar', fr: 'Intégrer', pt: 'Incorporar' },
+  contact: { en: 'Contact', es: 'Contacto', fr: 'Contact', pt: 'Contato' },
+  openSource: { en: 'Open source', es: 'Código abierto', fr: 'Open source', pt: 'Código aberto' },
+  terms: { en: 'Terms', es: 'Condiciones', fr: 'Conditions', pt: 'Termos' },
+  isa: {
+    en: 'International Slackline Association',
+    es: 'International Slackline Association',
+    fr: 'International Slackline Association',
+    pt: 'International Slackline Association',
+  },
+  rightsReserved: {
+    en: '. Map data: all rights reserved.',
+    es: '. Datos del mapa: todos los derechos reservados.',
+    fr: '. Données de la carte : tous droits réservés.',
+    pt: '. Dados do mapa: todos os direitos reservados.',
+  },
+  slackmap: { en: 'SlackMap', es: 'SlackMap', fr: 'SlackMap', pt: 'SlackMap' },
+  collapse: { en: 'Collapse', es: 'Contraer', fr: 'Réduire', pt: 'Recolher' },
+  expand: { en: 'Expand', es: 'Expandir', fr: 'Agrandir', pt: 'Expandir' },
+  activity: { en: 'Activity', es: 'Actividad', fr: 'Activité', pt: 'Atividade' },
+  communities: { en: 'Communities', es: 'Comunidades', fr: 'Communautés', pt: 'Comunidades' },
+  yourProfile: { en: 'Your profile', es: 'Tu perfil', fr: 'Votre profil', pt: 'Seu perfil' },
+  slacklineCommunities: {
+    en: 'Slackline communities',
+    es: 'Comunidades de slackline',
+    fr: 'Communautés de slackline',
+    pt: 'Comunidades de slackline',
+  },
+  activeNow: {
+    en: (count: number) => `${count} ${count === 1 ? 'line' : 'lines'} active now`,
+    es: (count: number) => `${count} ${count === 1 ? 'línea activa' : 'líneas activas'} ahora`,
+    fr: (count: number) => `${count} ${count <= 1 ? 'ligne active' : 'lignes actives'} en ce moment`,
+    pt: (count: number) => `${count} ${count === 1 ? 'linha ativa' : 'linhas ativas'} agora`,
+  },
+  latest: {
+    en: 'Latest on SlackMap',
+    es: 'Lo último en SlackMap',
+    fr: 'Nouveautés sur SlackMap',
+    pt: 'Novidades no SlackMap',
+  },
+});
 
 type PanelTab = 'activity' | 'communities' | 'profile';
 
@@ -91,33 +141,34 @@ const PanelFooter = () => {
         <Link
           component="button"
           sx={linkSx}
-          onClick={() => showInfoDialog({ title: 'FAQ', description: <FAQ /> })}
+          onClick={() => showInfoDialog({ title: text.faq, description: <FAQ /> })}
         >
-          FAQ
+          {text.faq}
         </Link>
         <Link
           component="button"
           sx={linkSx}
-          onClick={() => showInfoDialog({ title: 'Embed this map', description: <EmbedCode /> })}
+          onClick={() => showInfoDialog({ title: text.embedTitle, description: <EmbedCode /> })}
         >
-          Embed
+          {text.embed}
         </Link>
         <Link sx={linkSx} href="mailto:slackmap@slacklineinternational.org?subject=Slackmap%20Contact">
-          Contact
+          {text.contact}
         </Link>
         <Link sx={linkSx} href="https://github.com/International-Slackline-Association/isa" target="_blank">
-          Open source
+          {text.openSource}
         </Link>
         <Link sx={linkSx} component={RouterLink} to="/terms">
-          Terms
+          {text.terms}
         </Link>
       </Stack>
+      <LanguageSelect />
       <Typography sx={{ fontSize: 11.5, color: 'text.secondary', mt: 0.5 }}>
         ©{' '}
         <Link href="https://www.slacklineinternational.org" target="_blank" color="inherit" underline="hover">
-          International Slackline Association
+          {text.isa}
         </Link>
-        . Map data: all rights reserved.
+        {text.rightsReserved}
       </Typography>
     </Box>
   );
@@ -125,7 +176,7 @@ const PanelFooter = () => {
 
 const SegmentedTabs = (props: {
   value: PanelTab;
-  options: { value: PanelTab; label: string; onSelect: () => void }[];
+  options: { value: PanelTab; label: Text; onSelect: () => void }[];
 }) => (
   <Stack direction="row" spacing={0.5} sx={{ mt: 1.5, p: 0.5, borderRadius: radius.pill, bgcolor: ui.onBlueFill }}>
     {props.options.map((o) => {
@@ -161,11 +212,11 @@ const PanelContent = (props: { onNavigate?: () => void; onCollapse?: () => void 
     <Stack sx={{ height: '100%', p: 1.75, pb: 1.5 }}>
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
         <Link component={RouterLink} to="/" onClick={props.onNavigate} sx={{ display: 'flex' }}>
-          <img src="/images/slackmapLogoOnBlue.svg" alt="SlackMap" style={{ height: 26 }} />
+          <img src="/images/slackmapLogoOnBlue.svg" alt={text.slackmap} style={{ height: 26 }} />
         </Link>
         <InstallButton />
         {props.onCollapse && (
-          <Tooltip title="Collapse">
+          <Tooltip title={text.collapse}>
             <IconButton size="small" onClick={props.onCollapse}>
               <ChevronLeftIcon />
             </IconButton>
@@ -178,8 +229,8 @@ const PanelContent = (props: { onNavigate?: () => void; onCollapse?: () => void 
       {tab !== 'profile' && <SegmentedTabs
         value={tab}
         options={[
-          { value: 'activity', label: 'Activity', onSelect: () => navigate('/') },
-          { value: 'communities', label: 'Communities', onSelect: () => navigate('/communities') },
+          { value: 'activity', label: text.activity, onSelect: () => navigate('/') },
+          { value: 'communities', label: text.communities, onSelect: () => navigate('/communities') },
         ]}
       />}
       <Box sx={{ flex: 1, overflowY: 'auto', mx: -1, px: 1, scrollbarWidth: 'thin', scrollbarColor: `${ui.onBlueFill} transparent` }}>
@@ -218,29 +269,29 @@ const CollapsedRail = (props: { onExpand: () => void; activeCount: number }) => 
   return (
     <Stack spacing={1} sx={{ alignItems: 'center', height: '100%', py: 1.5 }}>
       <ButtonBase component={RouterLink} to="/" sx={{ borderRadius: 1, mb: 0.5 }}>
-        <img src="/images/slackmapPinOnBlue.svg" alt="SlackMap" style={{ height: 30 }} />
+        <img src="/images/slackmapPinOnBlue.svg" alt={text.slackmap} style={{ height: 30 }} />
       </ButtonBase>
-      <Tooltip title="Activity" placement="right">
+      <Tooltip title={text.activity} placement="right">
         <IconButton sx={item(tab === 'activity')} onClick={() => open('/')}>
           <Badge badgeContent={props.activeCount} sx={{ '& .MuiBadge-badge': { bgcolor: ui.active, color: ui.onActive } }}>
             <SensorsIcon fontSize="small" />
           </Badge>
         </IconButton>
       </Tooltip>
-      <Tooltip title="Communities" placement="right">
+      <Tooltip title={text.communities} placement="right">
         <IconButton sx={item(tab === 'communities')} onClick={() => open('/communities')}>
           <PeopleIcon fontSize="small" />
         </IconButton>
       </Tooltip>
       {isSignedIn && (
-        <Tooltip title="Your profile" placement="right">
+        <Tooltip title={text.yourProfile} placement="right">
           <IconButton sx={item(tab === 'profile')} onClick={() => open('/me')}>
             <PersonIcon fontSize="small" />
           </IconButton>
         </Tooltip>
       )}
       <Box sx={{ flex: 1 }} />
-      <Tooltip title="Expand" placement="right">
+      <Tooltip title={text.expand} placement="right">
         <IconButton onClick={props.onExpand}>
           <ChevronRightIcon />
         </IconButton>
@@ -298,16 +349,16 @@ const MobileSheet = (props: { activeCount: number }) => {
               {tab === 'activity' && props.activeCount > 0 && <ActiveDot />}
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {tab === 'communities'
-                  ? 'Slackline communities'
+                  ? text.slacklineCommunities
                   : tab === 'profile'
-                    ? 'Your profile'
+                    ? text.yourProfile
                     : props.activeCount > 0
-                    ? `${props.activeCount} ${props.activeCount === 1 ? 'line' : 'lines'} active now`
-                    : 'Latest on SlackMap'}
+                    ? text.activeNow(props.activeCount)
+                    : text.latest}
               </Typography>
             </Stack>
             <Stack direction="row" sx={{ alignItems: 'center', color: 'text.secondary' }}>
-              <Typography variant="body2">{tab === 'communities' ? 'Communities' : tab === 'profile' ? '' : 'Activity'}</Typography>
+              <Typography variant="body2">{tab === 'communities' ? text.communities : tab === 'profile' ? '' : text.activity}</Typography>
               <ExpandLessIcon fontSize="small" />
             </Stack>
           </Stack>

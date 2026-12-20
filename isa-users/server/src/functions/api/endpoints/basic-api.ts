@@ -15,6 +15,7 @@ export const getUserDetails = async (request: Request) => {
     name: details.name,
     surname: details.surname,
     email: details.email,
+    language: details.language,
     profilePictureUrl: details.profilePictureS3Key
       ? `https://images.slacklineinternational.org/${details.profilePictureS3Key}`
       : undefined,

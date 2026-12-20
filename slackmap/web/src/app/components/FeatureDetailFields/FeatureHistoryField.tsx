@@ -18,13 +18,20 @@ import { Box, Stack, Typography } from '@mui/material';
 import { MapFeatureChangelogAction } from '@server/core/types';
 import { featureApi } from 'app/api/feature-api';
 import { format } from 'date-fns';
-import ReactHtmlParser from 'html-react-parser';
+import { dateLocale } from 'dateLocale';
+import { ChangelogText } from './ChangelogText';
 
 import { LoadingIndicator } from '../LoadingIndicator';
 import { EnabledHistoryTimelineItem } from './CountryHistoryField';
 import { FeatureDetailFieldLayout } from './DetailFieldLayout';
 import { ContactUserButton } from './FeatureContactField';
 import { withoutActivationsNearNamedChanges } from 'app/components/LineActivation/activationTimes';
+import { messages } from 'i18n';
+
+const text = messages({
+  history: { en: 'History', es: 'Historial', fr: 'Historique', pt: 'Histórico' },
+  loadMore: { en: 'Load more', es: 'Cargar más', fr: 'Afficher plus', pt: 'Carregar mais' },
+});
 
 interface Props {
   featureId: string;
@@ -59,7 +66,7 @@ export const FeatureHistoryField = (props: Props) => {
   });
 
   return (
-    <FeatureDetailFieldLayout icon={<HistoryIcon />} header={'History'}>
+    <FeatureDetailFieldLayout icon={<HistoryIcon />} header={text.history}>
       {!changelogs ? (
         isFetching ? (
           <LoadingIndicator />
@@ -93,14 +100,16 @@ export const FeatureHistoryField = (props: Props) => {
                         color: (t) => t.palette.text.secondary,
                       }}
                     >
-                      {format(new Date(changelog.date), 'dd MMM yyy, HH:mm')}
+                      {format(new Date(changelog.date), 'PPp', { locale: dateLocale })}
                     </Typography>
                     {changelog.user?.id && (
                       <ContactUserButton noText contactUserId={changelog.user.id} />
                     )}
                   </Stack>
 
-                  <Typography variant="body2">{ReactHtmlParser(changelog.htmlText)}</Typography>
+                  <Typography variant="body2">
+                    <ChangelogText changelog={changelog} scope="feature" />
+                  </Typography>
                 </TimelineContent>
               </TimelineItem>
             ))}
@@ -111,7 +120,7 @@ export const FeatureHistoryField = (props: Props) => {
                 onClick={() => setCursor(changelogs.pagination.cursor)}
                 variant="text"
               >
-                Load more
+                {text.loadMore}
               </Button>
             ) : (
               props.featureType !== 'group' &&

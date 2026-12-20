@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
 
+import { GuideType } from '@server/core/types';
 import { centerOfMass } from '@turf/turf';
 import { featureApi } from 'app/api/feature-api';
 import { FeatureCard, FeatureTag } from 'app/components/FeatureCard';
@@ -13,8 +14,59 @@ import { PageItemCard, pageItemOf } from 'app/components/PageItemCard';
 import { FeatureMediaField } from 'app/components/FeatureDetailFields/MediaField';
 import { OutdatedInfoField } from 'app/components/FeatureDetailFields/OutdatedInfoField';
 import { format } from 'date-fns';
+import { dateLocale } from 'dateLocale';
+import { messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 import { imageUrlFromS3Key } from 'utils';
+
+const text = messages({
+  guideType: {
+    en: (type: GuideType) =>
+      ({
+        parkingLot: 'Parking Lot',
+        campingSpot: 'Camping Spot',
+        accessPath: 'Access Path',
+        riggingPath: 'Rigging Path',
+        information: 'Information',
+        other: 'Other',
+      })[type],
+    es: (type: GuideType) =>
+      ({
+        parkingLot: 'Estacionamiento',
+        campingSpot: 'Zona de acampada',
+        accessPath: 'Camino de acceso',
+        riggingPath: 'Camino de montaje',
+        information: 'Información',
+        other: 'Otro',
+      })[type],
+    fr: (type: GuideType) =>
+      ({
+        parkingLot: 'Parking',
+        campingSpot: 'Lieu de bivouac',
+        accessPath: "Chemin d'accès",
+        riggingPath: "Chemin d'installation",
+        information: 'Information',
+        other: 'Autre',
+      })[type],
+    pt: (type: GuideType) =>
+      ({
+        parkingLot: 'Estacionamento',
+        campingSpot: 'Área de acampamento',
+        accessPath: 'Trilha de acesso',
+        riggingPath: 'Trilha de montagem',
+        information: 'Informação',
+        other: 'Outro',
+      })[type],
+  },
+  accessGuide: { en: 'Access guide', es: 'Guía de acceso', fr: "Guide d'accès", pt: 'Guia de acesso' },
+  updated: {
+    en: (date: string) => `Updated ${date}`,
+    es: (date: string) => `Actualizado ${date}`,
+    fr: (date: string) => `Mis à jour ${date}`,
+    pt: (date: string) => `Atualizado ${date}`,
+  },
+  description: { en: 'Description', es: 'Descripción', fr: 'Description', pt: 'Descrição' },
+});
 
 interface Props {
   guideId: string;
@@ -56,13 +108,15 @@ export const GuideDetailCard = (props: Props) => {
     <FeatureCard
       loading={isFetching || !guideDetails}
       image={cover || '/images/coverImageFallback.svg'}
-      title={guideDetails?.typeLabel}
+      title={guideDetails && text.guideType(guideDetails.type)}
       tags={
         guideDetails && (
           <>
-            <FeatureTag label="Access guide" dot={appColors.guideFeaturesColor} />
+            <FeatureTag label={text.accessGuide} dot={appColors.guideFeaturesColor} />
             <FeatureTag
-              label={`Updated ${format(new Date(guideDetails.lastModifiedDateTime ?? guideDetails.createdDateTime), 'MMM yyyy')}`}
+              label={text.updated(
+                format(new Date(guideDetails.lastModifiedDateTime ?? guideDetails.createdDateTime), 'LLL yyyy', { locale: dateLocale }),
+              )}
             />
           </>
         )
@@ -83,7 +137,7 @@ export const GuideDetailCard = (props: Props) => {
           <OutdatedInfoField
             updatedDate={new Date(guideDetails.lastModifiedDateTime ?? guideDetails.createdDateTime)?.toISOString()}
           />
-          <FeatureDetailInfoField header="Description" content={guideDetails.description} skipIfEmpty infoType="description" />
+          <FeatureDetailInfoField header={text.description} content={guideDetails.description} skipIfEmpty infoType="description" />
           <FeatureMediaField images={guideDetails.images} />
           <FeatureHistoryField featureId={props.guideId} featureType="guide" createdDateTime={guideDetails.createdDateTime} />
         </>

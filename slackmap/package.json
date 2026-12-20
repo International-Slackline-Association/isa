@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "pnpm --filter slackmap-web run start",
-    "build": "pnpm --filter slackmap-web run build",
+    "build": "pnpm -r run checkTs && pnpm --filter slackmap-web run build",
     "checkTs": "pnpm -r run checkTs",
     "synth": "pnpm run build && pnpm --filter slackmap-infra exec cdk synth --profile isa-admin",
     "diff": "pnpm run build && pnpm --filter slackmap-infra exec cdk diff --profile isa-admin",

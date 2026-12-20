@@ -8,30 +8,74 @@ import { Box, Chip, ListItemIcon, Menu, MenuItem, Stack } from '@mui/material';
 import { SlacklineType, SpotType } from '@server/core/types';
 import { getSlacklineMapStats, useMapDataVersion } from 'app/api/geojson-data';
 import { useSessionReady } from 'app/session';
+import { Text, locale, messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 import { shadow, ui } from 'styles/theme/ui';
 import { useAppLocalStorage } from 'utils/hooks/useAppLocalStorage';
 import { spotTypeOptions } from 'utils/spotTypes';
 
+const text = messages({
+  highline: { en: 'Highline', es: 'Highline', fr: 'Highline', pt: 'Highline' },
+  longline: { en: 'Longline', es: 'Longline', fr: 'Longline', pt: 'Longline' },
+  waterline: { en: 'Waterline', es: 'Waterline', fr: 'Waterline', pt: 'Waterline' },
+  midline: { en: 'Midline', es: 'Midline', fr: 'Midline', pt: 'Midline' },
+  rodeoline: { en: 'Rodeoline', es: 'Rodeoline', fr: 'Rodeoline', pt: 'Rodeoline' },
+  trickline: { en: 'Trickline', es: 'Trickline', fr: 'Trickline', pt: 'Trickline' },
+  parkline: { en: 'Parkline', es: 'Parkline', fr: 'Parkline', pt: 'Parkline' },
+  indoor: { en: 'Indoor', es: 'Interior', fr: 'Intérieur', pt: 'Indoor' },
+  default: { en: 'Default', es: 'Predeterminado', fr: 'Par défaut', pt: 'Padrão' },
+  satellite: { en: 'Satellite', es: 'Satélite', fr: 'Satellite', pt: 'Satélite' },
+  outdoors: { en: 'Outdoors', es: 'Exterior', fr: 'Plein air', pt: 'Ao ar livre' },
+  streets: { en: 'Streets', es: 'Calles', fr: 'Rues', pt: 'Ruas' },
+  lineType: { en: 'Line type', es: 'Tipo de línea', fr: 'Type de ligne', pt: 'Tipo de linha' },
+  spotType: { en: 'Spot type', es: 'Tipo de spot', fr: 'Type de spot', pt: 'Tipo de spot' },
+  lines: {
+    en: (count: string) => `Lines${count}`,
+    es: (count: string) => `Líneas${count}`,
+    fr: (count: string) => `Lignes${count}`,
+    pt: (count: string) => `Linhas${count}`,
+  },
+  spots: {
+    en: (count: string) => `Spots${count}`,
+    es: (count: string) => `Spots${count}`,
+    fr: (count: string) => `Spots${count}`,
+    pt: (count: string) => `Spots${count}`,
+  },
+  guides: {
+    en: (count: string) => `Access guides${count}`,
+    es: (count: string) => `Guías de acceso${count}`,
+    fr: (count: string) => `Guides d’accès${count}`,
+    pt: (count: string) => `Guias de acesso${count}`,
+  },
+  activeNow: {
+    en: (count: string) => `Active now${count}`,
+    es: (count: string) => `Activos ahora${count}`,
+    fr: (count: string) => `Actifs maintenant${count}`,
+    pt: (count: string) => `Ativos agora${count}`,
+  },
+  allTypes: { en: 'All types', es: 'Todos los tipos', fr: 'Tous les types', pt: 'Todos os tipos' },
+  mapStyle: { en: 'Map style', es: 'Estilo del mapa', fr: 'Style de carte', pt: 'Estilo do mapa' },
+});
+
 export type SelectedDisplayFeature = SlacklineMapFeatureType | 'all' | 'active';
 export type SelectedMapStyle = 'default' | 'satellite' | 'outdoors' | 'streets';
 
-const lineTypeFilterItems: { key: SlacklineType; label: string }[] = [
-  { key: 'highline', label: 'Highline' },
-  { key: 'longline', label: 'Longline' },
-  { key: 'waterline', label: 'Waterline' },
-  { key: 'midline', label: 'Midline' },
-  { key: 'rodeoline', label: 'Rodeoline' },
-  { key: 'trickline', label: 'Trickline' },
-  { key: 'parkline', label: 'Parkline' },
-  { key: 'indoor', label: 'Indoor' },
+const lineTypeFilterItems: { key: SlacklineType; label: Text }[] = [
+  { key: 'highline', label: text.highline },
+  { key: 'longline', label: text.longline },
+  { key: 'waterline', label: text.waterline },
+  { key: 'midline', label: text.midline },
+  { key: 'rodeoline', label: text.rodeoline },
+  { key: 'trickline', label: text.trickline },
+  { key: 'parkline', label: text.parkline },
+  { key: 'indoor', label: text.indoor },
 ];
 
-const mapStyleItems: { key: SelectedMapStyle; label: string }[] = [
-  { key: 'default', label: 'Default' },
-  { key: 'satellite', label: 'Satellite' },
-  { key: 'outdoors', label: 'Outdoors' },
-  { key: 'streets', label: 'Streets' },
+const mapStyleItems: { key: SelectedMapStyle; label: Text }[] = [
+  { key: 'default', label: text.default },
+  { key: 'satellite', label: text.satellite },
+  { key: 'outdoors', label: text.outdoors },
+  { key: 'streets', label: text.streets },
 ];
 
 type Stats = Awaited<ReturnType<typeof getSlacklineMapStats>>;
@@ -67,19 +111,19 @@ export const useMapOptions = () => {
 
   const typeFilter =
     selectedDisplayFeature === 'line' || selectedDisplayFeature === 'active'
-      ? { label: 'Line type', items: lineTypeFilterItems }
+      ? { label: text.lineType, items: lineTypeFilterItems }
       : selectedDisplayFeature === 'spot'
-        ? { label: 'Spot type', items: spotTypeOptions.map((o) => ({ key: o.value, label: o.label })) }
+        ? { label: text.spotType, items: spotTypeOptions.map((o) => ({ key: o.value, label: o.label })) }
         : undefined;
 
-  const count = (n?: number) => (n === undefined ? '' : ` ${n.toLocaleString()}`);
-  const displayChips: { key: SelectedDisplayFeature; label: string; color?: string; hidden?: boolean }[] = [
-    { key: 'line', label: `Lines${count(stats?.lineCount)}`, color: appColors.lineStrokeColor },
-    { key: 'spot', label: `Spots${count(stats?.spotCount)}`, color: appColors.spotFillColor },
-    { key: 'guide', label: `Access guides${count(stats?.guideCount)}`, color: appColors.guideFeaturesColor },
+  const count = (n?: number) => (n === undefined ? '' : ` ${n.toLocaleString(locale)}`);
+  const displayChips: { key: SelectedDisplayFeature; label: Text; color?: string; hidden?: boolean }[] = [
+    { key: 'line', label: text.lines(count(stats?.lineCount)), color: appColors.lineStrokeColor },
+    { key: 'spot', label: text.spots(count(stats?.spotCount)), color: appColors.spotFillColor },
+    { key: 'guide', label: text.guides(count(stats?.guideCount)), color: appColors.guideFeaturesColor },
     {
       key: 'active',
-      label: `Active now${count(stats?.activeCount)}`,
+      label: text.activeNow(count(stats?.activeCount)),
       color: appColors.activeColor,
       hidden: !stats?.activeCount,
     },
@@ -142,7 +186,7 @@ export const useMapOptions = () => {
             setTypeMenuAnchor(null);
           }}
         >
-          All types
+          {text.allTypes}
         </MenuItem>
         {typeFilter?.items.map((item) => (
           <MenuItem
@@ -210,8 +254,8 @@ const StyleControl = (props: { onOpen: (anchor: HTMLElement) => void }) => {
         group.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
         const button = document.createElement('button');
         button.type = 'button';
-        button.title = 'Map style';
-        button.setAttribute('aria-label', 'Map style');
+        button.title = text.mapStyle;
+        button.setAttribute('aria-label', text.mapStyle);
         button.style.display = 'grid';
         button.style.placeItems = 'center';
         button.style.color = ui.text;

@@ -7,6 +7,7 @@ import { Box, Button, IconButton, Typography } from '@mui/material';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 import { terrainBaseUrl } from 'app/api/constants';
+import { messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 import { mapControlsSx } from 'styles/theme/panelTheme';
 import { shadow, ui } from 'styles/theme/ui';
@@ -49,7 +50,60 @@ export type Map3DProps = {
 const TILT_PITCH = 55;
 const FADE_MS = 350;
 const READY_TIMEOUT_MS = 4000;
-const deniedMessage = "Location is off for SlackMap. Allow it in your browser or phone's settings.";
+const text = messages({
+  denied: {
+    en: "Location is off for SlackMap. Allow it in your browser or phone's settings.",
+    es: 'La ubicación está desactivada para SlackMap. Permítela en los ajustes de tu navegador o teléfono.',
+    fr: 'La localisation est désactivée pour SlackMap. Autorisez-la dans les réglages de votre navigateur ou téléphone.',
+    pt: 'A localização está desativada para o SlackMap. Permita nas configurações do navegador ou do celular.',
+  },
+  notFound: {
+    en: 'Your location could not be found.',
+    es: 'No se pudo encontrar tu ubicación.',
+    fr: 'Votre position est introuvable.',
+    pt: 'Não foi possível encontrar sua localização.',
+  },
+  loading3d: { en: 'Loading 3D…', es: 'Cargando 3D…', fr: 'Chargement 3D…', pt: 'Carregando 3D…' },
+  loadingTerrain: {
+    en: 'Loading terrain…',
+    es: 'Cargando terreno…',
+    fr: 'Chargement du relief…',
+    pt: 'Carregando terreno…',
+  },
+  coarse: {
+    en: (m: number) => `◐ coarse terrain here (${m} m)`,
+    es: (m: number) => `◐ terreno poco detallado aquí (${m} m)`,
+    fr: (m: number) => `◐ relief peu précis ici (${m} m)`,
+    pt: (m: number) => `◐ terreno pouco detalhado aqui (${m} m)`,
+  },
+  slow: { en: '3D is running slowly.', es: 'El 3D va lento.', fr: 'La 3D est lente.', pt: 'O 3D está lento.' },
+  switchToLight: {
+    en: 'Switch to Light',
+    es: 'Cambiar a Ligero',
+    fr: 'Passer en Léger',
+    pt: 'Mudar para Leve',
+  },
+  dismiss: { en: 'Dismiss', es: 'Cerrar', fr: 'Fermer', pt: 'Fechar' },
+  paused: {
+    en: '3D paused: the browser stopped its graphics.',
+    es: '3D en pausa: el navegador detuvo sus gráficos.',
+    fr: '3D en pause : le navigateur a arrêté ses graphismes.',
+    pt: '3D pausado: o navegador parou os gráficos.',
+  },
+  terrainFailed: {
+    en: "Terrain couldn't load",
+    es: 'No se pudo cargar el terreno',
+    fr: 'Le relief n’a pas pu être chargé',
+    pt: 'Não foi possível carregar o terreno',
+  },
+  serverDown: {
+    en: "The terrain server can't be reached right now.",
+    es: 'No se puede acceder al servidor del terreno ahora mismo.',
+    fr: 'Le serveur de relief est injoignable pour le moment.',
+    pt: 'O servidor de terreno não está acessível agora.',
+  },
+  backTo2d: { en: 'Back to 2D', es: 'Volver a 2D', fr: 'Revenir en 2D', pt: 'Voltar ao 2D' },
+});
 
 const Chip = (props: { children: ReactNode; sx?: object }) => (
   <Box
@@ -236,7 +290,7 @@ export default function Map3D(props: Map3DProps) {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       (p) => engine?.flyToPoint([p.coords.longitude, p.coords.latitude], 1500),
-      (error) => dispatch(showWarningNotification(error.code === error.PERMISSION_DENIED ? deniedMessage : 'Your location could not be found.')),
+      (error) => dispatch(showWarningNotification(error.code === error.PERMISSION_DENIED ? text.denied : text.notFound)),
     );
   };
 
@@ -326,18 +380,18 @@ export default function Map3D(props: Map3DProps) {
           onLocate={locate}
         />
       )}
-      {!ready && !props.leaving && <Chip sx={{ top: '45%', left: '50%', transform: 'translateX(-50%)' }}>Loading 3D…</Chip>}
-      {ready && status.loading && !status.failed && <Chip sx={{ top: '45%', left: '50%', transform: 'translateX(-50%)' }}>Loading terrain…</Chip>}
+      {!ready && !props.leaving && <Chip sx={{ top: '45%', left: '50%', transform: 'translateX(-50%)' }}>{text.loading3d}</Chip>}
+      {ready && status.loading && !status.failed && <Chip sx={{ top: '45%', left: '50%', transform: 'translateX(-50%)' }}>{text.loadingTerrain}</Chip>}
       {status.coarse !== undefined && !focus && (
-        <Chip sx={{ top: 104, left: 'calc(var(--panel-inset, 0px) + 12px)' }}>◐ coarse terrain here ({status.coarse} m)</Chip>
+        <Chip sx={{ top: 104, left: 'calc(var(--panel-inset, 0px) + 12px)' }}>{text.coarse(status.coarse)}</Chip>
       )}
       {slow && !lightHintSeen.value && quality.value === 'hd' && (
         <Chip sx={{ top: 144, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap' }}>
-          3D is running slowly.
+          {text.slow}
           <Button size="small" onClick={() => quality.set('light')}>
-            Switch to Light
+            {text.switchToLight}
           </Button>
-          <IconButton size="small" aria-label="Dismiss" onClick={() => lightHintSeen.set(true)}>
+          <IconButton size="small" aria-label={text.dismiss} onClick={() => lightHintSeen.set(true)}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Chip>
@@ -345,14 +399,14 @@ export default function Map3D(props: Map3DProps) {
       {(contextLost || status.failed) && (
         <Box sx={{ position: 'absolute', inset: 0, zIndex: 5, display: 'grid', placeItems: 'center', bgcolor: contextLost ? ui.backdrop : undefined }}>
           <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#fff', boxShadow: shadow.float, display: 'grid', gap: 1.25, justifyItems: 'center', textAlign: 'center', maxWidth: 300 }}>
-            <Typography sx={{ fontWeight: 700 }}>{contextLost ? '3D paused: the browser stopped its graphics.' : "Terrain couldn't load"}</Typography>
+            <Typography sx={{ fontWeight: 700 }}>{contextLost ? text.paused : text.terrainFailed}</Typography>
             {status.failed && !contextLost && (
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                The terrain server can't be reached right now.
+                {text.serverDown}
               </Typography>
             )}
             <Button variant="contained" onClick={backTo2d} sx={{ bgcolor: appColors.slackmapBlue }}>
-              Back to 2D
+              {text.backTo2d}
             </Button>
           </Box>
         </Box>

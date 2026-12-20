@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 
 import { Box } from '@mui/material';
 
+import { Text } from 'i18n';
+
 import { PopupDialog } from './PopupDialog';
 
 interface Props {
-  title: string;
-  description: string | React.ReactNode;
+  title: Text;
+  description: React.ReactNode;
 }
 
 export const useInfoDialog = () => {

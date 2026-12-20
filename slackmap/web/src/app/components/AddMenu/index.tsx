@@ -12,14 +12,33 @@ import { useSignInDialog } from 'app/components/Dialogs/useSignInDialog';
 import { SlacklineFeatureIcon } from 'app/components/Icons/SlacklineFeatureIcon';
 import { mapUrlSearchParams } from 'app/components/Maps/mapUtils';
 import { selectIsUserSignedIn, selectLastMapLocation } from 'app/slices/app/selectors';
+import { messages } from 'i18n';
 import { safeArea, shadow, ui } from 'styles/theme/ui';
 import { useMediaQuery } from 'utils/hooks/useMediaQuery';
 
+const text = messages({
+  addLine: { en: 'Add a line', es: 'Agregar una línea', fr: 'Ajouter une ligne', pt: 'Adicionar uma linha' },
+  addSpot: { en: 'Add a spot', es: 'Agregar un spot', fr: 'Ajouter un spot', pt: 'Adicionar um spot' },
+  addGuide: {
+    en: 'Add an access guide',
+    es: 'Agregar una guía de acceso',
+    fr: "Ajouter un guide d'accès",
+    pt: 'Adicionar um guia de acesso',
+  },
+  addGroup: {
+    en: 'Add a slackline group',
+    es: 'Agregar un grupo de slackline',
+    fr: 'Ajouter un groupe de slackline',
+    pt: 'Adicionar um grupo de slackline',
+  },
+  add: { en: 'Add', es: 'Agregar', fr: 'Ajouter', pt: 'Adicionar' },
+});
+
 const items = [
-  { label: 'Add a line', path: '/create/line', icon: <SlacklineFeatureIcon fontSize="small" /> },
-  { label: 'Add a spot', path: '/create/spot', icon: <PentagonIcon fontSize="small" /> },
-  { label: 'Add an access guide', path: '/create/guide', icon: <FollowTheSignsIcon fontSize="small" /> },
-  { label: 'Add a slackline group', path: '/communities/create/group', icon: <GroupIcon fontSize="small" /> },
+  { label: text.addLine, path: '/create/line', icon: <SlacklineFeatureIcon fontSize="small" /> },
+  { label: text.addSpot, path: '/create/spot', icon: <PentagonIcon fontSize="small" /> },
+  { label: text.addGuide, path: '/create/guide', icon: <FollowTheSignsIcon fontSize="small" /> },
+  { label: text.addGroup, path: '/communities/create/group', icon: <GroupIcon fontSize="small" /> },
 ];
 
 export const AddMenu = () => {
@@ -67,12 +86,12 @@ export const AddMenu = () => {
             ...(besideOpenPanel && { bgcolor: '#fff', color: ui.blueDark, '&:hover': { bgcolor: ui.blueTint } }),
           }}
         >
-          Add
+          {text.add}
         </Button>
       ) : (
         <Fab
           color="primary"
-          aria-label="Add"
+          aria-label={text.add}
           onClick={(e) => setAnchor(e.currentTarget)}
           sx={{ position: 'absolute', bottom: `calc(72px + ${safeArea.bottom})`, right: 12, zIndex: 3 }}
         >

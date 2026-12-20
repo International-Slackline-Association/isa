@@ -12,6 +12,7 @@ import { Box, Button, Stack, ThemeProvider, Typography, useMediaQuery as useMuiM
 import { PopupDialog } from 'app/components/Dialogs/PopupDialog';
 import { isReturningFromSignIn } from 'app/signIn';
 import { selectIsUserSignedIn } from 'app/slices/app/selectors';
+import { Text, messages } from 'i18n';
 import { theme } from 'styles/theme';
 import { radius, shadow, ui } from 'styles/theme/ui';
 import { useAppLocalStorage } from 'utils/hooks/useAppLocalStorage';
@@ -19,23 +20,98 @@ import { useMediaQuery } from 'utils/hooks/useMediaQuery';
 
 import { ManualSteps, useInstallWay } from './install';
 
-type Step = { text: string; icon: ReactNode };
+const text = messages({
+  tapShare: { en: 'Tap Share', es: 'Toca Compartir', fr: 'Touchez Partager', pt: 'Toque em Compartilhar' },
+  addToHomeScreen: {
+    en: 'Scroll down, tap Add to Home Screen',
+    es: 'Desplázate hacia abajo y toca Agregar a inicio',
+    fr: "Faites défiler vers le bas, touchez Sur l'écran d'accueil",
+    pt: 'Role para baixo e toque em Adicionar à Tela de Início',
+  },
+  safariShare: {
+    en: 'Tap Share in the toolbar',
+    es: 'Toca Compartir en la barra de herramientas',
+    fr: "Touchez Partager dans la barre d'outils",
+    pt: 'Toque em Compartilhar na barra de ferramentas',
+  },
+  safariMenu: {
+    en: 'Tap ••• next to the address bar',
+    es: 'Toca ••• junto a la barra de direcciones',
+    fr: "Touchez ••• à côté de la barre d'adresse",
+    pt: 'Toque em ••• ao lado da barra de endereço',
+  },
+  chromeShare: {
+    en: 'Tap Share in the address bar',
+    es: 'Toca Compartir en la barra de direcciones',
+    fr: "Touchez Partager dans la barre d'adresse",
+    pt: 'Toque em Compartilhar na barra de endereço',
+  },
+  edgeMenu: {
+    en: 'Tap ••• at the bottom',
+    es: 'Toca ••• en la parte inferior',
+    fr: 'Touchez ••• en bas',
+    pt: 'Toque em ••• na parte inferior',
+  },
+  firefoxIosMenu: {
+    en: 'Tap the menu ☰',
+    es: 'Toca el menú ☰',
+    fr: 'Touchez le menu ☰',
+    pt: 'Toque no menu ☰',
+  },
+  firefoxAndroidMenu: {
+    en: 'Tap the menu ⋮',
+    es: 'Toca el menú ⋮',
+    fr: 'Touchez le menu ⋮',
+    pt: 'Toque no menu ⋮',
+  },
+  firefoxAndroidAdd: {
+    en: 'Tap Add app to Home screen',
+    es: 'Toca Agregar app a la pantalla de inicio',
+    fr: "Touchez Ajouter l'appli à l'écran d'accueil",
+    pt: 'Toque em Adicionar app à tela inicial',
+  },
+  install: { en: 'Install SlackMap', es: 'Instalar SlackMap', fr: 'Installer SlackMap', pt: 'Instalar o SlackMap' },
+  browserAdds: {
+    en: 'Your browser adds it to the home screen from its menu.',
+    es: 'Tu navegador lo agrega a la pantalla de inicio desde su menú.',
+    fr: "Votre navigateur l'ajoute à l'écran d'accueil depuis son menu.",
+    pt: 'Seu navegador o adiciona à tela inicial pelo menu dele.',
+  },
+  gotIt: { en: 'Got it', es: 'Entendido', fr: 'Compris', pt: 'Entendi' },
+  installApp: { en: 'Install app', es: 'Instalar app', fr: "Installer l'appli", pt: 'Instalar app' },
+  addToHome: {
+    en: 'Add SlackMap to your home screen',
+    es: 'Agrega SlackMap a tu pantalla de inicio',
+    fr: "Ajoutez SlackMap à votre écran d'accueil",
+    pt: 'Adicione o SlackMap à sua tela inicial',
+  },
+  opensFull: {
+    en: 'Opens full screen, one tap from your lines.',
+    es: 'Se abre en pantalla completa, a un toque de tus líneas.',
+    fr: 'S’ouvre en plein écran, à un geste de vos lignes.',
+    pt: 'Abre em tela cheia, a um toque das suas linhas.',
+  },
+  notNow: { en: 'Not now', es: 'Ahora no', fr: 'Pas maintenant', pt: 'Agora não' },
+  installShort: { en: 'Install', es: 'Instalar', fr: 'Installer', pt: 'Instalar' },
+});
 
-const share: Step = { text: 'Tap Share', icon: <IosShareIcon /> };
+type Step = { text: Text; icon: ReactNode };
+
+const share: Step = { text: text.tapShare, icon: <IosShareIcon /> };
 const addToHomeScreen: Step = {
-  text: 'Scroll down, tap Add to Home Screen',
+  text: text.addToHomeScreen,
   icon: <AddBoxOutlinedIcon />,
 };
 
 const stepsOf: Record<ManualSteps, Step[]> = {
-  safari: [{ text: 'Tap Share in the toolbar', icon: <IosShareIcon /> }, addToHomeScreen],
-  safariMenu: [{ text: 'Tap ••• next to the address bar', icon: <MoreHorizIcon /> }, share, addToHomeScreen],
-  chromeIos: [{ text: 'Tap Share in the address bar', icon: <IosShareIcon /> }, addToHomeScreen],
-  edgeIos: [{ text: 'Tap ••• at the bottom', icon: <MoreHorizIcon /> }, share, addToHomeScreen],
-  firefoxIos: [{ text: 'Tap the menu ☰', icon: <MenuIcon /> }, share, addToHomeScreen],
+  safari: [{ text: text.safariShare, icon: <IosShareIcon /> }, addToHomeScreen],
+  safariMenu: [{ text: text.safariMenu, icon: <MoreHorizIcon /> }, share, addToHomeScreen],
+  chromeIos: [{ text: text.chromeShare, icon: <IosShareIcon /> }, addToHomeScreen],
+  edgeIos: [{ text: text.edgeMenu, icon: <MoreHorizIcon /> }, share, addToHomeScreen],
+  firefoxIos: [{ text: text.firefoxIosMenu, icon: <MenuIcon /> }, share, addToHomeScreen],
   firefoxAndroid: [
-    { text: 'Tap the menu ⋮', icon: <MoreVertIcon /> },
-    { text: 'Tap Add app to Home screen', icon: <AddBoxOutlinedIcon /> },
+    { text: text.firefoxAndroidMenu, icon: <MoreVertIcon /> },
+    { text: text.firefoxAndroidAdd, icon: <AddBoxOutlinedIcon /> },
   ],
 };
 
@@ -43,11 +119,11 @@ const StepsDialog = (props: { steps: ManualSteps; open: boolean; onClose: () => 
   <PopupDialog
     open={props.open}
     onClose={props.onClose}
-    title="Install SlackMap"
-    description="Your browser adds it to the home screen from its menu."
+    title={text.install}
+    description={text.browserAdds}
     actions={
       <Button variant="contained" onClick={props.onClose}>
-        Got it
+        {text.gotIt}
       </Button>
     }
   >
@@ -135,7 +211,7 @@ export const InstallButton = () => {
           onClick={install}
           sx={{ minHeight: 30, px: 1.5, fontSize: 13 }}
         >
-          Install app
+          {text.installApp}
         </Button>
       )}
       {dialog}
@@ -154,7 +230,7 @@ export const InstallHint = (props: { bottom: string }) => {
       {show && (
         <Box
           role="dialog"
-          aria-label="Install SlackMap"
+          aria-label={text.install}
           sx={{
             position: 'fixed',
             left: 12,
@@ -176,16 +252,16 @@ export const InstallHint = (props: { bottom: string }) => {
             />
             <Box>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                Add SlackMap to your home screen
+                {text.addToHome}
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 13 }}>
-                Opens full screen, one tap from your lines.
+                {text.opensFull}
               </Typography>
             </Box>
           </Stack>
           <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end', mt: 1.25 }}>
             <Button variant="outlined" size="small" onClick={() => seen.set(true)}>
-              Not now
+              {text.notNow}
             </Button>
             <Button
               variant="contained"
@@ -195,7 +271,7 @@ export const InstallHint = (props: { bottom: string }) => {
                 install();
               }}
             >
-              Install
+              {text.installShort}
             </Button>
           </Stack>
         </Box>

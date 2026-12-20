@@ -6,6 +6,7 @@ import { db } from '../../db';
 import { ActivatableFeatureType, ActivationDates, FeatureActivation } from '../../db/entities/activation';
 import { logger } from '../../logger';
 import { getUserDetails } from '../isaUser';
+import { TranslatedError } from '../../i18n';
 
 // RFC 9474.
 const suite = RSABSSA.SHA384.PSS.Randomized();
@@ -67,16 +68,31 @@ export const activationStart = (requested: number | undefined, now: Date) => {
   const nowSeconds = Math.floor(now.getTime() / 1000);
   if (requested === undefined || requested <= nowSeconds) return activatedAtHour(now);
   if (requested > nowSeconds + maxActivationDays * day) {
-    throw new Error(`Validation: from must be within ${maxActivationDays} days`);
+    throw new TranslatedError('Validation', {
+      en: `from must be within ${maxActivationDays} days`,
+      es: `el inicio debe estar dentro de los próximos ${maxActivationDays} días`,
+      fr: `le début doit être dans les ${maxActivationDays} prochains jours`,
+      pt: `o início deve estar nos próximos ${maxActivationDays} dias`,
+    });
   }
   return activatedAtHour(new Date(requested * 1000));
 };
 
 export const validateActivationEnd = (from: number, until: number, now: Date) => {
   const nowSeconds = now.getTime() / 1000;
-  if (!(until > nowSeconds) || !(until > from)) throw new Error('Validation: until must be after the start and in the future');
+  if (!(until > nowSeconds) || !(until > from)) throw new TranslatedError('Validation', {
+      en: 'until must be after the start and in the future',
+      es: 'el fin debe ser posterior al inicio y estar en el futuro',
+      fr: 'la fin doit être après le début et dans le futur',
+      pt: 'o fim deve ser depois do início e no futuro',
+    });
   if (until > Math.max(from, nowSeconds) + maxActivationDays * day) {
-    throw new Error(`Validation: an activation lasts at most ${maxActivationDays} days`);
+    throw new TranslatedError('Validation', {
+      en: `an activation lasts at most ${maxActivationDays} days`,
+      es: `una activación dura como máximo ${maxActivationDays} días`,
+      fr: `une activation dure au plus ${maxActivationDays} jours`,
+      pt: `uma ativação dura no máximo ${maxActivationDays} dias`,
+    });
   }
 };
 
@@ -87,18 +103,43 @@ const maxDateSeconds = day;
 
 export const validateDates = (requested: { from: number; until: number }[], now: Date) => {
   const nowSeconds = now.getTime() / 1000;
-  if (requested.length === 0 || requested.length > maxDates) throw new Error(`Validation: pick 1 to ${maxDates} dates`);
+  if (requested.length === 0 || requested.length > maxDates) throw new TranslatedError('Validation', {
+      en: `pick 1 to ${maxDates} dates`,
+      es: `elige de 1 a ${maxDates} fechas`,
+      fr: `choisissez de 1 à ${maxDates} dates`,
+      pt: `escolha de 1 a ${maxDates} datas`,
+    });
   // Not rounded to the hour like an anonymous start: a named date keeps the member's own hours, half-hour time zones too.
   const dates = requested.map((d) => ({ from: d.from, until: d.until })).sort((a, b) => a.from - b.from);
   dates.forEach((d, i) => {
     if (!(d.until > d.from) || d.until - d.from > maxDateSeconds) {
-      throw new Error('Validation: each date ends after its start and by the next day');
+      throw new TranslatedError('Validation', {
+      en: 'each date ends after its start and by the next day',
+      es: 'cada fecha termina después de su inicio y a más tardar al día siguiente',
+      fr: 'chaque date se termine après son début et au plus tard le lendemain',
+      pt: 'cada data termina depois do início e até o dia seguinte',
+    });
     }
-    if (d.until <= nowSeconds) throw new Error('Validation: every date must end in the future');
+    if (d.until <= nowSeconds) throw new TranslatedError('Validation', {
+      en: 'every date must end in the future',
+      es: 'todas las fechas deben terminar en el futuro',
+      fr: 'chaque date doit se terminer dans le futur',
+      pt: 'todas as datas devem terminar no futuro',
+    });
     if (d.from > nowSeconds + maxDatesAheadDays * day) {
-      throw new Error(`Validation: dates must be within ${maxDatesAheadDays} days`);
+      throw new TranslatedError('Validation', {
+      en: `dates must be within ${maxDatesAheadDays} days`,
+      es: `las fechas deben estar dentro de los próximos ${maxDatesAheadDays} días`,
+      fr: `les dates doivent être dans les ${maxDatesAheadDays} prochains jours`,
+      pt: `as datas devem estar nos próximos ${maxDatesAheadDays} dias`,
+    });
     }
-    if (i > 0 && d.from < dates[i - 1].until) throw new Error('Validation: dates must not overlap');
+    if (i > 0 && d.from < dates[i - 1].until) throw new TranslatedError('Validation', {
+      en: 'dates must not overlap',
+      es: 'las fechas no deben superponerse',
+      fr: 'les dates ne doivent pas se chevaucher',
+      pt: 'as datas não podem se sobrepor',
+    });
   });
   return dates;
 };

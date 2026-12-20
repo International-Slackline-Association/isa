@@ -5,10 +5,34 @@ import LandscapeIcon from '@mui/icons-material/Landscape';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { Dialog, IconButton, ImageList, ImageListItem, Paper, Typography } from '@mui/material';
 
+import { messages } from 'i18n';
 import { imageUrlFromS3Key } from 'utils';
 import { useCarouselIndex } from 'utils/hooks/useCarouselIndex';
 
 import { FeatureDetailFieldLayout } from './DetailFieldLayout';
+
+const text = messages({
+  anchorPhotos: { en: 'Anchor photos', es: 'Fotos de los anclajes', fr: 'Photos des ancrages', pt: 'Fotos das ancoragens' },
+  photos: { en: 'Photos', es: 'Fotos', fr: 'Photos', pt: 'Fotos' },
+  noAnchorPhotos: {
+    en: 'No anchor photos yet. They help others a lot: add some by editing.',
+    es: 'Aún no hay fotos de los anclajes. Ayudan mucho a los demás: agrega algunas editando.',
+    fr: "Pas encore de photos des ancrages. Elles aident beaucoup les autres : ajoutez-en en modifiant.",
+    pt: 'Ainda não há fotos das ancoragens. Elas ajudam muito os outros: adicione algumas editando.',
+  },
+  noPhotos: {
+    en: 'No photos yet. Be the first: add some by editing.',
+    es: 'Aún no hay fotos. Sé el primero: agrega algunas editando.',
+    fr: 'Pas encore de photos. Soyez le premier : ajoutez-en en modifiant.',
+    pt: 'Ainda não há fotos. Seja o primeiro: adicione algumas editando.',
+  },
+  openInNewTab: {
+    en: 'Open in new tab',
+    es: 'Abrir en una pestaña nueva',
+    fr: 'Ouvrir dans un nouvel onglet',
+    pt: 'Abrir em nova aba',
+  },
+});
 
 interface Props {
   type?: 'anchor-images' | 'media';
@@ -22,11 +46,11 @@ export const FeatureMediaField = (props: Props) => {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const title = props.type === 'anchor-images' ? 'Anchor photos' : 'Photos';
+  const title = props.type === 'anchor-images' ? text.anchorPhotos : text.photos;
   const noDataMessage =
     props.type === 'anchor-images'
-      ? 'No anchor photos yet. They help others a lot: add some by editing.'
-      : 'No photos yet. Be the first: add some by editing.';
+      ? text.noAnchorPhotos
+      : text.noPhotos;
   return (
     <FeatureDetailFieldLayout icon={<LandscapeIcon />} header={title}>
       <Dialog
@@ -70,7 +94,7 @@ export const FeatureMediaField = (props: Props) => {
               }}
             >
               <IconButton
-                aria-label="Open in new tab"
+                aria-label={text.openInNewTab}
                 component="a"
                 href={url}
                 target="_blank"

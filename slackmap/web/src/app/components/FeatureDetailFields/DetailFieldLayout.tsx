@@ -2,10 +2,12 @@ import React from 'react';
 
 import { Box, Stack, Typography, styled } from '@mui/material';
 
+import { Text } from 'i18n';
+
 interface Props {
   icon: React.ReactNode;
-  header: string | React.ReactNode;
-  subHeader?: string | React.ReactNode;
+  header: Text | React.ReactNode;
+  subHeader?: Text | React.ReactNode;
   children?: React.ReactNode;
 }
 

@@ -1,3 +1,5 @@
+import type { Text } from 'i18n';
+
 export interface AppState {
   userInfo?: {
     name: string;
@@ -18,7 +20,7 @@ export interface AppState {
   highlightedFeature?: { id: string; type: SlacklineMapFeatureType };
 }
 export type SnackbarNotification = {
-  message: string;
+  message: Text;
   severity: 'success' | 'info' | 'warning' | 'error';
   duration?: number;
 } | null;

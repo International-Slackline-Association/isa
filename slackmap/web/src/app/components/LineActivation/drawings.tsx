@@ -1,5 +1,131 @@
+import { Text, messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 import { ui } from 'styles/theme/ui';
+
+const text = messages({
+  untilSunday: { en: 'until Sun', es: 'hasta dom', fr: 'jusqu’à dim', pt: 'até dom' },
+  member: { en: 'MEMBER', es: 'MIEMBRO', fr: 'MEMBRE', pt: 'MEMBRO' },
+  pass: { en: '★ pass', es: '★ pase', fr: '★ pass', pt: '★ passe' },
+  aMember: { en: 'a member', es: 'un miembro', fr: 'un membre', pt: 'um membro' },
+  who: { en: 'who? –', es: '¿quién? –', fr: 'qui ? –', pt: 'quem? –' },
+  mia: { en: 'Mia', es: 'Mia', fr: 'Mia', pt: 'Mia' },
+  byMia: { en: 'by Mia', es: 'de Mia', fr: 'par Mia', pt: 'por Mia' },
+  yourCrew: { en: 'your crew', es: 'tu gente', fr: 'votre équipe', pt: 'sua turma' },
+  max14Days: { en: 'MAX 14 DAYS', es: 'MÁX. 14 DÍAS', fr: '14 JOURS MAX', pt: 'MÁX. 14 DIAS' },
+  endsByItselfShort: { en: 'ends by itself', es: 'termina sola', fr: 'se termine seule', pt: 'termina sozinha' },
+  whyA: {
+    en: 'Others need to know when a line is up,',
+    es: 'Otros necesitan saber cuándo hay una línea montada,',
+    fr: 'D’autres doivent savoir quand une ligne est montée,',
+    pt: 'Outras pessoas precisam saber quando uma linha está montada,',
+  },
+  whyPilots: { en: 'pilots', es: 'los pilotos', fr: 'les pilotes', pt: 'os pilotos' },
+  whyB: {
+    en: 'among them. SlackMap passes it on:',
+    es: 'entre ellos. SlackMap lo transmite:',
+    fr: 'entre autres. SlackMap transmet l’info :',
+    pt: 'entre elas. O SlackMap repassa:',
+  },
+  whyC: {
+    en: 'you help keep slacklining safe without getting involved',
+    es: 'ayudas a que el slackline sea seguro sin involucrarte',
+    fr: 'vous aidez à garder la slackline sûre sans vous impliquer',
+    pt: 'você ajuda a manter o slackline seguro sem se envolver',
+  },
+  activeA: { en: 'Activating says:', es: 'Activar dice:', fr: 'Activer signifie :', pt: 'Ativar diz:' },
+  activeB: {
+    en: 'this line or spot is rigged',
+    es: 'esta línea o este spot está montado',
+    fr: 'cette ligne ou ce spot est monté',
+    pt: 'esta linha ou este spot está montado',
+  },
+  activeC: {
+    en: ', from now or a day you pick, until the day you pick, a time if you like.',
+    es: ', desde ahora o el día que elijas, hasta el día que elijas, con hora si quieres.',
+    fr: ', dès maintenant ou le jour choisi, jusqu’au jour choisi, avec une heure si vous voulez.',
+    pt: ', a partir de agora ou do dia que você escolher, até o dia que escolher, com horário se quiser.',
+  },
+  anonymousA: { en: 'Anonymous:', es: 'Anónimo:', fr: 'Anonyme :', pt: 'Anônimo:' },
+  anonymousB: {
+    en: 'SlackMap only learns that',
+    es: 'SlackMap solo sabe que lo hizo',
+    fr: 'SlackMap sait seulement que',
+    pt: 'O SlackMap só fica sabendo que',
+  },
+  anonymousArticle: { en: 'a', es: 'un', fr: 'un', pt: 'um' },
+  anonymousC: {
+    en: 'member did it,',
+    es: 'miembro,',
+    fr: 'membre l’a fait,',
+    pt: 'membro fez isso,',
+  },
+  anonymousNever: { en: 'never who', es: 'nunca quién', fr: 'jamais qui', pt: 'nunca quem' },
+  anonymousAside: {
+    en: 'People nearby may still guess who rigs there.',
+    es: 'La gente de la zona aún puede adivinar quién monta ahí.',
+    fr: 'Les gens du coin peuvent quand même deviner qui monte là.',
+    pt: 'Quem está por perto ainda pode adivinhar quem monta ali.',
+  },
+  openA: {
+    en: 'Don’t take our word for it: SlackMap is',
+    es: 'No te fíes solo de nuestra palabra: SlackMap es',
+    fr: 'Ne nous croyez pas sur parole : SlackMap est',
+    pt: 'Não precisa acreditar só na gente: o SlackMap é',
+  },
+  openSource: { en: 'open source', es: 'código abierto', fr: 'open source', pt: 'código aberto' },
+  openB: { en: 'and uses', es: 'y usa métodos', fr: 'et utilise des méthodes', pt: 'e usa métodos' },
+  openStandard: {
+    en: 'industry-standard',
+    es: 'estándar de la industria',
+    fr: 'standard de l’industrie',
+    pt: 'padrão da indústria',
+  },
+  openC: {
+    en: ' methods, so anyone can check how it works.',
+    es: ', así que cualquiera puede comprobar cómo funciona.',
+    fr: ', donc chacun peut vérifier comment il fonctionne.',
+    pt: ', então qualquer pessoa pode conferir como funciona.',
+  },
+  seeCode: {
+    en: 'See the code on GitHub',
+    es: 'Ver el código en GitHub',
+    fr: 'Voir le code sur GitHub',
+    pt: 'Ver o código no GitHub',
+  },
+  namedA: { en: 'With my name:', es: 'Con mi nombre:', fr: 'Avec mon nom :', pt: 'Com meu nome:' },
+  namedB: {
+    en: 'your name shows on it while it’s active.',
+    es: 'tu nombre aparece mientras esté activo.',
+    fr: 'votre nom apparaît tant que c’est actif.',
+    pt: 'seu nome aparece enquanto estiver ativo.',
+  },
+  linkA: {
+    en: 'Either way you get a',
+    es: 'En ambos casos recibes un',
+    fr: 'Dans les deux cas, vous recevez un',
+    pt: 'De qualquer forma, você recebe um',
+  },
+  manageLink: {
+    en: 'manage link',
+    es: 'enlace de gestión',
+    fr: 'lien de gestion',
+    pt: 'link de gerenciamento',
+  },
+  linkB: {
+    en: ': whoever has it can extend or deactivate. Send it to your other phone or your crew.',
+    es: ': quien lo tenga puede extender o desactivar. Envíalo a tu otro teléfono o a tu gente.',
+    fr: ' : qui l’a peut prolonger ou désactiver. Envoyez-le à votre autre téléphone ou à votre équipe.',
+    pt: ': quem tiver pode estender ou desativar. Envie para seu outro celular ou para sua turma.',
+  },
+  endA: { en: 'It', es: 'La activación', fr: 'L’activation', pt: 'A ativação' },
+  endsByItself: { en: 'ends by itself', es: 'termina sola', fr: 'se termine d’elle-même', pt: 'termina sozinha' },
+  endB: {
+    en: 'at the end you picked, 14 days at most; SlackMap sends nothing.',
+    es: 'al final que elegiste, 14 días como máximo; SlackMap no envía nada.',
+    fr: 'à la fin choisie, 14 jours au plus ; SlackMap n’envoie rien.',
+    pt: 'no fim que você escolheu, 14 dias no máximo; o SlackMap não envia nada.',
+  },
+});
 
 // Drawn for the white pop-up.
 const C = {
@@ -79,7 +205,7 @@ export const NamedDrawing = () => (
   <svg {...choiceBox}>
     <Anchors y={70} x1={18} x2={132} color={C.active} />
     <Person x={60} y={42} s={1.15} />
-    <NameTag x={88} y={22} text="Mia" />
+    <NameTag x={88} y={22} text={text.mia} />
   </svg>
 );
 
@@ -145,7 +271,7 @@ const ActiveSlide = () => (
     <g transform="translate(212 20)">
       <rect width={66} height={24} rx={12} fill={C.active} />
       <text x={33} y={17} textAnchor="middle" {...font} fontSize={12.5} fill={ui.onActive}>
-        until Sun
+        {text.untilSunday}
       </text>
     </g>
   </SlideSvg>
@@ -165,10 +291,10 @@ const AnonymousSlide = () => (
     <g transform="translate(96 40) rotate(-8)">
       <path d="M0 0 H54 V12 a6 6 0 0 0 0 12 V36 H0 V24 a6 6 0 0 0 0 -12Z" fill={C.green} />
       <text x={27} y={22} textAnchor="middle" {...font} fontSize={11} fill={C.ink}>
-        MEMBER
+        {text.member}
       </text>
       <text x={27} y={32} textAnchor="middle" fontSize={9} fill={C.ink}>
-        ★ pass
+        {text.pass}
       </text>
     </g>
     <Arrow x={156} y={60} w={46} />
@@ -177,14 +303,14 @@ const AnonymousSlide = () => (
       <circle cx={20} cy={22} r={9} fill={C.blue} />
       <path d="M15 22 l4 4 7 -8" stroke="#fff" strokeWidth={2.2} fill="none" strokeLinecap="round" />
       <text x={34} y={26} fontFamily="Barlow, sans-serif" fontSize={11} fill={C.soft}>
-        a member
+        {text.aMember}
       </text>
       <circle cx={20} cy={52} r={9} fill={C.rock} />
       <text x={20} y={57} textAnchor="middle" {...font} fontSize={13} fill="#fff">
         ?
       </text>
       <text x={34} y={56} fontFamily="Barlow, sans-serif" fontSize={11} fill={C.soft}>
-        who? –
+        {text.who}
       </text>
     </g>
   </SlideSvg>
@@ -195,7 +321,7 @@ const NamedSlide = () => (
     <rect x={8} y={10} width={284} height={110} rx={14} fill={C.card} />
     <Anchors y={50} x1={86} x2={250} color={C.active} />
     <Person x={150} y={62} s={1.1} />
-    <NameTag x={184} y={34} text="by Mia" />
+    <NameTag x={184} y={34} text={text.byMia} />
   </SlideSvg>
 );
 
@@ -224,7 +350,7 @@ const LinkSlide = () => (
     <Person x={262} y={72} s={0.8} fill="#A7BBCF" />
     <Person x={282} y={78} s={0.7} fill="#8FA9C2" />
     <text x={262} y={28} textAnchor="middle" fontFamily="Barlow, sans-serif" fontWeight={700} fontSize={12} fill={C.soft}>
-      your crew
+      {text.yourCrew}
     </text>
   </SlideSvg>
 );
@@ -236,7 +362,7 @@ const EndSlide = () => (
       <rect width={88} height={24} rx={12} fill={C.active} />
       <rect y={12} width={88} height={12} fill={C.active} />
       <text x={44} y={17} textAnchor="middle" {...font} fontSize={12} fill={ui.onActive}>
-        MAX 14 DAYS
+        {text.max14Days}
       </text>
       <text x={44} y={70} textAnchor="middle" {...font} fontSize={38} fill={C.ink}>
         14
@@ -247,7 +373,7 @@ const EndSlide = () => (
       <path d="M190 58 L270 74" stroke={C.red} strokeWidth={4} strokeLinecap="round" strokeDasharray="2 7" />
     </g>
     <text x={230} y={50} textAnchor="middle" fontFamily="Barlow, sans-serif" fontWeight={700} fontSize={12} fill={C.soft}>
-      ends by itself
+      {text.endsByItselfShort}
     </text>
   </SlideSvg>
 );
@@ -275,15 +401,14 @@ export const repositoryUrl = 'https://github.com/International-Slackline-Associa
 export const slides: {
   drawing: React.ReactNode;
   text: React.ReactNode;
-  aside?: string;
-  link?: { href: string; label: string };
+  aside?: Text;
+  link?: { href: string; label: Text };
 }[] = [
   {
     drawing: <WhySlide />,
     text: (
       <>
-        Others need to know when a line is up, <b>pilots</b> among them. SlackMap passes it on:{' '}
-        <b>you help keep slacklining safe without getting involved</b>.
+        {text.whyA} <b>{text.whyPilots}</b> {text.whyB} <b>{text.whyC}</b>.
       </>
     ),
   },
@@ -291,7 +416,8 @@ export const slides: {
     drawing: <ActiveSlide />,
     text: (
       <>
-        Activating says: <b>this line or spot is rigged</b>, from now or a day you pick, until the day you pick, a time if you like.
+        {text.activeA} <b>{text.activeB}</b>
+        {text.activeC}
       </>
     ),
   },
@@ -299,26 +425,26 @@ export const slides: {
     drawing: <AnonymousSlide />,
     text: (
       <>
-        <b>Anonymous:</b> SlackMap only learns that <i>a</i> member did it, <b>never who</b>.
+        <b>{text.anonymousA}</b> {text.anonymousB} <i>{text.anonymousArticle}</i> {text.anonymousC} <b>{text.anonymousNever}</b>.
       </>
     ),
-    aside: 'People nearby may still guess who rigs there.',
+    aside: text.anonymousAside,
   },
   {
     drawing: <OpenSourceSlide />,
     text: (
       <>
-        Don’t take our word for it: SlackMap is <b>open source</b> and uses <b>industry-standard</b> methods, so anyone
-        can check how it works.
+        {text.openA} <b>{text.openSource}</b> {text.openB} <b>{text.openStandard}</b>
+        {text.openC}
       </>
     ),
-    link: { href: repositoryUrl, label: 'See the code on GitHub' },
+    link: { href: repositoryUrl, label: text.seeCode },
   },
   {
     drawing: <NamedSlide />,
     text: (
       <>
-        <b>With my name:</b> your name shows on it while it’s active.
+        <b>{text.namedA}</b> {text.namedB}
       </>
     ),
   },
@@ -326,8 +452,8 @@ export const slides: {
     drawing: <LinkSlide />,
     text: (
       <>
-        Either way you get a <b>manage link</b>: whoever has it can extend or deactivate. Send it to your other phone or
-        your crew.
+        {text.linkA} <b>{text.manageLink}</b>
+        {text.linkB}
       </>
     ),
   },
@@ -335,7 +461,7 @@ export const slides: {
     drawing: <EndSlide />,
     text: (
       <>
-        It <b>ends by itself</b> at the end you picked, 14 days at most; SlackMap sends nothing.
+        {text.endA} <b>{text.endsByItself}</b> {text.endB}
       </>
     ),
   },

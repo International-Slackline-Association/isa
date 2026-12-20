@@ -3,6 +3,32 @@ import { useEffect, useState } from 'react';
 
 import { apiBaseUrl, domain, sessionRequired } from 'app/api/constants';
 import { isEmbed } from 'app/embed';
+import { Text, messages } from 'i18n';
+
+const text = messages({
+  humanCheck: {
+    en: 'One quick check that you are human, then the map loads.',
+    es: 'Una comprobación rápida de que eres humano y el mapa se carga.',
+    fr: 'Une petite vérification que vous êtes humain, puis la carte se charge.',
+    pt: 'Uma verificação rápida de que você é humano, e o mapa carrega.',
+  },
+  embedFailed: {
+    en: (domain: string) => `SlackMap couldn't start here. Reload the page or open ${domain}.`,
+    es: (domain: string) => `SlackMap no pudo iniciarse aquí. Recarga la página o abre ${domain}.`,
+    fr: (domain: string) => `SlackMap n'a pas pu démarrer ici. Rechargez la page ou ouvrez ${domain}.`,
+    pt: (domain: string) => `O SlackMap não conseguiu iniciar aqui. Recarregue a página ou abra ${domain}.`,
+  },
+  failed: {
+    en: (domain: string) =>
+      `SlackMap couldn't start. Make sure cookies are allowed for ${domain}, then reload the page.`,
+    es: (domain: string) =>
+      `SlackMap no pudo iniciarse. Asegúrate de que las cookies estén permitidas para ${domain} y recarga la página.`,
+    fr: (domain: string) =>
+      `SlackMap n'a pas pu démarrer. Vérifiez que les cookies sont autorisés pour ${domain}, puis rechargez la page.`,
+    pt: (domain: string) =>
+      `O SlackMap não conseguiu iniciar. Verifique se os cookies estão permitidos para ${domain} e recarregue a página.`,
+  },
+});
 
 // Public.
 const turnstileSiteKey = '0x4AAAAAAGDecDHSrTlBoDNO';
@@ -78,7 +104,7 @@ const loadTurnstile = () =>
   });
 
 // A card in the middle of a dimmed screen, so the check is not missed over the map.
-const overlay = (message: string) => {
+const overlay = (message: Text) => {
   const backdrop = document.createElement('div');
   Object.assign(backdrop.style, {
     position: 'fixed',
@@ -101,11 +127,11 @@ const overlay = (message: string) => {
     textAlign: 'center',
     maxWidth: '360px',
   });
-  const text = document.createElement('p');
-  Object.assign(text.style, { margin: '0 0 16px', fontSize: '17px', lineHeight: '1.4' });
-  text.textContent = message;
+  const paragraph = document.createElement('p');
+  Object.assign(paragraph.style, { margin: '0 0 16px', fontSize: '17px', lineHeight: '1.4' });
+  paragraph.textContent = message;
   const slot = document.createElement('div');
-  card.append(text, slot);
+  card.append(paragraph, slot);
   backdrop.appendChild(card);
   document.body.appendChild(backdrop);
   return { backdrop, slot };
@@ -114,7 +140,7 @@ const overlay = (message: string) => {
 const getToken = async () => {
   if (import.meta.env.DEV) return '';
   const turnstile = await loadTurnstile();
-  const { backdrop, slot } = overlay('One quick check that you are human, then the map loads.');
+  const { backdrop, slot } = overlay(text.humanCheck);
   // Hidden while Cloudflare decides on its own; shown only when the person has to click.
   Object.assign(backdrop.style, { opacity: '0', pointerEvents: 'none' });
   try {
@@ -142,9 +168,7 @@ export const showSessionFailure = () => {
   if (failureShown) return;
   failureShown = true;
   overlay(
-    isEmbed
-      ? `SlackMap couldn't start here. Reload the page or open ${domain}.`
-      : `SlackMap couldn't start. Make sure cookies are allowed for ${domain}, then reload the page.`,
+isEmbed ? text.embedFailed(domain) : text.failed(domain),
   );
 };
 

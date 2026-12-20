@@ -12,12 +12,31 @@ import { Box, Chip, FormControlLabel, Link, Stack, Switch, Typography } from '@m
 
 import { activityApi } from 'app/api/activity-api';
 import { format } from 'date-fns';
-import ReactHtmlParser from 'html-react-parser';
+import { dateLocale } from 'dateLocale';
+import { ChangelogText } from './ChangelogText';
 
 import { LoadingIndicator } from '../LoadingIndicator';
 import { FeatureDetailFieldLayout } from './DetailFieldLayout';
 import { ChangelogActionIcon } from './FeatureHistoryField';
 import { withoutActivationsNearNamedChanges } from 'app/components/LineActivation/activationTimes';
+import { messages } from 'i18n';
+
+const text = messages({
+  all: { en: 'All', es: 'Todo', fr: 'Tout', pt: 'Tudo' },
+  lines: { en: 'Lines', es: 'Líneas', fr: 'Lignes', pt: 'Linhas' },
+  spots: { en: 'Spots', es: 'Spots', fr: 'Spots', pt: 'Spots' },
+  guides: { en: 'Guides', es: 'Guías', fr: 'Guides', pt: 'Guias' },
+  groups: { en: 'Groups', es: 'Grupos', fr: 'Groupes', pt: 'Grupos' },
+  newOnly: { en: 'New only', es: 'Solo nuevos', fr: 'Nouveautés seulement', pt: 'Só novos' },
+  globalHistory: { en: 'Global History', es: 'Historial global', fr: 'Historique global', pt: 'Histórico global' },
+  noActivity: {
+    en: 'No activity yet.',
+    es: 'Todavía no hay actividad.',
+    fr: "Pas encore d'activité.",
+    pt: 'Ainda não há atividade.',
+  },
+  loadMore: { en: 'Load more', es: 'Cargar más', fr: 'Afficher plus', pt: 'Carregar mais' },
+});
 
 interface Props {
   onChangelogClick: (featureId: string, featureType: SlacklineMapFeatureType) => void;
@@ -25,11 +44,11 @@ interface Props {
 }
 
 const typeFilters = [
-  { label: 'All', type: undefined },
-  { label: 'Lines', type: 'line' },
-  { label: 'Spots', type: 'spot' },
-  { label: 'Guides', type: 'guide' },
-  { label: 'Groups', type: 'group' },
+  { label: text.all, type: undefined },
+  { label: text.lines, type: 'line' },
+  { label: text.spots, type: 'spot' },
+  { label: text.guides, type: 'guide' },
+  { label: text.groups, type: 'group' },
 ];
 
 export const ActivityHistoryField = (props: Props) => {
@@ -69,7 +88,7 @@ export const ActivityHistoryField = (props: Props) => {
             onChange={(e) => changeFilter({ createdOnly: e.target.checked })}
           />
         }
-        label={<Typography variant="body2">New only</Typography>}
+        label={<Typography variant="body2">{text.newOnly}</Typography>}
       />
     </Stack>
   );
@@ -83,7 +102,7 @@ export const ActivityHistoryField = (props: Props) => {
   };
 
   return (
-    <FeatureDetailFieldLayout icon={<HistoryIcon />} header={'Global History'}>
+    <FeatureDetailFieldLayout icon={<HistoryIcon />} header={text.globalHistory}>
       {filters}
       {!changelogs ? (
         isFetching ? (
@@ -117,7 +136,7 @@ export const ActivityHistoryField = (props: Props) => {
                       color: (t) => t.palette.text.secondary,
                     }}
                   >
-                    {format(new Date(changelog.date), 'dd MMM yyy, HH:mm')}
+                    {format(new Date(changelog.date), 'PPp', { locale: dateLocale })}
                   </Typography>
                   <Link
                     component="button"
@@ -130,14 +149,14 @@ export const ActivityHistoryField = (props: Props) => {
                       textAlign: 'left',
                     }}
                   >
-                    {ReactHtmlParser(changelog.htmlText)}
+                    <ChangelogText changelog={changelog} scope="global" />
                   </Link>
                 </TimelineContent>
               </TimelineItem>
             ))}
             {withoutActivationsNearNamedChanges(changelogs.items).length === 0 && (
               <Typography variant="body2" sx={{ color: (t) => t.palette.text.secondary }}>
-                No activity yet.
+                {text.noActivity}
               </Typography>
             )}
             {changelogs.pagination.cursor && (
@@ -146,7 +165,7 @@ export const ActivityHistoryField = (props: Props) => {
                 onClick={() => setCursor(changelogs.pagination.cursor)}
                 variant="text"
               >
-                Load more
+                {text.loadMore}
               </Button>
             )}
           </Timeline>

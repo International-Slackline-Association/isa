@@ -10,7 +10,41 @@ import { activityApi } from 'app/api/activity-api';
 import { CloseAndRefreshActions, FeatureCard } from 'app/components/FeatureCard';
 import { ActivityHistoryField } from 'app/components/FeatureDetailFields/ActivityHistoryField';
 import { FeatureDetailFieldLayout } from 'app/components/FeatureDetailFields/DetailFieldLayout';
+import { locale, messages } from 'i18n';
 import { trimString } from 'utils';
+
+const text = messages({
+  globalActivity: { en: 'Global activity', es: 'Actividad global', fr: 'Activité mondiale', pt: 'Atividade global' },
+  topContributors: {
+    en: 'Top contributors',
+    es: 'Principales colaboradores',
+    fr: 'Principaux contributeurs',
+    pt: 'Principais colaboradores',
+  },
+  topContributorsInfo: {
+    en: 'The most active contributors of the last 12 months, by lines, spots and guides created and updated. Updated weekly.',
+    es: 'Los colaboradores más activos de los últimos 12 meses, según las líneas, spots y guías que crearon y actualizaron. Se actualiza cada semana.',
+    fr: 'Les contributeurs les plus actifs des 12 derniers mois, selon les lignes, spots et guides créés et mis à jour. Mis à jour chaque semaine.',
+    pt: 'Os colaboradores mais ativos dos últimos 12 meses, pelas linhas, spots e guias criados e atualizados. Atualizado toda semana.',
+  },
+  contributions: {
+    en: (added: number, updated: number) => `${added} created, ${updated} updated`,
+    es: (added: number, updated: number) => `${added} creados, ${updated} actualizados`,
+    fr: (added: number, updated: number) => `${added} créés, ${updated} mis à jour`,
+    pt: (added: number, updated: number) => `${added} criados, ${updated} atualizados`,
+  },
+  showMore: { en: 'Show more', es: 'Ver más', fr: 'Voir plus', pt: 'Ver mais' },
+});
+
+const regionNames = new Intl.DisplayNames(locale, { type: 'region' });
+// Throws on a code that is not a region; profiles may hold free text.
+const regionName = (code: string) => {
+  try {
+    return regionNames.of(code);
+  } catch {
+    return undefined;
+  }
+};
 
 interface Props {
   onChangelogClick: (featureId: string, featureType: SlacklineMapFeatureType) => void;
@@ -42,17 +76,15 @@ export const ActivityDetailCard = (props: Props) => {
           <TravelExploreIcon fontSize="small" />
         </Avatar>
       }
-      title="Global activity"
+      title={text.globalActivity}
       actions={<CloseAndRefreshActions onClose={onCloseClicked} onRefresh={onRefreshClicked} />}
     >
       {contributors && (
         <>
           <FeatureDetailFieldLayout
             icon={<EmojiEventsIcon />}
-            header={'Top contributors'}
-            subHeader={
-              'The most active contributors of the last 12 months, by lines, spots and guides created and updated. Updated weekly.'
-            }
+            header={text.topContributors}
+            subHeader={text.topContributorsInfo}
           >
             <Stack spacing={1.25} sx={{ pt: 0.5 }}>
               {contributors.items.slice(0, contributorsDisplayLength).map((c) => (
@@ -72,8 +104,8 @@ export const ActivityDetailCard = (props: Props) => {
                         />
                       )}
                       <Typography variant="caption">
-                        {c.user.countryCode && `${trimString(c.user.countryName, 12)} · `}
-                        {c.added} created, {c.updated} updated
+                        {c.user.countryCode && `${trimString(regionName(c.user.countryCode) ?? c.user.countryName, 12)} · `}
+                        {text.contributions(c.added, c.updated)}
                       </Typography>
                     </Stack>
                   </Box>
@@ -86,7 +118,7 @@ export const ActivityDetailCard = (props: Props) => {
                   sx={{ alignSelf: 'flex-start' }}
                   onClick={() => setContributorsDisplayLength(contributorsDisplayLength + 10)}
                 >
-                  Show more
+                  {text.showMore}
                 </Button>
               )}
             </Stack>

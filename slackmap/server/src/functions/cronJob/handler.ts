@@ -15,6 +15,7 @@ import { sendActivationReminderEmail } from '../../core/utils/email/sendActivati
 import { addActivatedChangelog } from '../../core/features/mapFeature/changelog';
 import { logger } from '../../core/logger';
 import { measureUnmeasuredLines } from '../../core/features/line/terrainEstimate';
+import { type Locale, localeOfUser } from '../../core/i18n';
 
 logger.setLambdaName('cronJob');
 
@@ -66,6 +67,13 @@ const sendActivationReminders = async () => {
   });
   const counts = { due: ending.length + runningOut.length, sent: 0, skipped: 0, failed: 0 };
 
+  const unnamed: Record<Locale, Record<ActivatableFeatureType, string>> = {
+    en: { line: 'this line', spot: 'this spot' },
+    es: { line: 'esta línea', spot: 'este spot' },
+    fr: { line: 'cette ligne', spot: 'ce spot' },
+    pt: { line: 'esta linha', spot: 'este spot' },
+  };
+
   const remind = async (
     kind: 'ending' | 'datesRunningOut',
     item: { featureType: ActivatableFeatureType; featureId: string; userId: string },
@@ -81,11 +89,13 @@ const sendActivationReminders = async () => {
         logger.warn('activation reminder skipped', { featureType, featureId, kind, userId, hasUser: Boolean(user), hasEmail: Boolean(user?.email), hasFeature: Boolean(feature) });
         return;
       }
+      const locale = localeOfUser(user.language);
       await sendActivationReminderEmail({
         kind,
         to: { name: user.fullname, email: user.email },
-        featureName: feature.name || `this ${featureType}`,
+        featureName: feature.name || unnamed[locale][featureType],
         featureUrl: `${webUrl}/${featureType}/${featureId}`,
+        locale,
       });
       await markSent();
       counts.sent++;

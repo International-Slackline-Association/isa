@@ -4,7 +4,16 @@ import { useLocation } from 'react-router';
 import { FeatureCard, FeatureStats, FeatureTag } from 'app/components/FeatureCard';
 import { FeatureDetailInfoField } from 'app/components/FeatureDetailFields/InfoField';
 import { LoadingIndicator } from 'app/components/LoadingIndicator';
+import { messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
+
+const text = messages({
+  spot: { en: 'Spot', es: 'Spot', fr: 'Spot', pt: 'Spot' },
+  accessGuide: { en: 'Access guide', es: 'Guía de acceso', fr: "Guide d'accès", pt: 'Guia de acesso' },
+  length: { en: 'length', es: 'longitud', fr: 'longueur', pt: 'comprimento' },
+  height: { en: 'height', es: 'altura', fr: 'hauteur', pt: 'altura' },
+  description: { en: 'Description', es: 'Descripción', fr: 'Description', pt: 'Descrição' },
+});
 
 // Written into the page by the API's page route.
 type PageItem = {
@@ -20,8 +29,8 @@ type PageItem = {
 
 const readPageItem = (): PageItem | undefined => {
   try {
-    const text = document.getElementById('page-item')?.textContent;
-    return text ? (JSON.parse(text) as PageItem) : undefined;
+    const json = document.getElementById('page-item')?.textContent;
+    return json ? (JSON.parse(json) as PageItem) : undefined;
   } catch {
     return undefined;
   }
@@ -45,8 +54,8 @@ export const PageHeadReset = () => {
 
 const tags: Record<PageItem['type'], (item: PageItem) => string> = {
   line: (item) => item.kind,
-  spot: () => 'Spot',
-  guide: () => 'Access guide',
+  spot: () => text.spot,
+  guide: () => text.accessGuide,
 };
 
 const dots: Record<PageItem['type'], string> = {
@@ -65,12 +74,12 @@ export const PageItemCard = ({ item }: { item: PageItem }) => (
     {item.type === 'line' && (
       <FeatureStats
         items={[
-          { value: `${item.length || '?'} m`, label: 'length' },
-          { value: `${item.height || '?'} m`, label: 'height' },
+          { value: `${item.length || '?'} m`, label: text.length },
+          { value: `${item.height || '?'} m`, label: text.height },
         ]}
       />
     )}
-    <FeatureDetailInfoField header="Description" content={item.description} skipIfEmpty infoType="description" />
+    <FeatureDetailInfoField header={text.description} content={item.description} skipIfEmpty infoType="description" />
     <LoadingIndicator />
   </FeatureCard>
 );

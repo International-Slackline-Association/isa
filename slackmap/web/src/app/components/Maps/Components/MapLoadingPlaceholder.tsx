@@ -1,9 +1,14 @@
 import { Box, Typography, darken } from '@mui/material';
 
 import { isEmbed } from 'app/embed';
+import { messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 
 import { MAP_PADDING_RIGHT_FOR_FEATURE_CARD } from '../constants';
+
+const text = messages({
+  loading: { en: 'Loading Map...', es: 'Cargando mapa...', fr: 'Chargement de la carte...', pt: 'Carregando mapa...' },
+});
 
 export const MapLoadingPlaceholder = (props: { pad?: boolean }) => {
   const rightPadding = props.pad && !isEmbed ? `${MAP_PADDING_RIGHT_FOR_FEATURE_CARD}px` : undefined;
@@ -31,7 +36,7 @@ export const MapLoadingPlaceholder = (props: { pad?: boolean }) => {
         alt=""
       />
       <Typography variant="h6" sx={{ color: (t) => t.palette.primary.contrastText }}>
-        Loading Map...
+        {text.loading}
       </Typography>
     </Box>
   );

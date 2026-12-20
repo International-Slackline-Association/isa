@@ -1,7 +1,13 @@
 import { CircularProgress, Typography, styled, Stack } from '@mui/material';
 
+import { Text, messages } from 'i18n';
+
+const text = messages({
+  loading: { en: 'Loading', es: 'Cargando', fr: 'Chargement', pt: 'Carregando' },
+});
+
 interface Props {
-  loadingText?: string;
+  loadingText?: Text;
 }
 export const LoadingIndicator = styled((props: Props) => {
   return (
@@ -19,7 +25,7 @@ export const LoadingIndicator = styled((props: Props) => {
     >
       <CircularProgress />
       <Typography variant="subtitle1" color="primary">
-        {props.loadingText || 'Loading'}
+        {props.loadingText || text.loading}
       </Typography>
     </Stack>
   );

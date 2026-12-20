@@ -4,7 +4,18 @@ import MapboxGeocoder from '@mapbox/mapbox-gl-geocoder';
 import '@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css';
 import { Box } from '@mui/material';
 
+import { locale, messages } from 'i18n';
+
 import { MAPBOX_TOKEN } from '../constants';
+
+const text = messages({
+  searchLocation: {
+    en: 'Search location...',
+    es: 'Buscar ubicación...',
+    fr: 'Rechercher un lieu...',
+    pt: 'Buscar local...',
+  },
+});
 
 const C = 40075016.686;
 
@@ -30,7 +41,7 @@ export const Search3D = (props: { onResult: (place: { longitude: number; latitud
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const geocoder = new MapboxGeocoder({ accessToken: MAPBOX_TOKEN, placeholder: 'Search location...', marker: false, minLength: 3, flyTo: false });
+    const geocoder = new MapboxGeocoder({ accessToken: MAPBOX_TOKEN, placeholder: text.searchLocation, language: locale, marker: false, minLength: 3, flyTo: false });
     geocoder.addTo(el);
     geocoder.on('result', ({ result }: { result: { bbox?: number[]; center: number[] } }) => {
       const parent = el.parentElement;

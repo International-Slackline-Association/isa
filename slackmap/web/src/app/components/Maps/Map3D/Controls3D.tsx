@@ -7,9 +7,27 @@ import NavigationIcon from '@mui/icons-material/Navigation';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { ButtonBase, FormControlLabel, Popover, Stack, Switch } from '@mui/material';
 
+import { Text, messages } from 'i18n';
 import { shadow, ui } from 'styles/theme/ui';
 
 import type { Quality } from './engine/tiles';
+
+const text = messages({
+  zoomIn: { en: 'Zoom in', es: 'Acercar', fr: 'Zoom avant', pt: 'Aproximar' },
+  zoomOut: { en: 'Zoom out', es: 'Alejar', fr: 'Zoom arrière', pt: 'Afastar' },
+  resetNorth: { en: 'Reset north', es: 'Orientar al norte', fr: 'Réorienter au nord', pt: 'Apontar para o norte' },
+  locate: { en: 'Find my location', es: 'Buscar mi ubicación', fr: 'Me localiser', pt: 'Encontrar minha localização' },
+  viewOptions: { en: 'View options', es: 'Opciones de vista', fr: 'Options d’affichage', pt: 'Opções de visualização' },
+  hdOff: {
+    en: 'Off: faster, coarser terrain and photos',
+    es: 'Desactivado: más rápido, relieve y fotos más toscos',
+    fr: 'Désactivé : plus rapide, relief et photos plus grossiers',
+    pt: 'Desligado: mais rápido, relevo e fotos menos detalhados',
+  },
+  hd: { en: 'HD', es: 'HD', fr: 'HD', pt: 'HD' },
+  contours: { en: 'Contours', es: 'Curvas de nivel', fr: 'Courbes de niveau', pt: 'Curvas de nível' },
+  satellite: { en: 'Satellite', es: 'Satélite', fr: 'Satellite', pt: 'Satélite' },
+});
 
 const Group = (props: { children: ReactNode }) => (
   <Stack
@@ -25,7 +43,7 @@ const Group = (props: { children: ReactNode }) => (
   </Stack>
 );
 
-const Button = (props: { label: string; onClick: (el: HTMLElement) => void; children: ReactNode; pressed?: boolean }) => (
+const Button = (props: { label: Text; onClick: (el: HTMLElement) => void; children: ReactNode; pressed?: boolean }) => (
   <ButtonBase
     title={props.label}
     aria-label={props.label}
@@ -66,25 +84,25 @@ export const Controls3D = (props: {
       <Group>
         {props.showZoom && (
           <>
-            <Button label="Zoom in" onClick={() => props.onZoom(0.6)}>
+            <Button label={text.zoomIn} onClick={() => props.onZoom(0.6)}>
               <AddIcon fontSize="small" />
             </Button>
-            <Button label="Zoom out" onClick={() => props.onZoom(1 / 0.6)}>
+            <Button label={text.zoomOut} onClick={() => props.onZoom(1 / 0.6)}>
               <RemoveIcon fontSize="small" />
             </Button>
           </>
         )}
-        <Button label="Reset north" onClick={props.onNorth}>
+        <Button label={text.resetNorth} onClick={props.onNorth}>
           <NavigationIcon fontSize="small" sx={{ transform: `rotate(${-props.heading}deg)`, color: props.heading ? ui.blue : undefined }} />
         </Button>
       </Group>
       <Group>
-        <Button label="Find my location" onClick={props.onLocate}>
+        <Button label={text.locate} onClick={props.onLocate}>
           <MyLocationIcon fontSize="small" />
         </Button>
       </Group>
       <Group>
-        <Button label="View options" pressed={Boolean(menu)} onClick={setMenu}>
+        <Button label={text.viewOptions} pressed={Boolean(menu)} onClick={setMenu}>
           <MenuIcon fontSize="small" />
         </Button>
       </Group>
@@ -99,22 +117,22 @@ export const Controls3D = (props: {
         <Stack spacing={1}>
           <FormControlLabel
             labelPlacement="start"
-            title="Off: faster, coarser terrain and photos"
+            title={text.hdOff}
             sx={{ m: 0, justifyContent: 'space-between', '& .MuiFormControlLabel-label': { fontWeight: 600 } }}
             control={<Switch checked={view.quality === 'hd'} onChange={(e) => props.onView({ quality: e.target.checked ? 'hd' : 'light' })} />}
-            label="HD"
+            label={text.hd}
           />
           <FormControlLabel
             labelPlacement="start"
             sx={{ m: 0, justifyContent: 'space-between', '& .MuiFormControlLabel-label': { fontWeight: 600 } }}
             control={<Switch checked={view.contours} onChange={(e) => props.onView({ contours: e.target.checked })} />}
-            label="Contours"
+            label={text.contours}
           />
           <FormControlLabel
             labelPlacement="start"
             sx={{ m: 0, justifyContent: 'space-between', '& .MuiFormControlLabel-label': { fontWeight: 600 } }}
             control={<Switch checked={view.photos} onChange={(e) => props.onView({ photos: e.target.checked })} />}
-            label="Satellite"
+            label={text.satellite}
           />
         </Stack>
       </Popover>

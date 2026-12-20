@@ -18,7 +18,8 @@ const getUsers = async (userIds: string[]) => {
 export const getUserDetails = async (userId: string, opts: { includeEmail?: boolean } = {}) => {
   const [user] = await getUsers([userId]);
   if (!user) return user;
-  return { ...user, email: opts.includeEmail ? user.email : undefined };
+  // Email and language are only for writing to the user, never for a response.
+  return opts.includeEmail ? user : { ...user, email: undefined, language: undefined };
 };
 
 export const checkUserExists = async (userId: string) => {
@@ -32,7 +33,7 @@ export const getMultipleUserDetails = async (userIds: string[]) => {
   const userDict = users.reduce(
     (acc, user) => {
       if (!user) return acc;
-      acc[user.id] = { ...user, email: undefined };
+      acc[user.id] = { ...user, email: undefined, language: undefined };
       return acc;
     },
     {} as Record<string, IsaUser>,

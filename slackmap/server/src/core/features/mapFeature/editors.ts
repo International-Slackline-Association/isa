@@ -3,6 +3,7 @@ import { DDBMapFeatureEditorTypes } from '../../db/entities/mapFeature/editor/ty
 import { MapFeatureType } from '../../types';
 
 import { checkUserExists } from '../isaUser';
+import { TranslatedError, thisFeature } from '../../i18n';
 
 type FeatureEditor = DDBMapFeatureEditorTypes['Entity'];
 
@@ -58,7 +59,12 @@ export const validateMapFeatureEditor = async (
   }
 
   if (!featureEditor && opts.shouldThrow) {
-    throw new Error(`Forbidden: User is not an editor of this ${featureType}`);
+    throw new TranslatedError('Forbidden', {
+      en: `User is not an editor of this ${featureType}`,
+      es: `No eres editor de ${thisFeature.es[featureType]}`,
+      fr: `Vous n’êtes pas éditeur de ${thisFeature.fr[featureType]}`,
+      pt: `Você não é editor de ${thisFeature.pt[featureType]}`,
+    });
   }
   return featureEditor;
 };

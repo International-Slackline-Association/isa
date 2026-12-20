@@ -14,9 +14,29 @@ import { FeatureDetailFieldLayout } from 'app/components/FeatureDetailFields/Det
 import { FeatureHistoryField } from 'app/components/FeatureDetailFields/FeatureHistoryField';
 import { FeatureMenuActions } from 'app/components/FeatureDetailFields/FeatureMenuActions';
 import { format } from 'date-fns';
+import { dateLocale } from 'dateLocale';
+import { Text, messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 
-import { GroupsManifestText, isaMemberTypeLabel } from './GroupsManifestText';
+import { GroupsManifestText, isaMembershipLabel } from './GroupsManifestText';
+
+const text = messages({
+  slacklineGroup: { en: 'Slackline group', es: 'Grupo de slackline', fr: 'Groupe de slackline', pt: 'Grupo de slackline' },
+  updated: {
+    en: (date: string) => `Updated ${date}`,
+    es: (date: string) => `Actualizado ${date}`,
+    fr: (date: string) => `Mis à jour ${date}`,
+    pt: (date: string) => `Atualizado ${date}`,
+  },
+  readMore: { en: 'Read more', es: 'Leer más', fr: 'En savoir plus', pt: 'Saiba mais' },
+  contact: { en: 'Contact', es: 'Contacto', fr: 'Contact', pt: 'Contato' },
+  facebookPage: { en: 'Facebook page', es: 'Página de Facebook', fr: 'Page Facebook', pt: 'Página do Facebook' },
+  facebookGroup: { en: 'Facebook group', es: 'Grupo de Facebook', fr: 'Groupe Facebook', pt: 'Grupo do Facebook' },
+  telegramGroup: { en: 'Telegram group', es: 'Grupo de Telegram', fr: 'Groupe Telegram', pt: 'Grupo do Telegram' },
+  instagramPage: { en: 'Instagram page', es: 'Perfil de Instagram', fr: 'Compte Instagram', pt: 'Perfil do Instagram' },
+  whatsappGroup: { en: 'WhatsApp group', es: 'Grupo de WhatsApp', fr: 'Groupe WhatsApp', pt: 'Grupo do WhatsApp' },
+  webPage: { en: 'Web page', es: 'Página web', fr: 'Site web', pt: 'Site' },
+});
 
 interface Props {
   groupId: string;
@@ -32,7 +52,7 @@ const safeUrl = (url?: string) => {
   }
 };
 
-const LinkField = (props: { icon: typeof LinkIcon; label: string; url?: string }) => {
+const LinkField = (props: { icon: typeof LinkIcon; label: Text; url?: string }) => {
   const url = safeUrl(props.url);
   if (!url) return null;
   return (
@@ -67,8 +87,12 @@ export const SlacklineGroupDetailCard = (props: Props) => {
       tags={
         group && (
           <>
-            <FeatureTag label={group.isaMembership ? `ISA ${isaMemberTypeLabel(group.isaMembership.type)}` : 'Slackline group'} />
-            <FeatureTag label={`Updated ${format(new Date(group.lastModifiedDateTime || group.createdDateTime), 'MMM yyyy')}`} />
+            <FeatureTag label={group.isaMembership ? isaMembershipLabel(group.isaMembership.type) : text.slacklineGroup} />
+            <FeatureTag
+              label={text.updated(
+                format(new Date(group.lastModifiedDateTime || group.createdDateTime), 'LLL yyyy', { locale: dateLocale }),
+              )}
+            />
           </>
         )
       }
@@ -87,15 +111,15 @@ export const SlacklineGroupDetailCard = (props: Props) => {
           {group.isaMembership && (
             <FeatureDetailFieldLayout
               icon={<Diversity3Icon />}
-              header={`ISA ${isaMemberTypeLabel(group.isaMembership.type)}`}
+              header={isaMembershipLabel(group.isaMembership.type)}
               subHeader={<GroupsManifestText type="isaMember" />}
             >
-              <LinkField icon={LinkIcon} label="Read more" url={group.isaMembership.infoUrl} />
+              <LinkField icon={LinkIcon} label={text.readMore} url={group.isaMembership.infoUrl} />
             </FeatureDetailFieldLayout>
           )}
           <FeatureDetailFieldLayout
             icon={<CallIcon />}
-            header={'Contact'}
+            header={text.contact}
             subHeader={!group.isaMembership && <GroupsManifestText type="groupDetail" />}
           >
             <Stack spacing={0.75}>
@@ -105,12 +129,12 @@ export const SlacklineGroupDetailCard = (props: Props) => {
                   <Link href={`mailto:${encodeURIComponent(group.email)}`}>{group.email}</Link>
                 </Stack>
               )}
-              <LinkField icon={FacebookIcon} label="Facebook page" url={group.facebookPage} />
-              <LinkField icon={FacebookIcon} label="Facebook group" url={group.facebookGroup} />
-              <LinkField icon={TelegramIcon} label="Telegram group" url={group.telegram} />
-              <LinkField icon={InstagramIcon} label="Instagram page" url={group.instagram} />
-              <LinkField icon={WhatsAppIcon} label="WhatsApp group" url={group.whatsapp} />
-              <LinkField icon={LinkIcon} label="Web page" url={group.webpage} />
+              <LinkField icon={FacebookIcon} label={text.facebookPage} url={group.facebookPage} />
+              <LinkField icon={FacebookIcon} label={text.facebookGroup} url={group.facebookGroup} />
+              <LinkField icon={TelegramIcon} label={text.telegramGroup} url={group.telegram} />
+              <LinkField icon={InstagramIcon} label={text.instagramPage} url={group.instagram} />
+              <LinkField icon={WhatsAppIcon} label={text.whatsappGroup} url={group.whatsapp} />
+              <LinkField icon={LinkIcon} label={text.webPage} url={group.webpage} />
             </Stack>
           </FeatureDetailFieldLayout>
           <FeatureHistoryField featureId={group.id} featureType={'group'} createdDateTime={group.createdDateTime} />

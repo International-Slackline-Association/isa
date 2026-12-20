@@ -4,9 +4,14 @@ import {
   UpdateGuidePostBody,
 } from '@server/functions/api/endpoints/guide/schema';
 import { baseApi } from 'store/rtk-query';
+import { messages } from 'i18n';
 import { showSuccessNotification } from 'utils';
 
 import { reloadMapDataAfterWrite } from './geojson-data';
+
+const text = messages({
+  changesSaved: { en: 'Changes Saved', es: 'Cambios guardados', fr: 'Modifications enregistrées', pt: 'Alterações salvas' },
+});
 
 export type GetGuideDetailsAPIResponse = Awaited<ReturnType<typeof getGuideDetails>>;
 
@@ -29,7 +34,7 @@ export const guideApi = baseApi
         async onQueryStarted(_, { dispatch, queryFulfilled }) {
           reloadMapDataAfterWrite('features', queryFulfilled);
           await queryFulfilled.then(() => {
-            dispatch(showSuccessNotification('Changes Saved'));
+            dispatch(showSuccessNotification(text.changesSaved));
           });
         },
       }),
@@ -46,7 +51,7 @@ export const guideApi = baseApi
         async onQueryStarted(_, { dispatch, queryFulfilled }) {
           reloadMapDataAfterWrite('features', queryFulfilled);
           await queryFulfilled.then(() => {
-            dispatch(showSuccessNotification('Changes Saved'));
+            dispatch(showSuccessNotification(text.changesSaved));
           });
         },
       }),

@@ -6,9 +6,27 @@ import ScheduleIcon from '@mui/icons-material/Schedule';
 import { Box, ButtonBase, Chip, IconButton, Stack, Typography } from '@mui/material';
 
 import { addDays, addMonths, format, startOfMonth, startOfWeek } from 'date-fns';
+import { dateLocale } from 'dateLocale';
+import { Text, messages } from 'i18n';
 import { ui } from 'styles/theme/ui';
 
 import { ActivationDate } from './activationApi';
+
+const text = messages({
+  everyWeek: { en: 'Every week', es: 'Cada semana', fr: 'Chaque semaine', pt: 'Toda semana' },
+  every2Weeks: { en: 'Every 2 weeks', es: 'Cada 2 semanas', fr: 'Toutes les 2 semaines', pt: 'A cada 2 semanas' },
+  every4Weeks: { en: 'Every 4 weeks', es: 'Cada 4 semanas', fr: 'Toutes les 4 semaines', pt: 'A cada 4 semanas' },
+  previousMonth: { en: 'Previous month', es: 'Mes anterior', fr: 'Mois précédent', pt: 'Mês anterior' },
+  nextMonth: { en: 'Next month', es: 'Mes siguiente', fr: 'Mois suivant', pt: 'Próximo mês' },
+  from: { en: 'from', es: 'desde', fr: 'de', pt: 'das' },
+  until: { en: 'until', es: 'hasta', fr: 'à', pt: 'até' },
+  untilNextDay: {
+    en: 'until, next day',
+    es: 'hasta, día siguiente',
+    fr: 'à, le lendemain',
+    pt: 'até, dia seguinte',
+  },
+});
 
 export const maxDatesAheadDays = 90;
 export const maxDates = 30;
@@ -32,15 +50,15 @@ const toDates = (days: string[], startHour: number, endHour: number): Activation
   });
 
 const repeats = [
-  { label: 'Every week', weeks: 1 },
-  { label: 'Every 2 weeks', weeks: 2 },
-  { label: 'Every 4 weeks', weeks: 4 },
+  { label: text.everyWeek, weeks: 1 },
+  { label: text.every2Weeks, weeks: 2 },
+  { label: text.every4Weeks, weeks: 4 },
 ];
 const repeatCount = 8;
 
 const chipBoxSx = { display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1.25, height: 32, borderRadius: 999, bgcolor: '#fff', color: 'text.secondary' };
 
-const HourSelect = (props: { value: number; label: string; onPick: (hour: number) => void }) => (
+const HourSelect = (props: { value: number; label: Text; onPick: (hour: number) => void }) => (
   <Box component="label" sx={chipBoxSx}>
     <ScheduleIcon sx={{ fontSize: 16 }} />
     <Typography variant="caption">{props.label}</Typography>
@@ -90,20 +108,20 @@ export const DatesPicker = (props: { initial?: ActivationDate[]; onChange: (date
   return (
     <Stack spacing={1}>
       <Stack direction="row" sx={{ alignItems: 'center' }}>
-        <IconButton size="small" aria-label="Previous month" disabled={!canGoBack} onClick={() => setMonth(addMonths(month, -1))}>
+        <IconButton size="small" aria-label={text.previousMonth} disabled={!canGoBack} onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeftIcon fontSize="small" />
         </IconButton>
         <Typography variant="body2Bold" sx={{ flex: 1, textAlign: 'center' }}>
-          {format(month, 'MMMM yyyy')}
+          {format(month, 'LLLL yyyy', { locale: dateLocale })}
         </Typography>
-        <IconButton size="small" aria-label="Next month" disabled={!canGoOn} onClick={() => setMonth(addMonths(month, 1))}>
+        <IconButton size="small" aria-label={text.nextMonth} disabled={!canGoOn} onClick={() => setMonth(addMonths(month, 1))}>
           <ChevronRightIcon fontSize="small" />
         </IconButton>
       </Stack>
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 0.5, textAlign: 'center' }}>
-        {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
-          <Typography key={d} variant="caption" color="text.secondary">
-            {d}
+        {cells.slice(0, 7).map((d) => (
+          <Typography key={d.getDay()} variant="caption" color="text.secondary">
+            {format(d, 'EEEEEE', { locale: dateLocale })}
           </Typography>
         ))}
         {cells.map((date) => {
@@ -140,8 +158,8 @@ export const DatesPicker = (props: { initial?: ActivationDate[]; onChange: (date
         ))}
       </Stack>
       <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.75 }}>
-        <HourSelect label="from" value={startHour} onPick={setStartHour} />
-        <HourSelect label={endHour > startHour ? 'until' : 'until, next day'} value={endHour} onPick={setEndHour} />
+        <HourSelect label={text.from} value={startHour} onPick={setStartHour} />
+        <HourSelect label={endHour > startHour ? text.until : text.untilNextDay} value={endHour} onPick={setEndHour} />
       </Stack>
     </Stack>
   );

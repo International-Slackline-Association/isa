@@ -12,11 +12,61 @@ import { ChangelogActionIcon } from 'app/components/FeatureDetailFields/FeatureH
 import { formatUntil } from 'app/components/LineActivation/activationTimes';
 import { appActions } from 'app/slices/app';
 import { formatDistanceToNowStrict } from 'date-fns';
-import ReactHtmlParser from 'html-react-parser';
+import { dateLocale } from 'dateLocale';
+import { ChangelogText } from 'app/components/FeatureDetailFields/ChangelogText';
+import { messages } from 'i18n';
 import { ui } from 'styles/theme/ui';
 
 import { PanelRow, SectionTitle, flagUrl, useHighlight } from './PanelRow';
 import { withoutActivationsNearNamedChanges } from 'app/components/LineActivation/activationTimes';
+
+const text = messages({
+  noName: { en: 'No name', es: 'Sin nombre', fr: 'Sans nom', pt: 'Sem nome' },
+  until: {
+    en: (until: string) => `until ${until}`,
+    es: (until: string) => `hasta ${until}`,
+    fr: (until: string) => `jusqu'à ${until}`,
+    pt: (until: string) => `até ${until}`,
+  },
+  spotUntil: {
+    en: (until: string) => `Spot, until ${until}`,
+    es: (until: string) => `Spot, hasta ${until}`,
+    fr: (until: string) => `Spot, jusqu'à ${until}`,
+    pt: (until: string) => `Spot, até ${until}`,
+  },
+  activeNow: { en: 'Active now', es: 'Activo ahora', fr: 'Actif en ce moment', pt: 'Ativo agora' },
+  nothingActive: {
+    en: 'Nothing is active right now. Rigging? Open the line or spot on the map and tap Activate.',
+    es: 'No hay nada activo ahora mismo. ¿Estás montando? Abre la línea o el spot en el mapa y toca Activar.',
+    fr: "Rien n'est actif en ce moment. Vous installez ? Ouvrez la ligne ou le spot sur la carte et touchez Activer.",
+    pt: 'Nada está ativo agora. Montando? Abra a linha ou o spot no mapa e toque em Ativar.',
+  },
+  latestChanges: {
+    en: 'Latest changes',
+    es: 'Últimos cambios',
+    fr: 'Dernières modifications',
+    pt: 'Últimas alterações',
+  },
+  showMore: { en: 'Show more', es: 'Ver más', fr: 'Voir plus', pt: 'Ver mais' },
+  topContributors: {
+    en: 'Top contributors',
+    es: 'Principales colaboradores',
+    fr: 'Principaux contributeurs',
+    pt: 'Principais colaboradores',
+  },
+  topContributorsInfo: {
+    en: 'Most lines, spots and guides created or updated in the last 12 months.',
+    es: 'Más líneas, spots y guías creados o actualizados en los últimos 12 meses.',
+    fr: 'Le plus de lignes, spots et guides créés ou mis à jour au cours des 12 derniers mois.',
+    pt: 'Mais linhas, spots e guias criados ou atualizados nos últimos 12 meses.',
+  },
+  contributions: {
+    en: (added: number, updated: number) => `${added} created · ${updated} updated`,
+    es: (added: number, updated: number) => `${added} creados · ${updated} actualizados`,
+    fr: (added: number, updated: number) => `${added} créés · ${updated} mis à jour`,
+    pt: (added: number, updated: number) => `${added} criados · ${updated} atualizados`,
+  },
+});
 
 type ActiveFeature = Awaited<ReturnType<typeof getActivePoints>>[number];
 
@@ -29,8 +79,8 @@ const ActiveRow = (props: { feature: ActiveFeature; onOpen: () => void }) => {
   return (
     <PanelRow
       accent={ui.active}
-      title={data ? data.name || 'No name' : '…'}
-      subtitle={`${isSpot ? 'Spot, until' : 'until'} ${formatUntil(props.feature.activeUntil)}`}
+      title={data ? data.name || text.noName : '…'}
+      subtitle={(isSpot ? text.spotUntil : text.until)(formatUntil(props.feature.activeUntil))}
       flag={props.feature.country}
       trailing={isSpot ? undefined : props.feature.length}
       onClick={props.onOpen}
@@ -53,10 +103,10 @@ export const ActiveNowSection = (props: { onNavigate?: () => void }) => {
 
   return (
     <Box>
-      <SectionTitle title="Active now" count={features?.length} />
+      <SectionTitle title={text.activeNow} count={features?.length} />
       {features?.length === 0 && (
         <Typography variant="body2" sx={{ color: 'text.secondary', py: 1 }}>
-          Nothing is active right now. Rigging? Open the line or spot on the map and tap Activate.
+          {text.nothingActive}
         </Typography>
       )}
       {features?.map((feature) => (
@@ -81,13 +131,13 @@ export const LatestChangesSection = (props: { onNavigate?: () => void }) => {
 
   return (
     <Box>
-      <SectionTitle title="Latest changes" />
+      <SectionTitle title={text.latestChanges} />
       {withoutActivationsNearNamedChanges(changelogs?.items ?? []).map((changelog) => (
         <PanelRow
           key={`${changelog.featureType}:${changelog.featureId}:${changelog.actionType}:${changelog.date}`}
           icon={<ChangelogActionIcon type={changelog.actionType} />}
-          title={<span>{ReactHtmlParser(changelog.htmlText)}</span>}
-          subtitle={formatDistanceToNowStrict(new Date(changelog.date), { addSuffix: true })}
+          title={<span><ChangelogText changelog={changelog} scope="global" /></span>}
+          subtitle={formatDistanceToNowStrict(new Date(changelog.date), { addSuffix: true, locale: dateLocale })}
           multiline
           onClick={() => {
             navigate(
@@ -110,7 +160,7 @@ export const LatestChangesSection = (props: { onNavigate?: () => void }) => {
           onClick={() => setCursor(changelogs.pagination.cursor)}
           sx={{ mt: 0.5 }}
         >
-          Show more
+          {text.showMore}
         </Button>
       )}
     </Box>
@@ -130,7 +180,7 @@ export const TopContributorsStrip = () => {
       >
         <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
           <Typography variant="caption" sx={{ fontSize: 13, fontWeight: 500, color: 'text.secondary' }}>
-            Top contributors
+            {text.topContributors}
           </Typography>
           <ExpandMoreIcon
             fontSize="small"
@@ -149,7 +199,7 @@ export const TopContributorsStrip = () => {
       </ButtonBase>
       <Collapse in={open}>
         <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mb: 0.5 }}>
-          Most lines, spots and guides created or updated in the last 12 months.
+          {text.topContributorsInfo}
         </Typography>
         <Box sx={{ maxHeight: 240, overflowY: 'auto' }}>
           {contributors.items.slice(0, 20).map((c, i) => (
@@ -174,7 +224,7 @@ export const TopContributorsStrip = () => {
                     <Avatar src={flagUrl(c.user.countryCode)} sx={{ width: 12, height: 12, bgcolor: 'transparent' }} />
                   )}
                   <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                    {c.added} created · {c.updated} updated
+                    {text.contributions(c.added, c.updated)}
                   </Typography>
                 </Stack>
               </Box>

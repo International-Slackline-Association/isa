@@ -6,12 +6,13 @@ import InfoIcon from '@mui/icons-material/Info';
 import LuggageIcon from '@mui/icons-material/Luggage';
 import { Typography } from '@mui/material';
 
+import { Text } from 'i18n';
 import { trimString } from 'utils';
 
 import { FeatureDetailFieldLayout } from './DetailFieldLayout';
 
 interface Props {
-  header: string;
+  header: Text;
   content?: string;
   skipIfEmpty?: boolean;
   trimLength?: number;

@@ -4,25 +4,72 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
 
 import { PopupDialog } from 'app/components/Dialogs/PopupDialog';
+import { Text, messages } from 'i18n';
 import { ui } from 'styles/theme/ui';
 
 import { AnonymousDrawing, NamedDrawing, slides } from './drawings';
+
+const text = messages({
+  back: { en: 'Back', es: 'Atrás', fr: 'Retour', pt: 'Voltar' },
+  theChoice: { en: 'The choice', es: 'La elección', fr: 'Le choix', pt: 'A escolha' },
+  slide: {
+    en: (n: number) => `Slide ${n}`,
+    es: (n: number) => `Diapositiva ${n}`,
+    fr: (n: number) => `Diapositive ${n}`,
+    pt: (n: number) => `Slide ${n}`,
+  },
+  chooseNow: { en: 'Choose now', es: 'Elegir ahora', fr: 'Choisir maintenant', pt: 'Escolher agora' },
+  next: { en: 'Next', es: 'Siguiente', fr: 'Suivant', pt: 'Próximo' },
+  howItWorks: {
+    en: 'How does this work?',
+    es: '¿Cómo funciona?',
+    fr: 'Comment ça marche ?',
+    pt: 'Como funciona?',
+  },
+  activate: {
+    en: (name: string) => `Activate ${name}`,
+    es: (name: string) => `Activar ${name}`,
+    fr: (name: string) => `Activer ${name}`,
+    pt: (name: string) => `Ativar ${name}`,
+  },
+  description: {
+    en: 'Show it as rigged now, for whoever needs to know. You stay out of it.',
+    es: 'Muéstralo como montado ahora, para quien necesite saberlo. Tú quedas al margen.',
+    fr: 'Signalez-le comme monté maintenant, pour qui doit le savoir. Vous restez en dehors.',
+    pt: 'Mostre como montado agora, para quem precisa saber. Você fica de fora.',
+  },
+  default: { en: 'Default', es: 'Por defecto', fr: 'Par défaut', pt: 'Padrão' },
+  anonymous: { en: 'Anonymous', es: 'Anónimo', fr: 'Anonyme', pt: 'Anônimo' },
+  cantKnow: {
+    en: 'SlackMap can’t know it’s you',
+    es: 'SlackMap no puede saber que eres tú',
+    fr: 'SlackMap ne peut pas savoir que c’est vous',
+    pt: 'O SlackMap não tem como saber que é você',
+  },
+  withMyName: { en: 'With my name', es: 'Con mi nombre', fr: 'Avec mon nom', pt: 'Com meu nome' },
+  nameShows: {
+    en: 'Your name shows on it',
+    es: 'Tu nombre aparece',
+    fr: 'Votre nom apparaît',
+    pt: 'Seu nome aparece',
+  },
+});
 
 export type ActivationMode = 'anonymous' | 'named';
 
 interface Props {
   open: boolean;
   featureName: string;
-  anonymousUnavailable?: string;
+  anonymousUnavailable?: Text;
   onClose: () => void;
   onChoose: (mode: ActivationMode) => void;
 }
 
 const Choice = (props: {
   drawing: React.ReactNode;
-  title: string;
-  line: string;
-  tag?: string;
+  title: Text;
+  line: Text;
+  tag?: Text;
   disabled?: boolean;
   onClick: () => void;
 }) => (
@@ -103,14 +150,14 @@ const HowItWorks = (props: { onBack: () => void }) => {
       </Box>
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
         <Button onClick={index ? () => go(index - 1) : props.onBack} startIcon={<ArrowBackIcon />}>
-          {index ? 'Back' : 'The choice'}
+          {index ? text.back : text.theChoice}
         </Button>
         <Stack direction="row" spacing={0.75}>
           {slides.map((_, i) => (
             <Box
               key={i}
               component="button"
-              aria-label={`Slide ${i + 1}`}
+              aria-label={text.slide(i + 1)}
               onClick={() => go(i)}
               sx={{
                 width: i === index ? 20 : 8,
@@ -126,7 +173,7 @@ const HowItWorks = (props: { onBack: () => void }) => {
           ))}
         </Stack>
         <Button variant="contained" onClick={last ? props.onBack : () => go(index + 1)}>
-          {last ? 'Choose now' : 'Next'}
+          {last ? text.chooseNow : text.next}
         </Button>
       </Stack>
     </Stack>
@@ -144,8 +191,8 @@ export const ActivateDialog = (props: Props) => {
       open={props.open}
       onClose={props.onClose}
       width={440}
-      title={explaining ? 'How does this work?' : `Activate ${props.featureName}`}
-      description={!explaining && 'Show it as rigged now, for whoever needs to know. You stay out of it.'}
+      title={explaining ? text.howItWorks : text.activate(props.featureName)}
+      description={!explaining && text.description}
     >
       {explaining ? (
         <HowItWorks onBack={() => setExplaining(false)} />
@@ -154,21 +201,21 @@ export const ActivateDialog = (props: Props) => {
           <Stack direction="row" spacing={1.25}>
             <Choice
               drawing={<AnonymousDrawing />}
-              tag="Default"
-              title="Anonymous"
-              line={props.anonymousUnavailable ?? 'SlackMap can’t know it’s you'}
+              tag={text.default}
+              title={text.anonymous}
+              line={props.anonymousUnavailable ?? text.cantKnow}
               disabled={Boolean(props.anonymousUnavailable)}
               onClick={() => props.onChoose('anonymous')}
             />
             <Choice
               drawing={<NamedDrawing />}
-              title="With my name"
-              line="Your name shows on it"
+              title={text.withMyName}
+              line={text.nameShows}
               onClick={() => props.onChoose('named')}
             />
           </Stack>
           <Button onClick={() => setExplaining(true)} sx={{ alignSelf: 'center' }}>
-            How does this work?
+            {text.howItWorks}
           </Button>
         </>
       )}

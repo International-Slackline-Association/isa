@@ -17,8 +17,31 @@ import { FeatureMediaField } from 'app/components/FeatureDetailFields/MediaField
 import { OutdatedInfoField } from 'app/components/FeatureDetailFields/OutdatedInfoField';
 import { FeatureDetailRestrictionField } from 'app/components/FeatureDetailFields/RestrictionField';
 import { format } from 'date-fns';
+import { dateLocale } from 'dateLocale';
+import { messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 import { imageUrlFromS3Key } from 'utils';
+
+const text = messages({
+  unknownName: { en: 'Unknown name', es: 'Sin nombre', fr: 'Sans nom', pt: 'Sem nome' },
+  spot: { en: 'Spot', es: 'Spot', fr: 'Spot', pt: 'Spot' },
+  active: { en: 'Active', es: 'Activo', fr: 'Actif', pt: 'Ativo' },
+  updated: {
+    en: (date: string) => `Updated ${date}`,
+    es: (date: string) => `Actualizado ${date}`,
+    fr: (date: string) => `Mis à jour ${date}`,
+    pt: (date: string) => `Atualizado ${date}`,
+  },
+  thisSpot: { en: 'this spot', es: 'este spot', fr: 'ce spot', pt: 'este spot' },
+  description: { en: 'Description', es: 'Descripción', fr: 'Description', pt: 'Descrição' },
+  access: { en: 'Access', es: 'Acceso', fr: 'Accès', pt: 'Acesso' },
+  additionalDetails: {
+    en: 'Additional details',
+    es: 'Detalles adicionales',
+    fr: 'Informations complémentaires',
+    pt: 'Detalhes adicionais',
+  },
+});
 
 interface Props {
   spotId: string;
@@ -56,19 +79,21 @@ export const SpotDetailCard = (props: Props) => {
     <FeatureCard
       loading={isFetching || !spotDetails}
       image={cover || '/images/coverImageFallback.svg'}
-      title={spotDetails?.name || 'Unknown name'}
+      title={spotDetails?.name || text.unknownName}
       tags={
         spotDetails && (
           <>
-            <FeatureTag label="Spot" dot={appColors.spotFillColor} />
-            {spotDetails.activation && spotDetails.activation.from <= Date.now() / 1000 && <FeatureTag label="Active" color="active" />}
+            <FeatureTag label={text.spot} dot={appColors.spotFillColor} />
+            {spotDetails.activation && spotDetails.activation.from <= Date.now() / 1000 && <FeatureTag label={text.active} color="active" />}
             {spotTypeOptions
               .filter((o) => spotDetails.types?.includes(o.value))
               .map((o) => (
                 <FeatureTag key={o.value} label={o.label} />
               ))}
             <FeatureTag
-              label={`Updated ${format(new Date(spotDetails.lastModifiedDateTime ?? spotDetails.createdDateTime), 'MMM yyyy')}`}
+              label={text.updated(
+                format(new Date(spotDetails.lastModifiedDateTime ?? spotDetails.createdDateTime), 'LLL yyyy', { locale: dateLocale }),
+              )}
             />
           </>
         )
@@ -88,7 +113,7 @@ export const SpotDetailCard = (props: Props) => {
         <>
           <ActivationField
             target={{ type: 'spot', id: props.spotId }}
-            featureName={spotDetails.name || 'this spot'}
+            featureName={spotDetails.name || text.thisSpot}
             activation={spotDetails.activation}
             activationDates={spotDetails.activationDates}
             onChanged={refetch}
@@ -97,14 +122,14 @@ export const SpotDetailCard = (props: Props) => {
           <OutdatedInfoField
             updatedDate={new Date(spotDetails.lastModifiedDateTime ?? spotDetails.createdDateTime)?.toISOString()}
           />
-          <FeatureDetailInfoField header="Description" content={spotDetails.description} skipIfEmpty infoType="description" />
-          <FeatureDetailInfoField header="Access" content={spotDetails.accessInfo} skipIfEmpty infoType="access" />
+          <FeatureDetailInfoField header={text.description} content={spotDetails.description} skipIfEmpty infoType="description" />
+          <FeatureDetailInfoField header={text.access} content={spotDetails.accessInfo} skipIfEmpty infoType="access" />
           <FeatureContactField
             content={spotDetails.contactInfo}
             contactUserId={spotDetails.creatorUserId}
             feature={{ id: spotDetails.id, type: 'spot' }}
           />
-          <FeatureDetailInfoField header="Additional details" content={spotDetails.extraInfo} skipIfEmpty infoType="additional" />
+          <FeatureDetailInfoField header={text.additionalDetails} content={spotDetails.extraInfo} skipIfEmpty infoType="additional" />
           <FeatureMediaField images={spotDetails.images} />
           <FeatureHistoryField featureId={props.spotId} featureType="spot" createdDateTime={spotDetails.createdDateTime} />
         </>

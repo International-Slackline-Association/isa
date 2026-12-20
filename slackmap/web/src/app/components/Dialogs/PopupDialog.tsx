@@ -3,8 +3,13 @@ import React from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import { Box, Dialog, IconButton, Stack, ThemeProvider, Typography } from '@mui/material';
 
+import { messages } from 'i18n';
 import { theme } from 'styles/theme';
 import { safeArea, ui } from 'styles/theme/ui';
+
+const text = messages({
+  close: { en: 'Close', es: 'Cerrar', fr: 'Fermer', pt: 'Fechar' },
+});
 
 export const PopupDialog = (props: {
   open: boolean;
@@ -43,7 +48,7 @@ export const PopupDialog = (props: {
     >
       <Box sx={{ display: { lg: 'none' }, width: 36, height: 4, borderRadius: 2, bgcolor: ui.line, mx: 'auto', mt: 1 }} />
       <IconButton
-        aria-label="Close"
+        aria-label={text.close}
         onClick={props.onClose}
         size="small"
         sx={{ position: 'absolute', zIndex: 1, top: { xs: 14, lg: 12 }, right: 12, width: 30, height: 30, bgcolor: ui.fill, '&:hover': { bgcolor: ui.fillHover } }}

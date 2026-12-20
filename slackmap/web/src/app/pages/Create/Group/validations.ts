@@ -1,13 +1,48 @@
 import { Feature } from 'geojson';
 
 import { GroupDetailsForm, groupLinkFields } from './types';
+import { Text, messages } from 'i18n';
 
-export const validateGroupFeatures = (features: Feature[]): string[] => {
+const text = messages({
+  placeGroup: {
+    en: 'You need to put a point where the group meets',
+    es: 'Tienes que marcar un punto donde se reúne el grupo',
+    fr: 'Vous devez placer un point là où le groupe se retrouve',
+    pt: 'Você precisa marcar um ponto onde o grupo se encontra',
+  },
+  onePoint: {
+    en: 'Only 1 point is allowed',
+    es: 'Solo se permite 1 punto',
+    fr: 'Un seul point est autorisé',
+    pt: 'Só é permitido 1 ponto',
+  },
+  required: { en: 'Required', es: 'Obligatorio', fr: 'Obligatoire', pt: 'Obrigatório' },
+  invalidEmail: {
+    en: 'Not a valid email',
+    es: 'No es un email válido',
+    fr: "Ce n'est pas une adresse e-mail valide",
+    pt: 'Não é um e-mail válido',
+  },
+  invalidLink: {
+    en: 'Not a valid link',
+    es: 'No es un enlace válido',
+    fr: "Ce n'est pas un lien valide",
+    pt: 'Não é um link válido',
+  },
+  needContact: {
+    en: 'Add at least one way to reach the group',
+    es: 'Agrega al menos una forma de contactar al grupo',
+    fr: 'Ajoutez au moins un moyen de joindre le groupe',
+    pt: 'Adicione pelo menos uma forma de contato com o grupo',
+  },
+});
+
+export const validateGroupFeatures = (features: Feature[]): Text[] => {
   if (features.length === 0) {
-    return ['You need to put a point where the group meets'];
+    return [text.placeGroup];
   }
   if (features.length > 1 || features[0].geometry?.type !== 'Point') {
-    return ['Only 1 point is allowed'];
+    return [text.onePoint];
   }
   return [];
 };
@@ -31,11 +66,11 @@ export const cleanGroupValues = (values: GroupDetailsForm) => {
 };
 
 export const validateGroupValues = (values: GroupDetailsForm) => {
-  const errors: Partial<Record<keyof GroupDetailsForm, string>> = {};
+  const errors: Partial<Record<keyof GroupDetailsForm, Text>> = {};
   const cleaned = cleanGroupValues(values);
-  if (!cleaned.name) errors.name = 'Required';
+  if (!cleaned.name) errors.name = text.required;
   if (cleaned.email && !/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]{2,}$/.test(cleaned.email)) {
-    errors.email = 'Not a valid email';
+    errors.email = text.invalidEmail;
   }
   for (const { field } of [...groupLinkFields, { field: 'isaMemberInfoUrl' as const }]) {
     const value = cleaned[field];
@@ -43,11 +78,11 @@ export const validateGroupValues = (values: GroupDetailsForm) => {
     try {
       new URL(value);
     } catch {
-      errors[field] = 'Not a valid link';
+      errors[field] = text.invalidLink;
     }
   }
   if (!cleaned.email && groupLinkFields.every(({ field }) => !cleaned[field])) {
-    errors.email = 'Add at least one way to reach the group';
+    errors.email = text.needContact;
   }
   return errors;
 };

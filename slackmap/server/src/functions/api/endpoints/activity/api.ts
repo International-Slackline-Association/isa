@@ -44,38 +44,7 @@ export const getGlobalActivityChangelogs = async (req: Request) => {
     createdOnly: req.query.createdOnly === 'true',
   });
 
-  const items = changelogs
-    .map((c) => {
-      const item = { ...c, htmlText: '' };
-      const fullname = c.user?.fullname ?? 'Unknown User';
-      switch (c.actionType) {
-        case 'created':
-          item.htmlText = `<b>${fullname}</b> has created a ${c.featureType} in <b>${c.countryName}</b>.`;
-          break;
-        case 'updatedDetails':
-          item.htmlText = `<b>${fullname}</b> updated the <b>${
-            c.updatedPathsString || 'details'
-          }</b> of the ${c.featureType} in <b>${c.countryName}</b>.`;
-          break;
-        case 'grantedTemporaryEditor':
-          item.htmlText = `<b>${fullname}</b> has been granted temporary editor rights for the ${c.featureType} in <b>${c.countryName}</b>.`;
-          break;
-        case 'activated':
-          item.htmlText = c.anonymous
-            ? `A ${c.featureType} in <b>${c.countryName}</b> was activated anonymously.`
-            : `<b>${fullname}</b> activated a ${c.featureType} in <b>${c.countryName}</b>.`;
-          break;
-        case 'updatedOwners':
-          item.htmlText = `<b>${fullname}</b> changed the owner of the ${c.featureType} in <b>${c.countryName}</b>.`;
-          break;
-        default:
-          break;
-      }
-      return item;
-    })
-    .filter((c) => c.htmlText !== '');
-
-  return { items, pagination: constructPaginationResponse(lastEvaluatedKey) };
+  return { items: changelogs, pagination: constructPaginationResponse(lastEvaluatedKey) };
 };
 
 export const activityRoutes = {

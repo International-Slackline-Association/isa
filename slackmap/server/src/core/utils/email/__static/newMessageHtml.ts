@@ -374,23 +374,23 @@ export default `<!doctype html>
                             text-decoration: none;
                             display: block;
                           " />
-                        <p>A user wants to contact you on SlackMap.</p>
+                        <p>{{T_INTRO}}</p>
                         <div>
-                          <strong>From: </strong>
-                          <p>Name: {{SENDER_NAME}} <br/>
-                          Email: <a href="mailto:{{SENDER_EMAIL}}">{{SENDER_EMAIL}}</a>
+                          <strong>{{T_FROM}} </strong>
+                          <p>{{T_NAME}} {{SENDER_NAME}} <br/>
+                          {{T_EMAIL}} <a href="mailto:{{SENDER_EMAIL}}">{{SENDER_EMAIL}}</a>
                           </p>
                         </div>
                         <div>
-                          <strong> Context: </strong>
-                          <p>The person was browsing the following URL when they decided to contact you: <a href="{{CONTEXT_URL}}" target="_blank">{{CONTEXT_URL}}</a>
+                          <strong> {{T_CONTEXT}} </strong>
+                          <p>{{T_CONTEXT_TEXT}} <a href="{{CONTEXT_URL}}" target="_blank">{{CONTEXT_URL}}</a>
                           </p>
                         </div>
                         <div>
-                          <strong> Message: </strong>
+                          <strong> {{T_MESSAGE}} </strong>
                           <p>{{MESSAGE}}</p>
                         </div>
-                        <i>If this message is inappropriate, please report it to the slackmap@slacklineinternational.org
+                        <i>{{T_REPORT}}
                       </td>
                     </tr>
                   </table>

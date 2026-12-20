@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import { Avatar, Box, ButtonBase, Stack, Typography } from '@mui/material';
 
 import { appActions } from 'app/slices/app';
+import { Text } from 'i18n';
 import { ui } from 'styles/theme/ui';
 
 export const useHighlight = () => {
@@ -22,7 +23,7 @@ export const ActiveDot = () => (
   />
 );
 
-export const SectionTitle = (props: { title: string; count?: number }) => (
+export const SectionTitle = (props: { title: Text; count?: number }) => (
   <Stack
     direction="row"
     sx={{ justifyContent: 'space-between', alignItems: 'baseline', mt: 1.75, mb: 0.5 }}

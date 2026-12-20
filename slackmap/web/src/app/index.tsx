@@ -11,6 +11,7 @@ import { selectAuthState, selectIsUserSignedIn } from 'app/slices/app/selectors'
 import { AuthState } from 'app/slices/app/types';
 import { getCurrentUser, signOut } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
+import { forgetProfileLanguage } from 'i18n';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 import { AppPanel } from './components/AppPanel';
@@ -69,6 +70,7 @@ export function App() {
 
   useEffect(() => {
     if (authState === AuthState.SigningOut) {
+      forgetProfileLanguage();
       signOut();
     }
   }, [authState, dispatch]);

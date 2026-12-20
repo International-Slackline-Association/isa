@@ -6,7 +6,6 @@ import { DDBMapFeatureChangelogTypes } from '../../db/entities/mapFeature/change
 import { DDBSpotDetailTypes } from '../../db/entities/spot/details/types';
 import { MapFeatureType } from '../../types';
 import { mapFeatureChangelogDB } from '../../db/entities/mapFeature/changelog';
-import countriesJson from '../../../../data/countryInfoDict.json';
 
 import { genericFeatureFromItem } from '.';
 import { getMultipleUserDetails } from '../isaUser';
@@ -17,45 +16,49 @@ type AllFieldNames = keyof (DDBLineDetailTypes['Entity'] &
   DDBGuideDetailTypes['Entity'] &
   DDBGroupDetailTypes['Entity']);
 
-const pathNamesMapping: { [p in AllFieldNames]: string | null } = {
-  name: 'name',
-  type: 'type',
-  types: 'types',
-  geoJson: 'coordinates',
-  description: 'description',
-  length: 'length',
-  height: 'height',
-  anchorsInfo: 'anchor',
-  gearInfo: 'gear',
-  accessInfo: 'access',
-  contactInfo: 'contact',
-  restrictionLevel: 'restriction level',
-  restrictionInfo: 'restriction info',
-  extraInfo: 'additional details',
-  anchorImages: 'anchor images',
-  images: 'images',
-  country: 'country',
-  createdDateTime: null,
-  creatorUserId: null,
-  lastModifiedDateTime: null,
-  spotId: null,
-  lineId: null,
-  guideId: null,
-  isMeasured: null,
-  groupId: null,
-  email: 'email',
-  facebookPage: 'Facebook page',
-  facebookGroup: 'Facebook group',
-  instagram: 'Instagram',
-  telegram: 'Telegram',
-  whatsapp: 'WhatsApp',
-  webpage: 'web page',
-  isaMemberType: 'ISA membership',
-  isaMemberInfoUrl: 'ISA membership link',
-};
+const trackedFields = {
+  name: true,
+  type: true,
+  types: true,
+  geoJson: true,
+  description: true,
+  length: true,
+  height: true,
+  anchorsInfo: true,
+  gearInfo: true,
+  accessInfo: true,
+  contactInfo: true,
+  restrictionLevel: true,
+  restrictionInfo: true,
+  extraInfo: true,
+  anchorImages: true,
+  images: true,
+  country: true,
+  createdDateTime: false,
+  creatorUserId: false,
+  lastModifiedDateTime: false,
+  spotId: false,
+  lineId: false,
+  guideId: false,
+  isMeasured: false,
+  groupId: false,
+  email: true,
+  facebookPage: true,
+  facebookGroup: true,
+  instagram: true,
+  telegram: true,
+  whatsapp: true,
+  webpage: true,
+  isaMemberType: true,
+  isaMemberInfoUrl: true,
+} as const satisfies { [p in AllFieldNames]: boolean };
 
-const validPathNames = Object.entries(pathNamesMapping)
-  .filter(([, v]) => v !== null)
+export type ChangelogField = {
+  [K in keyof typeof trackedFields]: (typeof trackedFields)[K] extends true ? K : never;
+}[keyof typeof trackedFields];
+
+const validPathNames = Object.entries(trackedFields)
+  .filter(([, tracked]) => tracked)
   .map(([k]) => k);
 
 const arrayEntryKey = (v: unknown) =>
@@ -277,21 +280,12 @@ export const getChangelogsOfGlobal = async (
 const usersOf = (changelogs: DDBMapFeatureChangelogTypes['Entity'][]) =>
   getMultipleUserDetails(changelogs.flatMap((c) => (c.userId ? [c.userId] : [])));
 
-const prettifyChangelog = (changelog: DDBMapFeatureChangelogTypes['Entity']) => {
-  const paths = changelog.updatedPaths
-    ?.map((p) => pathNamesMapping[p as AllFieldNames])
-    .filter((p) => p);
-  const pathsString =
-    paths && paths.slice(0, -1).join(', ') + (paths.length > 1 ? ', and ' : '') + paths.slice(-1);
-
-  return {
-    featureId: changelog.featureId,
-    featureType: changelog.featureType,
-    date: changelog.date,
-    countryName:
-      countriesJson[changelog.country as keyof typeof countriesJson]?.name || changelog.country,
-    actionType: changelog.action,
-    anonymous: !changelog.userId,
-    updatedPathsString: pathsString,
-  };
-};
+const prettifyChangelog = (changelog: DDBMapFeatureChangelogTypes['Entity']) => ({
+  featureId: changelog.featureId,
+  featureType: changelog.featureType,
+  date: changelog.date,
+  actionType: changelog.action,
+  countryCode: changelog.country,
+  anonymous: !changelog.userId,
+  updatedPaths: changelog.updatedPaths?.filter((p): p is ChangelogField => trackedFields[p as AllFieldNames]),
+});

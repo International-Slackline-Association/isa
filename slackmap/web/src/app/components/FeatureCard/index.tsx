@@ -7,7 +7,20 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { Avatar, Box, Button, IconButton, ListItemIcon, Menu, MenuItem, Stack, Typography } from '@mui/material';
 
 import { LoadingIndicator } from 'app/components/LoadingIndicator';
+import { Text, messages } from 'i18n';
 import { shadow, ui } from 'styles/theme/ui';
+
+const text = messages({
+  openInGoogleMaps: {
+    en: 'Open in Google Maps',
+    es: 'Abrir en Google Maps',
+    fr: 'Ouvrir dans Google Maps',
+    pt: 'Abrir no Google Maps',
+  },
+  close: { en: 'Close', es: 'Cerrar', fr: 'Fermer', pt: 'Fechar' },
+  more: { en: 'More', es: 'Más', fr: 'Plus', pt: 'Mais' },
+  refresh: { en: 'Refresh', es: 'Actualizar', fr: 'Actualiser', pt: 'Atualizar' },
+});
 
 export const FeatureCard = (props: {
   loading: boolean;
@@ -56,7 +69,7 @@ export const FeatureCard = (props: {
               target="_blank"
               sx={{ alignSelf: 'flex-start' }}
             >
-              Open in Google Maps
+              {text.openInGoogleMaps}
             </Button>
           )}
         </Stack>
@@ -110,7 +123,7 @@ export const FeatureTag = (props: { label: React.ReactNode; dot?: string; color?
   </Box>
 );
 
-export const FeatureStats = (props: { items: { value: React.ReactNode; label: string }[] }) => (
+export const FeatureStats = (props: { items: { value: React.ReactNode; label: Text }[] }) => (
   <Stack direction="row" sx={{ '& > * + *': { borderLeft: `1px solid ${ui.line}`, pl: 1.75 } }}>
     {props.items.map((item) => (
       <Box key={item.label} sx={{ flex: 1, minWidth: 0 }}>
@@ -127,12 +140,12 @@ export const CloseAndRefreshActions = (props: { onClose: () => void; onRefresh?:
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   return (
     <>
-      <IconButton aria-label="Close" onClick={props.onClose}>
+      <IconButton aria-label={text.close} onClick={props.onClose}>
         <CloseIcon />
       </IconButton>
       {props.onRefresh && (
         <>
-          <IconButton aria-label="More" aria-haspopup="true" onClick={(e) => setAnchor(e.currentTarget)}>
+          <IconButton aria-label={text.more} aria-haspopup="true" onClick={(e) => setAnchor(e.currentTarget)}>
             <MoreVertIcon />
           </IconButton>
           <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
@@ -145,7 +158,7 @@ export const CloseAndRefreshActions = (props: { onClose: () => void; onRefresh?:
               <ListItemIcon>
                 <RefreshIcon fontSize="small" />
               </ListItemIcon>
-              Refresh
+              {text.refresh}
             </MenuItem>
           </Menu>
         </>

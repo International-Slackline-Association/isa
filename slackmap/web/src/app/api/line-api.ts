@@ -4,9 +4,14 @@ import {
   UpdateLinePostBody,
 } from '@server/functions/api/endpoints/line/schema';
 import { baseApi } from 'store/rtk-query';
+import { messages } from 'i18n';
 import { showSuccessNotification } from 'utils';
 
 import { reloadMapDataAfterWrite } from './geojson-data';
+
+const text = messages({
+  changesSaved: { en: 'Changes Saved', es: 'Cambios guardados', fr: 'Modifications enregistrées', pt: 'Alterações salvas' },
+});
 
 export type GetLineDetailsAPIResponse = Awaited<ReturnType<typeof getLineDetails>>;
 
@@ -29,7 +34,7 @@ export const lineApi = baseApi
         async onQueryStarted(_, { dispatch, queryFulfilled }) {
           reloadMapDataAfterWrite('features', queryFulfilled);
           await queryFulfilled.then(() => {
-            dispatch(showSuccessNotification('Changes Saved'));
+            dispatch(showSuccessNotification(text.changesSaved));
           });
         },
       }),
@@ -46,7 +51,7 @@ export const lineApi = baseApi
         async onQueryStarted(_, { dispatch, queryFulfilled }) {
           reloadMapDataAfterWrite('features', queryFulfilled);
           await queryFulfilled.then(() => {
-            dispatch(showSuccessNotification('Changes Saved'));
+            dispatch(showSuccessNotification(text.changesSaved));
           });
         },
       }),

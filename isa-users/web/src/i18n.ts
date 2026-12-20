@@ -25,17 +25,34 @@ const storageKey = 'locale';
 // The signed-in user's profile language, kept so the next load starts in it.
 const profileKey = 'profileLocale';
 
+// Storage can be blocked (private browsing, an embed on another site).
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const store = (key: string, value: string | null) => {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Not kept.
+  }
+};
+
 export const isLocale = (value: unknown): value is Locale => locales.includes(value as Locale);
 const baseOf = (tag: string) => tag.split('-')[0].toLowerCase();
 
 const pickLocale = (): Locale => {
-  const chosen = localStorage.getItem(storageKey);
+  const chosen = stored(storageKey);
   if (isLocale(chosen)) return chosen;
   for (const tag of navigator.languages) {
     const base = baseOf(tag);
     if (isLocale(base)) return base;
   }
-  const profile = localStorage.getItem(profileKey);
+  const profile = stored(profileKey);
   if (isLocale(profile)) return profile;
   return 'en';
 };
@@ -44,21 +61,20 @@ export const locale: Locale = pickLocale();
 document.documentElement.lang = locale;
 
 export function chooseLocale(next: Locale) {
-  localStorage.setItem(storageKey, next);
+  store(storageKey, next);
   window.location.reload();
 }
 
 // The profile arrives after the page is drawn: a language it changes reloads the page once.
 export function rememberProfileLanguage(language: string | undefined) {
   const next = language && isLocale(baseOf(language)) ? baseOf(language) : null;
-  if (next === localStorage.getItem(profileKey)) return;
-  if (next) localStorage.setItem(profileKey, next);
-  else localStorage.removeItem(profileKey);
+  if (next === stored(profileKey)) return;
+  store(profileKey, next);
   if (pickLocale() !== locale) window.location.reload();
 }
 
 export function forgetProfileLanguage() {
-  localStorage.removeItem(profileKey);
+  store(profileKey, null);
 }
 
 export function messages<T extends Record<string, Entry>>(all: {

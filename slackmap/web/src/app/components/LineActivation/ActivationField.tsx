@@ -20,6 +20,8 @@ import { useSignInDialog } from 'app/components/Dialogs/useSignInDialog';
 import { useResumeAfterSignIn } from 'app/signIn';
 import { selectIsUserSignedIn } from 'app/slices/app/selectors';
 import { format } from 'date-fns';
+import { dateLocale } from 'dateLocale';
+import { Text, messages } from 'i18n';
 import { ui } from 'styles/theme/ui';
 import { showErrorNotification, showInfoNotification, showSuccessNotification } from 'utils';
 
@@ -28,6 +30,7 @@ import { ActivationDatesField, PublicDates } from './ActivationDatesField';
 import { DatesPicker } from './DatesPicker';
 import {
   ActivationDate,
+  ActivationError,
   ManageAuth,
   NoPassError,
   activateAnonymously,
@@ -60,6 +63,268 @@ import {
 } from './activationTimes';
 import { hasPass, passQuota, refillSettled } from './passes';
 
+type FeatureType = 'line' | 'spot';
+
+const text = messages({
+  withMyName: { en: 'With my name', es: 'Con mi nombre', fr: 'Avec mon nom', pt: 'Com meu nome' },
+  anonymous: { en: 'Anonymous', es: 'Anónimo', fr: 'Anonyme', pt: 'Anônimo' },
+  change: { en: 'change', es: 'cambiar', fr: 'modifier', pt: 'alterar' },
+  now: { en: 'Now', es: 'Ahora', fr: 'Maintenant', pt: 'Agora' },
+  startOfDay: { en: 'Start of day', es: 'Inicio del día', fr: 'Début de journée', pt: 'Início do dia' },
+  endOfDay: { en: 'End of day', es: 'Fin del día', fr: 'Fin de journée', pt: 'Fim do dia' },
+  usedAll: {
+    en: (used: number, limit: number, month: string) => `Used ${used}/${limit} this month · more on 1 ${month}`,
+    es: (used: number, limit: number, month: string) => `Usados ${used}/${limit} este mes · más el 1 de ${month}`,
+    fr: (used: number, limit: number, month: string) => `${used}/${limit} utilisés ce mois-ci · d’autres le 1er ${month}`,
+    pt: (used: number, limit: number, month: string) => `Usados ${used}/${limit} este mês · mais em 1º de ${month}`,
+  },
+  usedElsewhere: {
+    en: (used: number, limit: number) => `Used ${used}/${limit} this month, on your other devices`,
+    es: (used: number, limit: number) => `Usados ${used}/${limit} este mes, en tus otros dispositivos`,
+    fr: (used: number, limit: number) => `${used}/${limit} utilisés ce mois-ci, sur vos autres appareils`,
+    pt: (used: number, limit: number) => `Usados ${used}/${limit} este mês, nos seus outros dispositivos`,
+  },
+  noPassYet: {
+    en: (month: string) => `No pass on this device yet · more on 1 ${month}`,
+    es: (month: string) => `Aún no hay pase en este dispositivo · más el 1 de ${month}`,
+    fr: (month: string) => `Pas encore de pass sur cet appareil · d’autres le 1er ${month}`,
+    pt: (month: string) => `Ainda não há passe neste dispositivo · mais em 1º de ${month}`,
+  },
+  stillWithName: {
+    en: (reason: string) => `${reason}. You can still activate with your name.`,
+    es: (reason: string) => `${reason}. Aún puedes activar con tu nombre.`,
+    fr: (reason: string) => `${reason}. Vous pouvez toujours activer avec votre nom.`,
+    pt: (reason: string) => `${reason}. Você ainda pode ativar com seu nome.`,
+  },
+  extendedUntil: {
+    en: (until: string) => `Extended until ${until}`,
+    es: (until: string) => `Extendido hasta ${until}`,
+    fr: (until: string) => `Prolongé jusqu’à ${until}`,
+    pt: (until: string) => `Estendido até ${until}`,
+  },
+  deactivatedForDate: {
+    en: 'Deactivated for this date',
+    es: 'Desactivado para esta fecha',
+    fr: 'Désactivé pour cette date',
+    pt: 'Desativado para esta data',
+  },
+  deactivated: { en: 'Deactivated', es: 'Desactivado', fr: 'Désactivé', pt: 'Desativado' },
+  shareTitle: {
+    en: 'SlackMap manage link',
+    es: 'Enlace de gestión de SlackMap',
+    fr: 'Lien de gestion SlackMap',
+    pt: 'Link de gerenciamento do SlackMap',
+  },
+  shareText: {
+    en: (name: string) => `Manage ${name} on SlackMap`,
+    es: (name: string) => `Gestiona ${name} en SlackMap`,
+    fr: (name: string) => `Gérez ${name} sur SlackMap`,
+    pt: (name: string) => `Gerencie ${name} no SlackMap`,
+  },
+  linkCopied: {
+    en: 'Manage link copied',
+    es: 'Enlace de gestión copiado',
+    fr: 'Lien de gestion copié',
+    pt: 'Link de gerenciamento copiado',
+  },
+  once: { en: 'Once', es: 'Una vez', fr: 'Une fois', pt: 'Uma vez' },
+  severalDates: { en: 'Several dates', es: 'Varias fechas', fr: 'Plusieurs dates', pt: 'Várias datas' },
+  whichDates: { en: 'Which dates?', es: '¿Qué fechas?', fr: 'Quelles dates ?', pt: 'Quais datas?' },
+  pickedDates: {
+    en: (n: number, first: string, type: FeatureType) =>
+      `${n} date${n > 1 ? 's' : ''}, first ${first}. Your name and dates show on the ${type}.`,
+    es: (n: number, first: string, type: FeatureType) =>
+      `${n} fecha${n > 1 ? 's' : ''}, la primera ${first}. Tu nombre y las fechas aparecen en ${type === 'line' ? 'la línea' : 'el spot'}.`,
+    fr: (n: number, first: string, type: FeatureType) =>
+      `${n} date${n > 1 ? 's' : ''}, la première ${first}. Votre nom et les dates apparaissent sur ${type === 'line' ? 'la ligne' : 'le spot'}.`,
+    pt: (n: number, first: string, type: FeatureType) =>
+      `${n} data${n > 1 ? 's' : ''}, a primeira ${first}. Seu nome e as datas aparecem ${type === 'line' ? 'na linha' : 'no spot'}.`,
+  },
+  tapDays: {
+    en: 'Tap the days you meet there, up to 3 months ahead.',
+    es: 'Toca los días en que se juntan ahí, con hasta 3 meses de antelación.',
+    fr: 'Touchez les jours où vous vous y retrouvez, jusqu’à 3 mois à l’avance.',
+    pt: 'Toque nos dias em que vocês se encontram lá, com até 3 meses de antecedência.',
+  },
+  starts: { en: 'Starts', es: 'Empieza', fr: 'Début', pt: 'Começa' },
+  untilWhen: { en: 'Up until when?', es: '¿Hasta cuándo?', fr: 'Jusqu’à quand ?', pt: 'Até quando?' },
+  onMapFromGoneAfter: {
+    en: (from: string, until: string) => `On the map from ${from}, gone after ${until}.`,
+    es: (from: string, until: string) => `En el mapa desde ${from}, desaparece después de ${until}.`,
+    fr: (from: string, until: string) => `Sur la carte dès ${from}, disparaît après ${until}.`,
+    pt: (from: string, until: string) => `No mapa a partir de ${from}, some depois de ${until}.`,
+  },
+  goneAfter: {
+    en: (until: string) => `Gone from the map after ${until}.`,
+    es: (until: string) => `Desaparece del mapa después de ${until}.`,
+    fr: (until: string) => `Disparaît de la carte après ${until}.`,
+    pt: (until: string) => `Some do mapa depois de ${until}.`,
+  },
+  pickDay: {
+    en: 'Pick a day and, if you like, a time, up to 14 days.',
+    es: 'Elige un día y, si quieres, una hora, hasta 14 días.',
+    fr: 'Choisissez un jour et, si vous voulez, une heure, jusqu’à 14 jours.',
+    pt: 'Escolha um dia e, se quiser, um horário, até 14 dias.',
+  },
+  emailBeforeLast: {
+    en: 'Email me before my last date',
+    es: 'Envíame un email antes de mi última fecha',
+    fr: 'M’envoyer un e-mail avant ma dernière date',
+    pt: 'Me envie um e-mail antes da minha última data',
+  },
+  emailBeforeEnd: {
+    en: 'Email me before it ends',
+    es: 'Envíame un email antes de que termine',
+    fr: 'M’envoyer un e-mail avant la fin',
+    pt: 'Me envie um e-mail antes de terminar',
+  },
+  failed: { en: 'Something went wrong', es: 'Algo salió mal', fr: 'Une erreur est survenue', pt: 'Algo deu errado' },
+  cancel: { en: 'Cancel', es: 'Cancelar', fr: 'Annuler', pt: 'Cancelar' },
+  activate: { en: 'Activate', es: 'Activar', fr: 'Activer', pt: 'Ativar' },
+  datesSet: {
+    en: (n: number, first: string) => `${n} date${n > 1 ? 's' : ''} set, first ${first}`,
+    es: (n: number, first: string) => `${n} fecha${n > 1 ? 's' : ''} fijada${n > 1 ? 's' : ''}, la primera ${first}`,
+    fr: (n: number, first: string) => `${n} date${n > 1 ? 's' : ''} fixée${n > 1 ? 's' : ''}, la première ${first}`,
+    pt: (n: number, first: string) => `${n} data${n > 1 ? 's' : ''} definida${n > 1 ? 's' : ''}, a primeira ${first}`,
+  },
+  startsUntil: {
+    en: (from: string, until: string) => `Starts ${from}, until ${until}`,
+    es: (from: string, until: string) => `Empieza ${from}, hasta ${until}`,
+    fr: (from: string, until: string) => `Début ${from}, jusqu’à ${until}`,
+    pt: (from: string, until: string) => `Começa ${from}, até ${until}`,
+  },
+  activeUntil: {
+    en: (until: string) => `Active until ${until}`,
+    es: (until: string) => `Activación hasta ${until}`,
+    fr: (until: string) => `Activation jusqu’à ${until}`,
+    pt: (until: string) => `Ativação até ${until}`,
+  },
+  eachDateOnMap: {
+    en: 'Each date is on the map when it starts',
+    es: 'Cada fecha aparece en el mapa cuando empieza',
+    fr: 'Chaque date apparaît sur la carte à son début',
+    pt: 'Cada data aparece no mapa quando começa',
+  },
+  onMapWhenStarts: {
+    en: 'On the map when it starts',
+    es: 'En el mapa cuando empiece',
+    fr: 'Sur la carte dès le début',
+    pt: 'No mapa quando começar',
+  },
+  onMapWithinMinute: {
+    en: 'On the map within a minute',
+    es: 'En el mapa en menos de un minuto',
+    fr: 'Sur la carte d’ici une minute',
+    pt: 'No mapa em até um minuto',
+  },
+  withYourName: { en: ', with your name.', es: ', con tu nombre.', fr: ', avec votre nom.', pt: ', com seu nome.' },
+  anonymously: { en: ', anonymously.', es: ', de forma anónima.', fr: ', anonymement.', pt: ', de forma anônima.' },
+  shareLink: { en: 'Share link', es: 'Compartir enlace', fr: 'Partager le lien', pt: 'Compartilhar link' },
+  otherPhoneOrCrew: {
+    en: 'other phone or crew',
+    es: 'otro teléfono o tu gente',
+    fr: 'autre téléphone ou équipe',
+    pt: 'outro celular ou sua turma',
+  },
+  browserKeepsLink: {
+    en: 'This browser keeps the manage link.',
+    es: 'Este navegador guarda el enlace de gestión.',
+    fr: 'Ce navigateur garde le lien de gestion.',
+    pt: 'Este navegador guarda o link de gerenciamento.',
+  },
+  done: { en: 'Done', es: 'Listo', fr: 'Terminé', pt: 'Pronto' },
+  riggedNow: {
+    en: (type: FeatureType) => 'Rigged right now? Let others know, safely.',
+    es: (type: FeatureType) => `¿${type === 'line' ? 'Montada' : 'Montado'} ahora mismo? Avisa a los demás, con seguridad.`,
+    fr: (type: FeatureType) => `${type === 'line' ? 'Montée' : 'Monté'} en ce moment ? Prévenez les autres, en sécurité.`,
+    pt: (type: FeatureType) => `${type === 'line' ? 'Montada' : 'Montado'} agora? Avise os outros, com segurança.`,
+  },
+  scheduled: { en: 'Scheduled', es: 'Programado', fr: 'Planifié', pt: 'Agendado' },
+  active: { en: 'Active', es: 'Activo', fr: 'Actif', pt: 'Ativo' },
+  fromUntil: {
+    en: (from: string, until: string) => `from ${from} until ${until}`,
+    es: (from: string, until: string) => `desde ${from} hasta ${until}`,
+    fr: (from: string, until: string) => `de ${from} jusqu’à ${until}`,
+    pt: (from: string, until: string) => `de ${from} até ${until}`,
+  },
+  until: {
+    en: (until: string) => `until ${until}`,
+    es: (until: string) => `hasta ${until}`,
+    fr: (until: string) => `jusqu’à ${until}`,
+    pt: (until: string) => `até ${until}`,
+  },
+  activatedAgo: {
+    en: (type: FeatureType, ago: string) => `Activated ${ago}`,
+    es: (type: FeatureType, ago: string) => `${type === 'line' ? 'Activada' : 'Activado'} ${ago}`,
+    fr: (type: FeatureType, ago: string) => `${type === 'line' ? 'Activée' : 'Activé'} ${ago}`,
+    pt: (type: FeatureType, ago: string) => `${type === 'line' ? 'Ativada' : 'Ativado'} ${ago}`,
+  },
+  by: {
+    en: (name: string) => ` by ${name}`,
+    es: (name: string) => ` por ${name}`,
+    fr: (name: string) => ` par ${name}`,
+    pt: (name: string) => ` por ${name}`,
+  },
+  youHaveLink: {
+    en: ' · you have the manage link',
+    es: ' · tienes el enlace de gestión',
+    fr: ' · vous avez le lien de gestion',
+    pt: ' · você tem o link de gerenciamento',
+  },
+  youActivated: {
+    en: ' · you activated it',
+    es: ' · tu activación',
+    fr: ' · votre activation',
+    pt: ' · você ativou',
+  },
+  extendUntilQ: { en: 'Extend until?', es: '¿Extender hasta cuándo?', fr: 'Prolonger jusqu’à quand ?', pt: 'Estender até quando?' },
+  pickLater: {
+    en: 'Pick a later day or time.',
+    es: 'Elige un día u hora posterior.',
+    fr: 'Choisissez un jour ou une heure plus tard.',
+    pt: 'Escolha um dia ou horário mais tarde.',
+  },
+  extend: { en: 'Extend', es: 'Extender', fr: 'Prolonger', pt: 'Estender' },
+  deactivateForDateQ: {
+    en: 'Deactivate for this date?',
+    es: '¿Desactivar para esta fecha?',
+    fr: 'Désactiver pour cette date ?',
+    pt: 'Desativar para esta data?',
+  },
+  deactivateQ: { en: 'Deactivate?', es: '¿Desactivar?', fr: 'Désactiver ?', pt: 'Desativar?' },
+  otherDatesStay: {
+    en: 'Your other dates stay.',
+    es: 'Tus otras fechas se mantienen.',
+    fr: 'Vos autres dates restent.',
+    pt: 'Suas outras datas continuam.',
+  },
+  linkStops: {
+    en: 'The manage link stops working.',
+    es: 'El enlace de gestión deja de funcionar.',
+    fr: 'Le lien de gestion ne fonctionnera plus.',
+    pt: 'O link de gerenciamento para de funcionar.',
+  },
+  goneFromMap: {
+    en: 'It is gone from the map.',
+    es: 'Desaparece del mapa.',
+    fr: 'Disparaît de la carte.',
+    pt: 'Some do mapa.',
+  },
+  keep: { en: 'Keep', es: 'Mantener', fr: 'Garder', pt: 'Manter' },
+  deactivate: { en: 'Deactivate', es: 'Desactivar', fr: 'Désactiver', pt: 'Desativar' },
+  endsStillUp: {
+    en: (until: string) => `Ends ${until}. Still up?`,
+    es: (until: string) => `Termina ${until}. ¿Sigue en pie?`,
+    fr: (until: string) => `Se termine ${until}. Toujours en place ?`,
+    pt: (until: string) => `Termina ${until}. Ainda está de pé?`,
+  },
+  shareManageLink: {
+    en: 'Share manage link',
+    es: 'Compartir enlace de gestión',
+    fr: 'Partager le lien de gestion',
+    pt: 'Compartilhar link de gerenciamento',
+  },
+});
 
 interface Props {
   target: ActivationTarget;
@@ -83,11 +348,11 @@ const ModePill = (props: { mode: ActivationMode; onChange: () => void }) => (
     <Chip
       size="small"
       icon={props.mode === 'named' ? <BadgeOutlinedIcon /> : <VisibilityOffOutlinedIcon />}
-      label={props.mode === 'named' ? 'With my name' : 'Anonymous'}
+      label={props.mode === 'named' ? text.withMyName : text.anonymous}
       sx={{ bgcolor: '#fff', fontWeight: 600, '& .MuiChip-icon': { fontSize: 16, ml: 0.75 } }}
     />
     <Link component="button" variant="body2" onClick={props.onChange} sx={{ ml: 'auto', fontWeight: 600 }}>
-      change
+      {text.change}
     </Link>
   </Stack>
 );
@@ -125,7 +390,7 @@ const HourChip = (props: {
   bound: Bound;
   min: number;
   max: number;
-  emptyLabel: string;
+  emptyLabel: Text;
   empty?: number;
   onPick: (value?: number) => void;
 }) => {
@@ -182,7 +447,7 @@ const StartChips = (props: { value?: number; onPick: (from?: number) => void }) 
         bound="start"
         min={onToday ? nowSeconds() : 0}
         max={max}
-        emptyLabel={onToday ? 'Now' : 'Start of day'}
+        emptyLabel={onToday ? text.now : text.startOfDay}
         empty={onToday ? undefined : atHour(day, 'start')}
         onPick={props.onPick}
       />
@@ -202,13 +467,13 @@ const UntilChips = (props: { from?: number; after?: number; value?: number; onPi
       ))}
       <DateChip bounds={dateInputBounds(props.from, props.after)} onPick={(value) => pickDay(untilFromDateInput(value))} />
       {props.value !== undefined && (
-        <HourChip value={props.value} bound="end" min={min} max={max} emptyLabel="End of day" empty={atHour(props.value, 'end')} onPick={(v) => v !== undefined && props.onPick(v)} />
+        <HourChip value={props.value} bound="end" min={min} max={max} emptyLabel={text.endOfDay} empty={atHour(props.value, 'end')} onPick={(v) => v !== undefined && props.onPick(v)} />
       )}
     </Stack>
   );
 };
 
-const Tile = (props: { icon: React.ReactNode; title: string; line: string; onClick: () => void }) => (
+const Tile = (props: { icon: React.ReactNode; title: Text; line: Text; onClick: () => void }) => (
   <ButtonBase
     onClick={props.onClick}
     sx={{ flex: 1, flexDirection: 'column', gap: 0.25, p: 1.25, borderRadius: '12px', bgcolor: '#fff', '&:hover': { bgcolor: ui.fill } }}
@@ -223,15 +488,14 @@ const Tile = (props: { icon: React.ReactNode; title: string; line: string; onCli
 
 const nextMonthName = () => {
   const d = new Date();
-  return format(new Date(d.getFullYear(), d.getMonth() + 1, 1), 'MMMM');
+  return format(new Date(d.getFullYear(), d.getMonth() + 1, 1), 'MMMM', { locale: dateLocale });
 };
 
 const noPassReason = () => {
   const quota = passQuota();
-  const more = `more on 1 ${nextMonthName()}`;
-  if (quota && quota.used >= quota.limit) return `Used ${quota.used}/${quota.limit} this month · ${more}`;
-  if (quota) return `Used ${quota.used}/${quota.limit} this month, on your other devices`;
-  return `No pass on this device yet · ${more}`;
+  if (quota && quota.used >= quota.limit) return text.usedAll(quota.used, quota.limit, nextMonthName());
+  if (quota) return text.usedElsewhere(quota.used, quota.limit);
+  return text.noPassYet(nextMonthName());
 };
 
 export const ActivationField = (props: Props) => {
@@ -304,8 +568,10 @@ export const ActivationField = (props: Props) => {
   const fail = (error: unknown) => {
     const message =
       error instanceof NoPassError
-        ? `${noPassReason()}. You can still activate with your name.`
-        : (error as Error).message;
+        ? text.stillWithName(noPassReason())
+        : error instanceof ActivationError
+          ? error.text
+          : text.failed;
     dispatch(showErrorNotification(message));
   };
 
@@ -369,7 +635,7 @@ export const ActivationField = (props: Props) => {
       await extendActivation(props.target, activationAuth, newUntil);
       setStep(undefined);
       setExtendUntil(undefined);
-      dispatch(showSuccessNotification(`Extended until ${formatUntil(newUntil)}`));
+      dispatch(showSuccessNotification(text.extendedUntil(formatUntil(newUntil))));
       changed(isNamed, (current) => current && { ...current, until: newUntil });
     });
 
@@ -378,7 +644,7 @@ export const ActivationField = (props: Props) => {
       if (!activationAuth) return;
       await deactivate(props.target, activationAuth);
       setStep(undefined);
-      dispatch(showSuccessNotification(fromDates ? 'Deactivated for this date' : 'Deactivated'));
+      dispatch(showSuccessNotification(fromDates ? text.deactivatedForDate : text.deactivated));
       changed(isNamed, () => undefined);
     });
 
@@ -386,11 +652,11 @@ export const ActivationField = (props: Props) => {
     if (!manageLink) return;
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'SlackMap manage link', text: `Manage ${props.featureName} on SlackMap`, url: manageLink });
+        await navigator.share({ title: text.shareTitle, text: text.shareText(props.featureName), url: manageLink });
         return;
       }
       await navigator.clipboard.writeText(manageLink);
-      dispatch(showInfoNotification('Manage link copied'));
+      dispatch(showInfoNotification(text.linkCopied));
     } catch {}
   };
 
@@ -423,23 +689,23 @@ export const ActivationField = (props: Props) => {
           <ModePill mode={mode} onChange={() => setDialogOpen(true)} />
           {mode === 'named' && !dates && (
             <Stack direction="row" sx={{ gap: 0.75 }}>
-              <Chip label="Once" onClick={() => setSeveral(false)} sx={chipSx(!several, ui.blue, ui.onBlue)} />
-              <Chip label="Several dates" onClick={() => setSeveral(true)} sx={chipSx(several, ui.blue, ui.onBlue)} />
+              <Chip label={text.once} onClick={() => setSeveral(false)} sx={chipSx(!several, ui.blue, ui.onBlue)} />
+              <Chip label={text.severalDates} onClick={() => setSeveral(true)} sx={chipSx(several, ui.blue, ui.onBlue)} />
             </Stack>
           )}
           {mode === 'named' && several ? (
             <>
-              <Typography variant="subtitle1">Which dates?</Typography>
+              <Typography variant="subtitle1">{text.whichDates}</Typography>
               <DatesPicker onChange={setPickedDates} />
               <Typography variant="body2" color="text.secondary">
                 {pickedDates.length
-                  ? `${pickedDates.length} date${pickedDates.length > 1 ? 's' : ''}, first ${formatStart(pickedDates[0].from)}. Your name and dates show on the ${props.target.type}.`
-                  : 'Tap the days you meet there, up to 3 months ahead.'}
+                  ? text.pickedDates(pickedDates.length, formatStart(pickedDates[0].from), props.target.type)
+                  : text.tapDays}
               </Typography>
             </>
           ) : (
             <>
-          <Typography variant="subtitle1">Starts</Typography>
+          <Typography variant="subtitle1">{text.starts}</Typography>
           <StartChips
             value={from}
             onPick={(picked) => {
@@ -449,24 +715,26 @@ export const ActivationField = (props: Props) => {
               if (!fits) setUntil(untilPresets(picked)[0].until);
             }}
           />
-          <Typography variant="subtitle1">Up until when?</Typography>
+          <Typography variant="subtitle1">{text.untilWhen}</Typography>
           <UntilChips from={from} value={until} onPick={setUntil} />
           <Typography variant="body2" color="text.secondary">
             {until
-              ? `${from ? `On the map from ${formatStart(from)}, gone` : 'Gone from the map'} after ${formatUntil(until)}.`
-              : 'Pick a day and, if you like, a time, up to 14 days.'}
+              ? from
+                ? text.onMapFromGoneAfter(formatStart(from), formatUntil(until))
+                : text.goneAfter(formatUntil(until))
+              : text.pickDay}
           </Typography>
             </>
           )}
           {mode === 'named' && (
             <FormControlLabel
               control={<Checkbox size="small" checked={remind} onChange={(e) => setRemindChoice(e.target.checked)} />}
-              label={<Typography variant="body2">{several ? 'Email me before my last date' : 'Email me before it ends'}</Typography>}
+              label={<Typography variant="body2">{several ? text.emailBeforeLast : text.emailBeforeEnd}</Typography>}
             />
           )}
           <Stack direction="row" spacing={1}>
             <Button fullWidth variant="outlined" sx={{ bgcolor: '#fff' }} onClick={() => setStep(undefined)}>
-              Cancel
+              {text.cancel}
             </Button>
             <Button
               fullWidth
@@ -476,7 +744,7 @@ export const ActivationField = (props: Props) => {
               disabled={busy || (mode === 'named' && several ? pickedDates.length === 0 : !until)}
               onClick={onActivate}
             >
-              Activate
+              {text.activate}
             </Button>
           </Stack>
         </Section>
@@ -494,23 +762,23 @@ export const ActivationField = (props: Props) => {
           <Box>
             <Typography variant="h5">
               {doneDates
-                ? `${doneDates} date${doneDates > 1 ? 's' : ''} set, first ${formatStart(doneFrom!)}`
+                ? text.datesSet(doneDates, formatStart(doneFrom!))
                 : doneFrom && doneFrom > Date.now() / 1000
-                ? `Starts ${formatStart(doneFrom)}, until ${formatUntil(doneUntil)}`
-                : `Active until ${formatUntil(doneUntil)}`}
+                ? text.startsUntil(formatStart(doneFrom), formatUntil(doneUntil))
+                : text.activeUntil(formatUntil(doneUntil))}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {doneDates ? 'Each date is on the map when it starts' : doneFrom && doneFrom > Date.now() / 1000 ? 'On the map when it starts' : 'On the map within a minute'}
-              {mode === 'named' ? ', with your name' : ', anonymously'}.
+              {doneDates ? text.eachDateOnMap : doneFrom && doneFrom > Date.now() / 1000 ? text.onMapWhenStarts : text.onMapWithinMinute}
+              {mode === 'named' ? text.withYourName : text.anonymously}
             </Typography>
           </Box>
         </Stack>
         <Stack direction="row" spacing={1}>
-          <Tile icon={<LinkIcon />} title="Share link" line="other phone or crew" onClick={onShare} />
+          <Tile icon={<LinkIcon />} title={text.shareLink} line={text.otherPhoneOrCrew} onClick={onShare} />
         </Stack>
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', color: 'text.secondary' }}>
           <LockIcon sx={{ fontSize: 14 }} />
-          <Typography variant="caption">This browser keeps the manage link.</Typography>
+          <Typography variant="caption">{text.browserKeepsLink}</Typography>
         </Stack>
         <Button
           variant="contained"
@@ -523,7 +791,7 @@ export const ActivationField = (props: Props) => {
             );
           }}
         >
-          Done
+          {text.done}
         </Button>
       </Section>
     );
@@ -537,10 +805,10 @@ export const ActivationField = (props: Props) => {
         {datesField}
         <Stack spacing={0.5}>
           <Button variant="contained" color="active" fullWidth startIcon={<SensorsIcon />} onClick={onActivateClicked}>
-            Activate
+            {text.activate}
           </Button>
           <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center' }}>
-            Rigged right now? Let others know, safely.
+            {text.riggedNow(props.target.type)}
           </Typography>
         </Stack>
       </>
@@ -555,23 +823,23 @@ export const ActivationField = (props: Props) => {
       <Box>
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           {scheduled ? (
-            <Chip label="Scheduled" size="small" sx={{ bgcolor: ui.blue, color: ui.onBlue, fontWeight: 600 }} />
+            <Chip label={text.scheduled} size="small" sx={{ bgcolor: ui.blue, color: ui.onBlue, fontWeight: 600 }} />
           ) : (
-            <Chip label="Active" size="small" color="active" />
+            <Chip label={text.active} size="small" color="active" />
           )}
           <Typography variant="body2Bold">
-            {scheduled ? `from ${formatStart(activation.from)} until ${formatUntil(activation.until)}` : `until ${formatUntil(activation.until)}`}
+            {scheduled ? text.fromUntil(formatStart(activation.from), formatUntil(activation.until)) : text.until(formatUntil(activation.until))}
           </Typography>
         </Stack>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          Activated {formatActivatedAgo(activation.activatedAt)}
-          {activation.activatedBy ? ` by ${activation.activatedBy}` : ''}
-          {code ? ' · you have the manage link' : activationAuth ? ' · you activated it' : ''}
+          {text.activatedAgo(props.target.type, formatActivatedAgo(activation.activatedAt))}
+          {activation.activatedBy ? text.by(activation.activatedBy) : ''}
+          {code ? text.youHaveLink : activationAuth ? text.youActivated : ''}
         </Typography>
       </Box>
       {activationAuth && step === 'extend' && (
         <>
-          <Typography variant="subtitle1">Extend until?</Typography>
+          <Typography variant="subtitle1">{text.extendUntilQ}</Typography>
           <UntilChips
             from={scheduled ? activation.from : undefined}
             after={activation.until}
@@ -579,7 +847,7 @@ export const ActivationField = (props: Props) => {
             onPick={setExtendUntil}
           />
           <Typography variant="body2" color="text.secondary">
-            {extendUntil ? `Gone from the map after ${formatUntil(extendUntil)}.` : 'Pick a later day or time.'}
+            {extendUntil ? text.goneAfter(formatUntil(extendUntil)) : text.pickLater}
           </Typography>
           <Stack direction="row" spacing={1}>
             <Button
@@ -591,7 +859,7 @@ export const ActivationField = (props: Props) => {
                 setExtendUntil(undefined);
               }}
             >
-              Cancel
+              {text.cancel}
             </Button>
             <Button
               fullWidth
@@ -600,23 +868,23 @@ export const ActivationField = (props: Props) => {
               disabled={busy || !extendUntil}
               onClick={() => extendUntil && onExtend(extendUntil)}
             >
-              Extend
+              {text.extend}
             </Button>
           </Stack>
         </>
       )}
       {activationAuth && step === 'confirmDeactivate' && (
         <>
-          <Typography variant="subtitle1">{fromDates ? 'Deactivate for this date?' : 'Deactivate?'}</Typography>
+          <Typography variant="subtitle1">{fromDates ? text.deactivateForDateQ : text.deactivateQ}</Typography>
           <Typography variant="body2" color="text.secondary">
-            {fromDates ? 'Your other dates stay.' : code ? 'The manage link stops working.' : 'It is gone from the map.'}
+            {fromDates ? text.otherDatesStay : code ? text.linkStops : text.goneFromMap}
           </Typography>
           <Stack direction="row" spacing={1}>
             <Button fullWidth variant="outlined" sx={{ bgcolor: '#fff' }} onClick={() => setStep(undefined)}>
-              Keep
+              {text.keep}
             </Button>
             <Button fullWidth variant="contained" color="active" disabled={busy} onClick={onDeactivate}>
-              Deactivate
+              {text.deactivate}
             </Button>
           </Stack>
         </>
@@ -625,15 +893,15 @@ export const ActivationField = (props: Props) => {
         <>
           {nudgeToExtend(activation.from, activation.until) && (
             <Typography variant="body2" sx={{ color: ui.activeInk, fontWeight: 500 }}>
-              Ends {formatUntil(activation.until)}. Still up?
+              {text.endsStillUp(formatUntil(activation.until))}
             </Typography>
           )}
           <Stack direction="row" spacing={1}>
             <Button fullWidth variant="outlined" sx={{ bgcolor: '#fff' }} onClick={() => setStep('extend')}>
-              Extend
+              {text.extend}
             </Button>
             <Button fullWidth variant="outlined" sx={{ bgcolor: '#fff' }} onClick={() => setStep('confirmDeactivate')}>
-              Deactivate
+              {text.deactivate}
             </Button>
           </Stack>
           {ownOnce && !fromDates && (
@@ -648,12 +916,12 @@ export const ActivationField = (props: Props) => {
                   })}
                 />
               }
-              label={<Typography variant="body2">Email me before it ends</Typography>}
+              label={<Typography variant="body2">{text.emailBeforeEnd}</Typography>}
             />
           )}
           {manageLink && (
             <Button size="small" startIcon={<ShareIcon />} sx={{ alignSelf: 'flex-start' }} onClick={onShare}>
-              Share manage link
+              {text.shareManageLink}
             </Button>
           )}
         </>

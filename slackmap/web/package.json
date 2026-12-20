@@ -6,9 +6,10 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "checkTs": "tsc --noEmit",
+    "checkText": "node scripts/check-text.mjs",
     "brand": "node ../../isa-brand/pull.mjs src/isa-brand",
     "start": "VITE_APP_SLACKMAP_MAPBOX_TOKEN=$(aws ssm get-parameter --name slackmap-mapbox-tokens --query Parameter.Value --output text --profile isa-admin --region eu-central-1 | node -pe \"JSON.parse(require('fs').readFileSync(0)).dev\") SLACKMAP_DEV_KEY=$(aws ssm get-parameter --name slackmap-origin-secret --query Parameter.Value --output text --profile isa-admin --region eu-central-1) vite dev",
-    "build": "VITE_APP_SLACKMAP_MAPBOX_TOKEN=$(aws ssm get-parameter --name slackmap-mapbox-tokens --query Parameter.Value --output text --profile isa-admin --region eu-central-1 | node -pe \"JSON.parse(require('fs').readFileSync(0)).prod\") vite build",
+    "build": "tsc --noEmit && node scripts/check-text.mjs && VITE_APP_SLACKMAP_MAPBOX_TOKEN=$(aws ssm get-parameter --name slackmap-mapbox-tokens --query Parameter.Value --output text --profile isa-admin --region eu-central-1 | node -pe \"JSON.parse(require('fs').readFileSync(0)).prod\") vite build",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -24,7 +25,6 @@
     "aws-amplify": "6.22.2",
     "date-fns": "4.4.0",
     "formik": "2.4.9",
-    "html-react-parser": "6.1.9",
     "mapbox-gl": "3.34.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

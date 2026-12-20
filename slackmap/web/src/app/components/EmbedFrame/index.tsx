@@ -5,8 +5,13 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { Box, Button } from '@mui/material';
 
 import { domain } from 'app/api/constants';
+import { messages } from 'i18n';
 import { shadow } from 'styles/theme/ui';
 import { useWindowHeight } from 'utils/hooks/useWindowHeight';
+
+const text = messages({
+  slackmap: { en: 'SlackMap', es: 'SlackMap', fr: 'SlackMap', pt: 'SlackMap' },
+});
 
 export const EmbedFrame = (props: { children: React.ReactNode }) => {
   const { pathname, search } = useLocation();
@@ -46,7 +51,7 @@ export const EmbedFrame = (props: { children: React.ReactNode }) => {
           whiteSpace: 'nowrap',
         }}
       >
-        SlackMap
+        {text.slackmap}
       </Button>
     </Box>
   );

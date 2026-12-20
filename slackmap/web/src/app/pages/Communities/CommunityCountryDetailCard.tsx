@@ -11,9 +11,53 @@ import { Avatar, Chip, Link, Stack, Typography } from '@mui/material';
 import { communityApi } from 'app/api/community-api';
 import { CloseAndRefreshActions, FeatureCard, FlagAvatar } from 'app/components/FeatureCard';
 import { FeatureDetailFieldLayout } from 'app/components/FeatureDetailFields/DetailFieldLayout';
+import { Text, locale, messages } from 'i18n';
 import { appColors } from 'styles/theme/colors';
 
 import { GroupsManifestText } from './GroupsManifestText';
+
+const text = messages({
+  details: { en: 'Details', es: 'Detalles', fr: 'Détails', pt: 'Detalhes' },
+  unknown: { en: 'Unknown', es: 'Desconocido', fr: 'Inconnu', pt: 'Desconhecido' },
+  isaMembers: {
+    en: 'ISA members and partners',
+    es: 'Miembros y socios de la ISA',
+    fr: "Membres et partenaires de l'ISA",
+    pt: 'Membros e parceiros da ISA',
+  },
+  isaMembersInfo: {
+    en: 'Slackline organizations officially recognized by the ISA.',
+    es: 'Organizaciones de slackline reconocidas oficialmente por la ISA.',
+    fr: "Organisations de slackline officiellement reconnues par l'ISA.",
+    pt: 'Organizações de slackline reconhecidas oficialmente pela ISA.',
+  },
+  readMore: { en: 'Read more', es: 'Leer más', fr: 'En savoir plus', pt: 'Saiba mais' },
+  email: { en: 'Email', es: 'Email', fr: 'E-mail', pt: 'E-mail' },
+  link: { en: 'Link', es: 'Enlace', fr: 'Lien', pt: 'Link' },
+  noMembers: {
+    en: 'There are no registered members in this country.',
+    es: 'No hay miembros registrados en este país.',
+    fr: "Il n'y a pas de membre enregistré dans ce pays.",
+    pt: 'Não há membros registrados neste país.',
+  },
+  slacklineGroups: { en: 'Slackline groups', es: 'Grupos de slackline', fr: 'Groupes de slackline', pt: 'Grupos de slackline' },
+  noGroups: {
+    en: 'There are no slackline groups in this country.',
+    es: 'No hay grupos de slackline en este país.',
+    fr: "Il n'y a pas de groupe de slackline dans ce pays.",
+    pt: 'Não há grupos de slackline neste país.',
+  },
+});
+
+const regionNames = new Intl.DisplayNames(locale, { type: 'region' });
+// Throws on a code that is not a region; profiles may hold free text.
+const regionName = (code: string) => {
+  try {
+    return regionNames.of(code);
+  } catch {
+    return undefined;
+  }
+};
 
 const safeHttpUrl = (url?: string) => (url && /^https?:\/\//i.test(url) ? url : undefined);
 
@@ -34,7 +78,7 @@ export const CommunityCountryDetailCard = (props: Props) => {
 
   const slacklineGroups = countryDetails?.slacklineGroups ?? [];
 
-  const MemberSubLink = (props: { icon: any; text: string; url?: string; groupId?: string }) => {
+  const MemberSubLink = (props: { icon: any; text: Text; url?: string; groupId?: string }) => {
     if (!props.url && !props.groupId) return null;
     return (
       <Stack
@@ -50,7 +94,7 @@ export const CommunityCountryDetailCard = (props: Props) => {
         )}
         {props.groupId && (
           <NavLink to={`/communities/group/${props.groupId}`}>
-            <Typography>Details</Typography>
+            <Typography>{text.details}</Typography>
           </NavLink>
         )}
       </Stack>
@@ -61,19 +105,19 @@ export const CommunityCountryDetailCard = (props: Props) => {
     <FeatureCard
       loading={isFetching || !countryDetails}
       avatar={<FlagAvatar countryCode={props.countryCode} />}
-      title={countryDetails?.name ?? 'Unknown'}
+      title={countryDetails ? (regionName(props.countryCode) ?? countryDetails.name) : text.unknown}
       actions={<CloseAndRefreshActions onClose={onCloseClicked} />}
     >
       {countryDetails && (
         <>
           <FeatureDetailFieldLayout
             icon={<Diversity3Icon />}
-            header={'ISA members and partners'}
+            header={text.isaMembers}
             subHeader={
               <Typography variant="body2">
-                Slackline organizations officially recognized by the ISA.{' '}
+                {text.isaMembersInfo}{' '}
                 <Link href="https://www.slacklineinternational.org/members-partners/" target={'_blank'}>
-                  Read more
+                  {text.readMore}
                 </Link>
               </Typography>
             }
@@ -88,23 +132,23 @@ export const CommunityCountryDetailCard = (props: Props) => {
                     <Typography variant="body2Bold">{member.name}</Typography>
                     <Stack direction={'row'} spacing={1.25}>
                       {member.email && (
-                        <MemberSubLink icon={EmailIcon} text={'Email'} url={`mailto:${encodeURIComponent(member.email)}`} />
+                        <MemberSubLink icon={EmailIcon} text={text.email} url={`mailto:${encodeURIComponent(member.email)}`} />
                       )}
-                      <MemberSubLink icon={InfoIcon} text={'Details'} groupId={member.id} />
-                      <MemberSubLink icon={LinkIcon} text={'Link'} url={safeHttpUrl(member.isaMembership?.infoUrl)} />
+                      <MemberSubLink icon={InfoIcon} text={text.details} groupId={member.id} />
+                      <MemberSubLink icon={LinkIcon} text={text.link} url={safeHttpUrl(member.isaMembership?.infoUrl)} />
                     </Stack>
                   </Stack>
                 </Stack>
               ))
             ) : (
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                There are no registered members in this country.
+                {text.noMembers}
               </Typography>
             )}
           </FeatureDetailFieldLayout>
           <FeatureDetailFieldLayout
             icon={<GroupIcon />}
-            header={'Slackline groups'}
+            header={text.slacklineGroups}
             subHeader={<GroupsManifestText type="communityCountry" />}
           >
             {slacklineGroups.length > 0 ? (
@@ -122,7 +166,7 @@ export const CommunityCountryDetailCard = (props: Props) => {
               </Stack>
             ) : (
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                There are no slackline groups in this country.
+                {text.noGroups}
               </Typography>
             )}
           </FeatureDetailFieldLayout>
