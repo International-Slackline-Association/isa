@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 
 import { communityApi } from 'app/api/community-api';
-import { DrawableMap } from 'app/components/Maps/SlacklineMap/DrawableMap';
-import { drawControlStyles } from 'app/components/Maps/SlacklineMap/DrawableMap/DrawControl/styles';
+import { FeatureDrawMap } from 'app/components/Maps/FeatureDrawMap';
 import { CommunityMapSources } from 'app/components/Maps/sources/commnunityMapSources';
 import { GroupEditCard } from 'app/pages/Create/Group/GroupEditCard';
 import { validateGroupFeatures } from 'app/pages/Create/Group/validations';
@@ -27,6 +26,8 @@ export function GroupEditPage() {
     }
   }, [isSaved]);
 
+  const saved = useMemo(() => group?.geoJson.features as Feature[] | undefined, [group]);
+
   useEffect(() => {
     if (group) {
       setFeatures(group.geoJson.features as Feature[]);
@@ -35,18 +36,19 @@ export function GroupEditPage() {
 
   return (
     <FeatureFormLayout
+      drawing={{ noun: 'group', features }}
+      editing
       map={
         <>
-          {group && (
-            <DrawableMap
-              drawControls={{ point: true, trash: true }}
-              onDrawingFeaturesChanged={setFeatures}
-              drawControlStyles={drawControlStyles('group')}
-              drawingFeatures={group.geoJson.features as Feature[]}
-              sources={<CommunityMapSources />}
-              showGeocoder
-            />
-          )}
+          <FeatureDrawMap
+            type="group"
+            flatOnly
+            features={features}
+            onChange={setFeatures}
+            saved={saved}
+            sources={<CommunityMapSources />}
+            showGeocoder
+          />
         </>
       }
       form={
@@ -54,7 +56,7 @@ export function GroupEditPage() {
           {group && (
             <GroupEditCard
               mapChanged={JSON.stringify(features) !== JSON.stringify(group.geoJson.features)}
-              mapErrors={mapErrors}
+              mapErrors={features.length > 0 ? mapErrors : []}
               onSubmit={(values) =>
                 updateGroup({
                   id: group.id,

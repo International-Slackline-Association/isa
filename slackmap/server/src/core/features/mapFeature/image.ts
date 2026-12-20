@@ -1,8 +1,6 @@
 import { DeleteObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { s3 } from '../../aws/clients';
 
-// No sharp here: the stream handlers import this module, and only the API Lambda installs sharp.
-
 export const deleteAllFeatureImages = async (featureId: string) => {
   const images = await getAllFeatureImages(featureId, '');
   for (const image of images) {

@@ -6,6 +6,9 @@ export const { domain, webOrigins, uploadsIdentityPoolId, sessionRequired, passe
 export const apiBaseUrl = import.meta.env.DEV ? `${window.location.origin}/_api` : `https://api.${domain}`;
 export const dataBaseUrl = import.meta.env.DEV ? `${window.location.origin}/_data` : `https://data.${domain}`;
 export const imagesBaseUrl = `https://images.${domain}`;
+// The 3D map's terrain tiles. Locally they come straight from Mapterhorn through the dev server, so the
+// stage's terrain cache is not needed to run it.
+export const terrainBaseUrl = import.meta.env.DEV ? `${window.location.origin}/_terrain` : `https://terrain.${domain}`;
 const baseAppDataUrl = dataBaseUrl;
 
 export const geoJsonURL = {

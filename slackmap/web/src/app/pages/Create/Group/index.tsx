@@ -3,8 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 
 import { communityApi } from 'app/api/community-api';
-import { DrawableMap } from 'app/components/Maps/SlacklineMap/DrawableMap';
-import { drawControlStyles } from 'app/components/Maps/SlacklineMap/DrawableMap/DrawControl/styles';
+import { FeatureDrawMap } from 'app/components/Maps/FeatureDrawMap';
 import { mapUrlSearchParams } from 'app/components/Maps/mapUtils';
 import { CommunityMapSources } from 'app/components/Maps/sources/commnunityMapSources';
 import { Feature } from 'geojson';
@@ -30,13 +29,15 @@ export function CreateGroupPage() {
 
   return (
     <FeatureFormLayout
+      drawing={{ noun: 'group', features }}
       map={
         <>
-          <DrawableMap
+          <FeatureDrawMap
+            type="group"
+            flatOnly
+            features={features}
+            onChange={setFeatures}
             initialViewState={mapUrlSearchParams.parse(searchParams)}
-            drawControls={{ point: true, trash: true }}
-            onDrawingFeaturesChanged={setFeatures}
-            drawControlStyles={drawControlStyles('group')}
             sources={<CommunityMapSources />}
             showGeocoder
           />

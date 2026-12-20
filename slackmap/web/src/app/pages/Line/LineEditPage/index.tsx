@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 
 import { lineApi } from 'app/api/line-api';
-import { DrawableMap } from 'app/components/Maps/SlacklineMap/DrawableMap';
-import { drawControlStyles } from 'app/components/Maps/SlacklineMap/DrawableMap/DrawControl/styles';
-import { CreateLineTutorial } from 'app/components/Tutorials/CreateLineTutorial';
+import { FeatureDrawMap } from 'app/components/Maps/FeatureDrawMap';
+import { keep3dSearch } from 'app/components/Maps/Map3D/mode';
 import { LineEditCard } from 'app/pages/Create/Line/LineEditCard';
 import { LineDetailsForm } from 'app/pages/Create/Line/types';
 import { validateLineFeatures } from 'app/pages/Create/Line/validations';
@@ -17,6 +16,7 @@ export function LineEditPage() {
   const navigate = useNavigate();
 
   const [features, setFeatures] = useState<Feature[]>([]);
+  const [enteredLength, setEnteredLength] = useState<number>();
   const [mapErrors, setMapErrors] = useState<string[]>([]);
 
   const { data: lineDetails } = lineApi.useGetLineDetailsQuery(lineId!);
@@ -26,7 +26,7 @@ export function LineEditPage() {
 
   useEffect(() => {
     if (isSavedChanges) {
-      navigate({ pathname: `/line/${lineId}` });
+      navigate({ pathname: `/line/${lineId}`, search: keep3dSearch() });
     }
   }, [isSavedChanges]);
 
@@ -46,9 +46,7 @@ export function LineEditPage() {
     }
   }, [lineDetails]);
 
-  const onDrawingFeaturesChanged = (features: Feature[]) => {
-    setFeatures(features);
-  };
+  const saved = useMemo(() => lineDetails?.geoJson.features as Feature[] | undefined, [lineDetails]);
 
   const onDetailsSubmit = (values: LineDetailsForm) => {
     const geoJson: FeatureCollection = {
@@ -60,29 +58,27 @@ export function LineEditPage() {
 
   return (
     <FeatureFormLayout
+      drawing={{ noun: 'line', features }}
+      editing
       map={
         <>
-          <CreateLineTutorial />
-          {lineDetails?.geoJson && (
-            <DrawableMap
-              drawControls={{
-                polygon: false,
-                line_string: true,
-                trash: true,
-              }}
-              onDrawingFeaturesChanged={onDrawingFeaturesChanged}
-              drawControlStyles={drawControlStyles('line')}
-              drawingFeatures={lineDetails?.geoJson.features as Feature[]}
-            />
-          )}
+          <FeatureDrawMap
+            type="line"
+            features={features}
+            onChange={setFeatures}
+            saved={saved}
+            enteredLength={enteredLength}
+            hiddenId={lineId}
+          />
         </>
       }
       form={
         <>
           {lineDetails && (
             <LineEditCard
+              onLengthChange={setEnteredLength}
               mapChanged={JSON.stringify(features) !== JSON.stringify(lineDetails.geoJson.features)}
-              mapErrors={mapErrors}
+              mapErrors={features.length > 0 ? mapErrors : []}
               onSubmit={onDetailsSubmit}
               disableSubmit={features.length === 0 || mapErrors.length > 0}
               isSubmitting={isSaving}

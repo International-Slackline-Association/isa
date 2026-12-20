@@ -40,6 +40,7 @@ import {
   stage,
   tableName,
   tableStreamArn,
+  terrain,
   webDomain,
 } from './config';
 
@@ -126,7 +127,7 @@ export class AppStack extends Stack {
       });
 
     // sharp ships a native binary per platform, so it is installed for the Lambda's linux-x64.
-    const apiFunction = fn('ApiFunction', 'src/functions/api/handler.ts', Duration.seconds(29), {
+    const withSharp: Partial<nodejs.BundlingOptions> = {
       externalModules: ['sharp'],
       commandHooks: {
         beforeBundling: () => [],
@@ -135,13 +136,17 @@ export class AppStack extends Stack {
           `npm install --prefix "${outputDir}" --no-save --no-package-lock --os=linux --cpu=x64 --libc=glibc sharp@${sharpVersion}`,
         ],
       },
-    });
+    };
+    const apiFunction = fn('ApiFunction', 'src/functions/api/handler.ts', Duration.seconds(29), withSharp);
+    // Both measure lines on the terrain, which decodes the terrain tiles with sharp.
     const streamsFunction = fn(
       'StreamsFunction',
       'src/functions/ddb-streams/handler.ts',
-      Duration.seconds(30),
+      Duration.seconds(60),
+      withSharp,
     );
-    const cronFunction = fn('CronFunction', 'src/functions/cronJob/handler.ts', Duration.seconds(180));
+    const cronFunction = fn('CronFunction', 'src/functions/cronJob/handler.ts', Duration.seconds(180), withSharp);
+    for (const f of [streamsFunction, cronFunction]) f.addEnvironment('TERRAIN_TILES_URL', `https://${terrain.originHost}`);
 
     // LATEST: the items copied in before this stack existed must not replay their side effects.
     streamsFunction.addEventSource(
@@ -476,6 +481,56 @@ export class AppStack extends Stack {
       },
     });
     publicRead('ApplicationData', applicationDataBucket, dataDistribution);
+
+    // The 3D map's terrain tiles. The Origin and Referer check is cheap and weak by choice: it stops other sites'
+    // browsers, not scripts.
+    const terrainOrigins = [...dataAccess.webOrigins, 'http://localhost:5173'];
+    const terrainRefererCheck = new cloudfront.Function(this, 'TerrainRefererCheck', {
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      code: cloudfront.FunctionCode.fromInline(
+        `var allowed = ${JSON.stringify(terrainOrigins)};
+function handler(event) {
+  var h = event.request.headers;
+  var origin = h.origin && h.origin.value;
+  var referer = h.referer && h.referer.value;
+  var ok = allowed.some(function (a) { return origin === a || (referer && referer.indexOf(a + '/') === 0); });
+  return ok ? event.request : { statusCode: 403, statusDescription: 'Forbidden' };
+}`,
+      ),
+    });
+    new cloudfront.Distribution(this, 'TerrainDistribution', {
+      domainNames: [domains.terrain],
+      certificate: cloudfrontCertificate,
+      defaultBehavior: {
+        origin: new origins.HttpOrigin(terrain.originHost, { protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY }),
+        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+        cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
+        compress: false,
+        cachePolicy: new cloudfront.CachePolicy(this, 'TerrainCachePolicy', {
+          minTtl: Duration.days(30),
+          defaultTtl: Duration.days(365),
+          maxTtl: Duration.days(365),
+        }),
+        responseHeadersPolicy: new cloudfront.ResponseHeadersPolicy(this, 'TerrainResponseHeaders', {
+          corsBehavior: {
+            accessControlAllowOrigins: terrainOrigins,
+            accessControlAllowCredentials: false,
+            accessControlAllowHeaders: ['*'],
+            accessControlAllowMethods: ['GET', 'HEAD'],
+            accessControlMaxAge: Duration.days(1),
+            originOverride: true,
+          },
+          customHeadersBehavior: {
+            customHeaders: [{ header: 'Cache-Control', value: 'public, max-age=604800', override: true }],
+          },
+        }),
+        functionAssociations: [
+          { function: terrainRefererCheck, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
+        ],
+      },
+      errorResponses: [{ httpStatus: 404, ttl: Duration.minutes(5) }],
+    });
 
     // In front of the API so each request carries the viewer's country and network.
     new cloudfront.Distribution(this, 'ApiDistribution', {

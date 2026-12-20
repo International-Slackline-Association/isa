@@ -3,8 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 
 import { guideApi } from 'app/api/guide-api';
-import { DrawableMap } from 'app/components/Maps/SlacklineMap/DrawableMap';
-import { drawControlStyles } from 'app/components/Maps/SlacklineMap/DrawableMap/DrawControl/styles';
+import { FeatureDrawMap } from 'app/components/Maps/FeatureDrawMap';
+import { keep3dSearch } from 'app/components/Maps/Map3D/mode';
 import { mapUrlSearchParams } from 'app/components/Maps/mapUtils';
 import { Feature, FeatureCollection } from 'geojson';
 
@@ -26,7 +26,7 @@ export function CreateGuidePage() {
 
   useEffect(() => {
     if (createdGuide) {
-      navigate(`/guide/${createdGuide.id}`);
+      navigate({ pathname: `/guide/${createdGuide.id}`, search: keep3dSearch() });
     }
   }, [createdGuide]);
 
@@ -40,9 +40,6 @@ export function CreateGuidePage() {
     }
   }, [features]);
 
-  const onDrawingFeaturesChanged = (features: Feature[]) => {
-    setFeatures(features);
-  };
 
   const onDetailsSubmit = (values: GuideDetailsForm) => {
     const geoJson: FeatureCollection = {
@@ -53,26 +50,20 @@ export function CreateGuidePage() {
   };
   return (
     <FeatureFormLayout
+      drawing={{ noun: 'guide', features }}
       map={
-        <>
-          <DrawableMap
-            initialViewState={mapUrlSearchParams.parse(searchParams)}
-            drawControls={{
-              point: true,
-              polygon: true,
-              line_string: true,
-              trash: true,
-            }}
-            onDrawingFeaturesChanged={onDrawingFeaturesChanged}
-            drawControlStyles={drawControlStyles('guide')}
-          />
-        </>
+        <FeatureDrawMap
+          type="guide"
+          features={features}
+          onChange={setFeatures}
+          initialViewState={mapUrlSearchParams.parse(searchParams)}
+        />
       }
       form={
         <>
           <GuideEditCard
             mapChanged={features.length > 0}
-            mapErrors={mapErrors}
+            mapErrors={features.length > 0 ? mapErrors : []}
             onSubmit={onDetailsSubmit}
             disableSubmit={features.length === 0 || mapErrors.length > 0}
             isSubmitting={isSaving}

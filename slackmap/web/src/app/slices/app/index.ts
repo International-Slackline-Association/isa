@@ -22,6 +22,7 @@ const appSlice = createSlice({
         latitude: number;
         longitude: number;
         zoom: number;
+        bearing?: number;
       }>,
     ) {
       state.lastMapLocation = action.payload;

@@ -16,7 +16,8 @@ import { updateFeatureImagesInS3 } from '../../../../core/features/mapFeature/im
 import { assignFromSourceToTarget } from '../../../../core/utils';
 import { publicActivationDatesOf, publicActivationOf } from '../../../../core/features/activation';
 import { logger } from '../../../../core/logger';
-import { FeatureCollection } from 'geojson';
+import { isEstimateOfAnchors } from '../../../../core/db/entities/line/terrainEstimate';
+import { FeatureCollection, LineString } from 'geojson';
 import { nanoid } from 'nanoid';
 
 import { Request } from '../../../http';
@@ -32,11 +33,14 @@ export const getLineDetails = async (req: Request) => {
   if (!line) {
     throw new Error(`NotFound: Line ${req.params.id} not found`);
   }
-  const [editPermission, activation, activationDates] = await Promise.all([
+  const [editPermission, activation, activationDates, terrainEstimate] = await Promise.all([
     validateMapFeatureEditor(line.lineId, 'line', req.user?.isaId),
     publicActivationOf('line', line.lineId),
     publicActivationDatesOf('line', line.lineId),
+    db.getLineTerrainEstimate(line.lineId),
   ]);
+  const coordinates = (JSON.parse(line.geoJson) as FeatureCollection<LineString>).features[0]?.geometry?.coordinates;
+  const anchors = coordinates && coordinates.length >= 2 ? [coordinates[0], coordinates[coordinates.length - 1]] : [];
 
   return getLineDetailsResponse(
     line,
@@ -46,6 +50,7 @@ export const getLineDetails = async (req: Request) => {
     },
     activation,
     activationDates,
+    terrainEstimate && isEstimateOfAnchors(terrainEstimate, anchors) ? terrainEstimate : undefined,
   );
 };
 

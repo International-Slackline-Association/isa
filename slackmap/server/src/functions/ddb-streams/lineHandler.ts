@@ -5,6 +5,7 @@ import { DDBAttributeItem } from '../../core/db/utils/types';
 import { refreshLineGeoJsonFiles } from '../../core/features/geojson';
 import { checkUserExists } from '../../core/features/isaUser';
 import { deleteAllFeatureImages } from '../../core/features/mapFeature/image';
+import { refreshLineTerrainEstimate } from '../../core/features/line/terrainEstimate';
 
 export const processLineDetailsOperation = async (
   newItem: DDBAttributeItem | undefined,
@@ -28,11 +29,13 @@ export const processLineDetailsOperation = async (
       reason: 'explicit',
       type: 'owner',
     });
+    await refreshLineTerrainEstimate(newLine);
   }
 
   if (eventName === 'MODIFY' && newLine && oldLine) {
     if (oldLine.geoJson !== newLine.geoJson) {
       await refreshLineGeoJsonFiles({ lineIdToUpdate: newLine.lineId });
+      await refreshLineTerrainEstimate(newLine);
     }
   }
 
@@ -41,6 +44,7 @@ export const processLineDetailsOperation = async (
     await db.deleteAllFeatureChangelogs(oldLine.lineId, 'line');
     await db.deleteActivation('line', oldLine.lineId);
     await db.deleteActivationDates('line', oldLine.lineId);
+    await db.deleteLineTerrainEstimate(oldLine.lineId);
     await deleteAllFeatureImages(oldLine.lineId);
     await refreshLineGeoJsonFiles({ lineIdToUpdate: oldLine.lineId });
   }

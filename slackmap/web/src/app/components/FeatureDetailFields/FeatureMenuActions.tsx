@@ -50,6 +50,8 @@ export const FeatureMenuActions = (props: Props) => {
   const editPath = isGroup
     ? `/communities/group/${props.feature.id}/edit`
     : `/${props.feature.type}/${props.feature.id}/edit`;
+  const view3d = isGroup ? null : searchParams.get('3d');
+  const editTarget = { pathname: editPath, search: view3d ? `?3d=${view3d}` : '' };
 
   useEffect(() => {
     if (isDeleted) {
@@ -59,7 +61,7 @@ export const FeatureMenuActions = (props: Props) => {
 
   const onEditClick = async () => {
     closeMenu();
-    navigate(editPath);
+    navigate(editTarget);
   };
 
   const onDeleteClick = async () => {
@@ -97,7 +99,7 @@ export const FeatureMenuActions = (props: Props) => {
       onConfirm: () =>
         requestEditorship({ id: props.feature.id, type: props.feature.type })
           .unwrap()
-          .then(() => navigate(editPath))
+          .then(() => navigate(editTarget))
           .catch((error) => console.warn('Editorship request failed', error)),
     });
   };

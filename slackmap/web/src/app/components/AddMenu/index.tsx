@@ -24,7 +24,7 @@ const items = [
 
 export const AddMenu = () => {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search: currentSearch } = useLocation();
   // Next to the open blue panel a blue button would vanish.
   const besideOpenPanel = pathname === '/' || pathname === '/communities';
   const { isDesktop } = useMediaQuery();
@@ -35,13 +35,13 @@ export const AddMenu = () => {
 
   const open = (path: string) => {
     setAnchor(null);
-    const search = lastMapLocation
-      ? `?map=${mapUrlSearchParams.stringify(
-          lastMapLocation.longitude,
-          lastMapLocation.latitude,
-          lastMapLocation.zoom,
-        )}`
-      : '';
+    const params = new URLSearchParams();
+    if (lastMapLocation) {
+      params.set('map', mapUrlSearchParams.stringify(lastMapLocation.longitude, lastMapLocation.latitude, lastMapLocation.zoom));
+    }
+    const view3d = new URLSearchParams(currentSearch).get('3d');
+    if (view3d && path !== '/communities/create/group') params.set('3d', view3d);
+    const search = params.toString() ? `?${params.toString()}` : '';
     if (!isUserSignedIn) {
       showSignInDialog({ to: path + search });
       return;

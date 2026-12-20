@@ -3,8 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 
 import { spotApi } from 'app/api/spot-api';
-import { DrawableMap } from 'app/components/Maps/SlacklineMap/DrawableMap';
-import { drawControlStyles } from 'app/components/Maps/SlacklineMap/DrawableMap/DrawControl/styles';
+import { FeatureDrawMap } from 'app/components/Maps/FeatureDrawMap';
+import { keep3dSearch } from 'app/components/Maps/Map3D/mode';
 import { mapUrlSearchParams } from 'app/components/Maps/mapUtils';
 import { Feature, FeatureCollection } from 'geojson';
 
@@ -26,7 +26,7 @@ export function CreateSpotPage() {
 
   useEffect(() => {
     if (createdSpot) {
-      navigate(`/spot/${createdSpot.id}`);
+      navigate({ pathname: `/spot/${createdSpot.id}`, search: keep3dSearch() });
     }
   }, [createdSpot]);
 
@@ -40,9 +40,6 @@ export function CreateSpotPage() {
     }
   }, [features]);
 
-  const onDrawingFeaturesChanged = (features: Feature[]) => {
-    setFeatures(features);
-  };
 
   const onDetailsSubmit = (values: SpotDetailsForm) => {
     const geoJson: FeatureCollection = {
@@ -53,25 +50,20 @@ export function CreateSpotPage() {
   };
   return (
     <FeatureFormLayout
+      drawing={{ noun: 'spot', features }}
       map={
-        <>
-          <DrawableMap
-            initialViewState={mapUrlSearchParams.parse(searchParams)}
-            drawControls={{
-              polygon: true,
-              line_string: false,
-              trash: true,
-            }}
-            onDrawingFeaturesChanged={onDrawingFeaturesChanged}
-            drawControlStyles={drawControlStyles('spot')}
-          />
-        </>
+        <FeatureDrawMap
+          type="spot"
+          features={features}
+          onChange={setFeatures}
+          initialViewState={mapUrlSearchParams.parse(searchParams)}
+        />
       }
       form={
         <>
           <SpotEditCard
             mapChanged={features.length > 0}
-            mapErrors={mapErrors}
+            mapErrors={features.length > 0 ? mapErrors : []}
             onSubmit={onDetailsSubmit}
             disableSubmit={features.length === 0 || mapErrors.length > 0}
             isSubmitting={isSaving}

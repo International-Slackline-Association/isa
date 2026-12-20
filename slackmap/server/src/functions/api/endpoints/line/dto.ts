@@ -1,5 +1,6 @@
 import { DDBLineDetailTypes } from '../../../../core/db/entities/line/details/types';
 import { PublicActivation, PublicActivationDates } from '../../../../core/features/activation';
+import { LineTerrainEstimate } from '../../../../core/db/entities/line/terrainEstimate';
 import { FeatureCollection } from 'geojson';
 
 export const getLineDetailsResponse = (
@@ -10,6 +11,7 @@ export const getLineDetailsResponse = (
   },
   activation?: PublicActivation,
   activationDates?: PublicActivationDates,
+  terrainEstimate?: LineTerrainEstimate,
 ) => {
   return {
     id: item.lineId,
@@ -35,5 +37,15 @@ export const getLineDetailsResponse = (
     editorPermissions,
     activation,
     activationDates,
+    terrainEstimate: terrainEstimate && {
+      length: terrainEstimate.length,
+      length3d: terrainEstimate.length3d,
+      anchorHeights: terrainEstimate.anchorHeights,
+      heightDiff: terrainEstimate.heightDiff,
+      maxHeight: terrainEstimate.maxHeight,
+      sag: terrainEstimate.sag,
+      resolution: terrainEstimate.resolution,
+      profile: terrainEstimate.profile,
+    },
   };
 };

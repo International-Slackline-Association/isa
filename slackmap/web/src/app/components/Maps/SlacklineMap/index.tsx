@@ -1,7 +1,6 @@
 import { Fragment, useRef, useState } from 'react';
 import {
   MapGeoJSONFeature,
-  Source,
   NavigationControl,
   Map as ReactMapGL,
   ViewState,
@@ -20,20 +19,20 @@ import { MapImage } from '../Components/MapImage';
 import { MapDataLoadingIndicator } from '../Components/MapDataLoadingIndicator';
 import { MapLoadingPlaceholder } from '../Components/MapLoadingPlaceholder';
 import { MAPBOX_TOKEN, defaultMapSettings, defaultMapViewState, mapStyles } from '../constants';
+import type { View2D } from '../Map3D/mode';
 import { useActiveFeature } from '../hooks/useActiveFeature';
 import { useActiveFeatureGeoJson } from '../hooks/useActiveFeatureGeoJson';
 import { useHighlightedFeature } from '../hooks/useHighlightedFeature';
 import { useHoveredFeature } from '../hooks/useHoveredFeature';
 import { useMapEvents } from '../hooks/useMapEvents';
-import { SATELLITE_MIN_ZOOM, useMapStyle } from '../hooks/useMapStyle';
+import { useMapStyle } from '../hooks/useMapStyle';
 import { useSelectedFeature } from '../hooks/useSelectedFeature';
+import { useView2dSync } from '../hooks/useView2dSync';
 import { useZoomToUserLocationOnMapLoad } from '../hooks/useZoomToUserLocation';
 import { cursorInteractableLayerIds, isMouseHoverableLayer } from '../layers';
 import { SlacklineMapSourceIds, SlacklineMapSources } from '../sources/slacklineMapSources';
 import { MapFeatureEntity } from '../types';
 import { GeocoderControl } from './geocoderControl';
-import { TILT_MIN_PITCH, TiltControl } from './TiltControl';
-import { TopoLayers } from './TopoLayers';
 import { useMapOptions } from './useMapOptions';
 import { mapControlsSx } from 'styles/theme/panelTheme';
 import { safeArea } from 'styles/theme/ui';
@@ -46,34 +45,23 @@ interface Props {
   activeSlacklineFeature?: MapFeatureEntity<SlacklineMapFeatureType>;
   highlightedSlacklineFeature?: MapFeatureEntity<SlacklineMapFeatureType>;
   activeSlacklineFeatureGeoJson?: FeatureCollection;
+  // The page's filters, shared with the 3D map.
+  options: ReturnType<typeof useMapOptions>;
+  onView?: (view: View2D) => void;
+  jumpTo?: View2D;
 }
 
 export const SlacklineMap = (props: Props) => {
   const mapRef = useRef<MapRef>(null);
   const [zoomLevel, setZoomLevel] = useState(props.initialViewState?.zoom);
 
-  const {
-    FilterChips,
-    MapStyleControl,
-    MapStyleMenu,
-    selectedDisplayFeature,
-    selectedLineType,
-    selectedSpotType,
-    selectedMapStyle,
-  } =
-    useMapOptions();
+  const { MapStyleControl, selectedDisplayFeature, selectedLineType, selectedSpotType, selectedMapStyle } = props.options;
 
   const { isDesktop } = useMediaQuery();
   const { mapStyle, projection } = useMapStyle(zoomLevel, {
     style: selectedMapStyle,
   });
 
-  // 3D only where the map shows satellite: there is no use for terrain zoomed out.
-  const is3d =
-    mapStyle === mapStyles.satelliteStreets &&
-    zoomLevel !== undefined &&
-    zoomLevel >= SATELLITE_MIN_ZOOM;
-  const [tilted, setTilted] = useState(false);
 
   const { hoveredFeature, setHoveredMapboxFeature, setHoveredFeature } = useHoveredFeature(mapRef);
   const { selectedFeature, setSelectedFeature, setSelectedMapboxFeature } =
@@ -115,6 +103,8 @@ export const SlacklineMap = (props: Props) => {
     isMapLoaded,
     Boolean(props.initialViewState) || Boolean(props.activeSlacklineFeature),
   );
+
+  useView2dSync(mapRef, isMapLoaded, props.onView, props.jumpTo);
 
   useActiveFeatureGeoJson(mapRef, isMapLoaded, props.activeSlacklineFeatureGeoJson, {
     paddingType: {
@@ -165,8 +155,6 @@ export const SlacklineMap = (props: Props) => {
         sourceId={SlacklineMapSourceIds.linePoints}
       />
       <MapTermsNote satellite={mapStyle === mapStyles.satelliteStreets} />
-      {FilterChips}
-      {MapStyleMenu}
       <ReactMapGL
         {...defaultMapSettings}
         initialViewState={props.initialViewState || defaultMapViewState}
@@ -177,38 +165,22 @@ export const SlacklineMap = (props: Props) => {
         onMoveEnd={props.onMapMoveEnd}
         onMouseMove={onMouseMove}
         cursor={cursor}
-        onPitch={(e) => setTilted(e.viewState.pitch > TILT_MIN_PITCH)}
         onZoom={(e) => {
           setZoomLevel(e.viewState.zoom);
         }}
         ref={mapRef}
         projection={projection}
-        maxPitch={is3d ? 85 : 0}
-        pitchWithRotate={is3d}
-        // At true height: lines in the air are drawn at the measured anchor heights.
-        terrain={is3d ? { source: 'mapbox-dem', exaggeration: 1 } : undefined}
       >
-        {/* Always mounted: removing it before terrain lets go of it errors, and unused it loads no tiles. */}
-        <Source
-          id="mapbox-dem"
-          type="raster-dem"
-          url="mapbox://mapbox.mapbox-terrain-dem-v1"
-          tileSize={512}
-          maxzoom={14}
-        />
-        {is3d && tilted && <TopoLayers />}
         <GeolocateButton />
         {/* The navigation control reads its options only when added; remounting the group keeps the stack's order. */}
-        <Fragment key={`${is3d ? '3d' : '2d'}-${isDesktop}`}>
+        <Fragment key={`${isDesktop}`}>
           <NavigationControl
             position="bottom-right"
             // Phones pinch to zoom; without the buttons the stack fits above an open card.
             showZoom={isDesktop}
-            showCompass={is3d}
-            visualizePitch={is3d}
+            showCompass={false}
           />
           {MapStyleControl}
-          {is3d && <TiltControl />}
         </Fragment>
         <GeocoderControl
           mapboxAccessToken={MAPBOX_TOKEN}
@@ -222,7 +194,6 @@ export const SlacklineMap = (props: Props) => {
 
         <SlacklineMapSources
           displayFeature={selectedDisplayFeature}
-          elevatedLines={is3d && tilted}
           filter={{
             country:
               props.activeSlacklineFeature?.type === 'country'

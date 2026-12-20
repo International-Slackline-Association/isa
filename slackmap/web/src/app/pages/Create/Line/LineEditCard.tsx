@@ -18,8 +18,7 @@ import { S3ImageList, S3PhotoMeta } from 'app/components/ImageList';
 import { useFormik } from 'formik';
 
 import { LineDetailsForm } from './types';
-import { useLocation, useNavigate } from 'react-router';
-import { useConfirmDialog } from 'app/components/Dialogs/useConfirmDialog';
+import { useLeaveEditing } from 'app/components/FeatureFormLayout';
 
 const lineTypes: { value: SlacklineType; label: string }[] = [
   {
@@ -86,6 +85,7 @@ interface Props {
   onSubmit: (values: LineDetailsForm) => void;
   disableSubmit?: boolean;
   isSubmitting?: boolean;
+  onLengthChange?: (length?: number) => void;
 }
 
 const cleanValues = (values: LineDetailsForm): LineDetailsForm => {
@@ -130,6 +130,11 @@ export const LineEditCard = (props: Props) => {
       props.onSubmit(cleanValues(allValues));
     },
   });
+
+  React.useEffect(() => {
+    const length = Number(formik.values.length);
+    props.onLengthChange?.(length > 0 ? length : undefined);
+  }, [formik.values.length]);
 
   return (
     <Box component="form" onSubmit={formik.handleSubmit} sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: 'background.paper' }}>
@@ -286,36 +291,11 @@ export const LineEditCard = (props: Props) => {
 };
 
 export const CancelEditButton = (props: { hasChanges: boolean; isCreateMode: boolean; noun: string }) => {
-  const navigate = useNavigate();
-  const { pathname, search } = useLocation();
-  const { ConfirmDialog, showConfirmDialog } = useConfirmDialog();
-  const backTo = pathname.endsWith('/edit')
-    ? pathname.slice(0, -'/edit'.length)
-    : pathname.startsWith('/communities')
-      ? '/communities'
-      : '/';
-  const leave = () => navigate({ pathname: backTo, search });
-
+  const { ConfirmDialog, requestLeave } = useLeaveEditing(props);
   return (
     <>
       <ConfirmDialog />
-      <Button
-        variant="outlined"
-        onClick={() =>
-          props.hasChanges
-            ? showConfirmDialog({
-                title: props.isCreateMode ? `Discard this ${props.noun}?` : 'Discard your changes?',
-                description: props.isCreateMode
-                  ? `What you drew and wrote for this ${props.noun} will be lost.`
-                  : 'Your edits will be lost. The saved version stays as it was.',
-                confirmText: 'Discard',
-                cancelText: 'Keep editing',
-                destructive: true,
-                onConfirm: leave,
-              })
-            : leave()
-        }
-      >
+      <Button variant="outlined" onClick={requestLeave}>
         Cancel
       </Button>
     </>

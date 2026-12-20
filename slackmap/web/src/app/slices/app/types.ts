@@ -13,6 +13,7 @@ export interface AppState {
     latitude: number;
     longitude: number;
     zoom: number;
+    bearing?: number;
   };
   highlightedFeature?: { id: string; type: SlacklineMapFeatureType };
 }

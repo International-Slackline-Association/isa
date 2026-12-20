@@ -33,9 +33,14 @@ export const domains = {
   api: `api.${domain}`,
   data: `data.${domain}`,
   images: `images.${domain}`,
+  terrain: `terrain.${domain}`,
 };
 
 export const certificates = { cloudfront: certificate };
+
+// The 3D map's terrain tiles: Mapterhorn's free server behind our own cache. A self-hosted extract would
+// take its place here.
+export const terrain = { originHost: 'tiles.mapterhorn.com' };
 
 export const tableName = `${namespace}-db`;
 export const tableStreamArn = streamArn;

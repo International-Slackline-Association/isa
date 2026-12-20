@@ -22,6 +22,7 @@ The world slackline map at `slackmap.com`: slackliners document their lines, spo
 - Touching activations, passes or the activation routes: [activations](activations.md): an anonymous activation must never be tied to a person
 - Giving a partner the map data: [giving an app access](/docs/engineering/app-access-steps.md); what partners are told is the [partners page](/slackmap/web/src/app/pages/Partners/index.tsx), kept true with `/v1` and the files
 - Touching how the web app looks: [look and feel](look-and-feel.md): what is SlackMap's own on top of the ISA look
+- Touching the 3D view, drawing on the map, the terrain or measured line numbers: [3D mode](3d-mode.md): the data stays 2D, and a saved line's numbers are the server's, always estimated
 
 ## From higher scopes
 

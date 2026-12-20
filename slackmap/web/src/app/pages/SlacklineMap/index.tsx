@@ -11,6 +11,10 @@ import { GetLineDetailsAPIResponse } from 'app/api/line-api';
 import { GetSpotDetailsAPIResponse } from 'app/api/spot-api';
 import { AddMenu } from 'app/components/AddMenu';
 import { SlacklineMap } from 'app/components/Maps/SlacklineMap';
+import { useMapOptions } from 'app/components/Maps/SlacklineMap/useMapOptions';
+import { Map3DLayer, useMap3dMode } from 'app/components/Maps/Map3D/Map3DLayer';
+import { Camera3D, view2dFrom3d } from 'app/components/Maps/Map3D/mode';
+import { ModeToggle } from 'app/components/Maps/Map3D/ModeToggle';
 import { mapUrlSearchParams, parseMapFeature } from 'app/components/Maps/mapUtils';
 import { WelcomeTutorial } from 'app/components/Tutorials/WelcomeTutorial';
 import { appActions } from 'app/slices/app';
@@ -51,6 +55,9 @@ export function SlacklineMapPage() {
   const panelHighlightedFeature = useSelector(selectHighlightedFeature);
 
   const { isDesktop } = useMediaQuery();
+  const options = useMapOptions();
+  const mode = useMap3dMode();
+  const camera3d = mode.camera;
 
   const updateActiveFeatureGeoJson = useCallback(async () => {
     if (!activeFeature) {
@@ -84,15 +91,16 @@ export function SlacklineMapPage() {
     (id: string, type?: SlacklineMapFeatureType) => {
       if (!type) return;
 
+      const search = camera3d ? `?${searchParams.toString()}` : '';
       if (type === 'group') {
         navigate(`/communities/group/${id}`);
       } else if (isFeatureTypeMainFeature(type)) {
-        navigate(`/${type}/${id}`);
+        navigate(`/${type}/${id}${search}`);
       } else if (type === 'country') {
-        navigate(`/country/${id}`);
+        navigate(`/country/${id}${search}`);
       }
     },
-    [navigate],
+    [navigate, camera3d, searchParams],
   );
 
   useEffect(() => {
@@ -143,14 +151,35 @@ export function SlacklineMapPage() {
 
   const onMapMoveEnd = useCallback(
     (event: ViewStateChangeEvent) => {
-      const { longitude, latitude, zoom } = event.viewState;
-      dispatch(appActions.updateLastMapLocation({ longitude, latitude, zoom }));
+      const { longitude, latitude, zoom, bearing } = event.viewState;
+      // Underneath 3D the 2D map only follows; 3D keeps the place.
+      if (camera3d) return;
+      dispatch(appActions.updateLastMapLocation({ longitude, latitude, zoom, bearing }));
       if (!activeFeature) {
-        searchParams.set('map', mapUrlSearchParams.stringify(longitude, latitude, zoom));
-        setSearchParams(searchParams, { replace: true });
+        const next = new URLSearchParams(window.location.search);
+        next.set('map', mapUrlSearchParams.stringify(longitude, latitude, zoom));
+        setSearchParams(next, { replace: true });
       }
     },
-    [activeFeature, dispatch, searchParams, setSearchParams],
+    [activeFeature, dispatch, camera3d, setSearchParams],
+  );
+
+  const onCamera3dIdle = useCallback(
+    (camera: Camera3D) => {
+      const { longitude, latitude, zoom } = view2dFrom3d(camera, window.innerHeight);
+      dispatch(appActions.updateLastMapLocation({ longitude, latitude, zoom }));
+      mode.onIdle(camera);
+    },
+    [dispatch, mode.onIdle],
+  );
+
+  const exit3d = useCallback(
+    (view: { longitude: number; latitude: number; zoom: number; bearing?: number }) => {
+      const { longitude, latitude, zoom } = view;
+      dispatch(appActions.updateLastMapLocation({ longitude, latitude, zoom }));
+      mode.exit(view);
+    },
+    [dispatch, mode.exit],
   );
 
   return (
@@ -177,14 +206,60 @@ export function SlacklineMapPage() {
         }}
       >
         <AddMenu />
+        {options.FilterChips}
+        {options.MapStyleMenu}
+        {/* Under 3D the 2D map's own controls would show through. */}
+        <Box sx={{ position: 'absolute', inset: 0, '& .mapboxgl-control-container': { visibility: camera3d ? 'hidden' : undefined } }}>
         <SlacklineMap
+          options={options}
+          onView={mode.on2dView}
+          jumpTo={mode.jumpTo}
           onSelectedFeatureChange={onSelectedFeatureChange}
           onMapMoveEnd={onMapMoveEnd}
-          initialViewState={mapUrlSearchParams.parse(searchParams) || lastMapLocation}
+          initialViewState={
+            camera3d ? view2dFrom3d(camera3d, window.innerHeight) : mapUrlSearchParams.parse(searchParams) || lastMapLocation
+          }
           activeSlacklineFeature={activeFeature}
           activeSlacklineFeatureGeoJson={activeFeatureGeoJson}
           highlightedSlacklineFeature={highlightedFeature ?? panelHighlightedFeature}
         />
+        </Box>
+        <Map3DLayer
+          camera={camera3d}
+          phone={!isDesktop}
+          leave={mode.leave}
+          search
+          onCameraIdle={onCamera3dIdle}
+          onExit={exit3d}
+          filter={{
+            display: options.selectedDisplayFeature,
+            lineType: options.selectedLineType,
+            spotType: options.selectedSpotType,
+          }}
+          selected={activeFeature}
+          onSelect={(f) => navigateToFeature(f.id, f.type)}
+          padding={
+            activeFeature
+              ? isDesktop
+                ? { right: Math.max(window.innerWidth * 0.3, 352) + 12, bottom: 0 }
+                : { right: 0, bottom: window.innerHeight * 0.6 }
+              : undefined
+          }
+          controlsBottom={
+            !isDesktop && activeFeature ? 'calc(60% + 12px)' : { xs: `calc(140px + ${safeArea.bottom})`, lg: 34 }
+          }
+        />
+        {mode.available && (
+          <ModeToggle
+            is3d={mode.is3d}
+            canEnter={mode.canEnter}
+            onChange={mode.setMode}
+            sx={{
+              left: 'calc(var(--panel-inset, 0px) + (100% - var(--panel-inset, 0px) - var(--card-inset, 0px)) / 2)',
+              bottom: !isDesktop && activeFeature ? 'calc(60% + 12px)' : { xs: `calc(76px + ${safeArea.bottom})`, lg: 24 },
+            }}
+          />
+        )}
       </Box>
 
       <Slide

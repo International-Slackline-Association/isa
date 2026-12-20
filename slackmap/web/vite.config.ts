@@ -21,13 +21,19 @@ export default defineConfig({
   plugins: [react()],
   resolve: { tsconfigPaths: true },
   define: {
-    global: 'window',
+    global: 'globalThis',
     'import.meta.env.VITE_APP_STAGE': JSON.stringify(stage),
   },
   server: {
     proxy: {
       '/_api': proxy(`https://api.${domain}`, '/_api'),
       '/_data': proxy(`https://data.${domain}`, '/_data'),
+      // The origin of the stage's terrain cache (infra config), reached directly.
+      '/_terrain': {
+        target: 'https://tiles.mapterhorn.com',
+        changeOrigin: true,
+        rewrite: (path: string) => path.slice('/_terrain'.length),
+      },
     },
   },
 });

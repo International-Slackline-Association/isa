@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 
 import { guideApi } from 'app/api/guide-api';
-import { DrawableMap } from 'app/components/Maps/SlacklineMap/DrawableMap';
-import { drawControlStyles } from 'app/components/Maps/SlacklineMap/DrawableMap/DrawControl/styles';
+import { FeatureDrawMap } from 'app/components/Maps/FeatureDrawMap';
+import { keep3dSearch } from 'app/components/Maps/Map3D/mode';
 import { GuideEditCard } from 'app/pages/Create/Guide/GuideEditCard';
 import { GuideDetailsForm } from 'app/pages/Create/Guide/types';
 import { validateGuideFeatures } from 'app/pages/Create/Guide/validations';
@@ -25,7 +25,7 @@ export function GuideEditPage() {
 
   useEffect(() => {
     if (isSavedChanges) {
-      navigate({ pathname: `/guide/${guideId}` });
+      navigate({ pathname: `/guide/${guideId}`, search: keep3dSearch() });
     }
   }, [isSavedChanges]);
 
@@ -45,9 +45,7 @@ export function GuideEditPage() {
     }
   }, [guideDetails]);
 
-  const onDrawingFeaturesChanged = (features: Feature[]) => {
-    setFeatures(features);
-  };
+  const saved = useMemo(() => guideDetails?.geoJson.features as Feature[] | undefined, [guideDetails]);
 
   const onDetailsSubmit = (values: GuideDetailsForm) => {
     const geoJson: FeatureCollection = {
@@ -59,29 +57,23 @@ export function GuideEditPage() {
 
   return (
     <FeatureFormLayout
+      drawing={{ noun: 'guide', features }}
+      editing
       map={
-        <>
-          {guideDetails?.geoJson && (
-            <DrawableMap
-              drawControls={{
-                point: true,
-                polygon: true,
-                line_string: true,
-                trash: true,
-              }}
-              onDrawingFeaturesChanged={onDrawingFeaturesChanged}
-              drawControlStyles={drawControlStyles('guide')}
-              drawingFeatures={guideDetails.geoJson.features as Feature[]}
-            />
-          )}
-        </>
+        <FeatureDrawMap
+          type="guide"
+          features={features}
+          onChange={setFeatures}
+          saved={saved}
+          hiddenId={guideId}
+        />
       }
       form={
         <>
           {guideDetails && (
             <GuideEditCard
               mapChanged={JSON.stringify(features) !== JSON.stringify(guideDetails.geoJson.features)}
-              mapErrors={mapErrors}
+              mapErrors={features.length > 0 ? mapErrors : []}
               onSubmit={onDetailsSubmit}
               disableSubmit={features.length === 0 || mapErrors.length > 0}
               isSubmitting={isSaving}

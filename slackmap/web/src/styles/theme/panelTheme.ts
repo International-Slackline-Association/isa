@@ -44,7 +44,7 @@ export const mapControlsSx = {
   '& .mapboxgl-ctrl-group button': { width: 34, height: 34 },
   '& .mapboxgl-ctrl-group button + button': { borderTopColor: ui.line },
   '& .mapboxgl-ctrl-geolocate:disabled': { pointerEvents: 'none' },
-  // On phones the navigation group has no buttons until the 3D view adds the compass.
+  // On phones the navigation group has no buttons.
   '& .mapboxgl-ctrl-group:empty': { display: 'none' },
   '& div.mapboxgl-ctrl-geocoder': { borderRadius: `${radius.pill}px`, fontFamily: theme.typography.fontFamily },
   // Under 16px, iPhone zooms the page in when the field gets focus.

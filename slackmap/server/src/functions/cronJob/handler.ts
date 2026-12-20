@@ -14,6 +14,7 @@ import { getUserDetails } from '../../core/features/isaUser';
 import { sendActivationReminderEmail } from '../../core/utils/email/sendActivationReminder';
 import { addActivatedChangelog } from '../../core/features/mapFeature/changelog';
 import { logger } from '../../core/logger';
+import { measureUnmeasuredLines } from '../../core/features/line/terrainEstimate';
 
 logger.setLambdaName('cronJob');
 
@@ -130,7 +131,13 @@ const refreshStartedActivations = async () => {
 const cronJobHandler = async (event?: { job?: string }) => {
   try {
     if (event?.job === 'activationStarts') {
-      const steps = { startActivationDates, refreshStartedActivations, sendActivationReminders };
+      const steps = {
+        startActivationDates,
+        refreshStartedActivations,
+        sendActivationReminders,
+        // Last, within what is left of the run's three minutes.
+        measureUnmeasuredLines: () => measureUnmeasuredLines({ maxLines: 40, budgetMs: 100_000 }),
+      };
       for (const [name, step] of Object.entries(steps)) {
         const start = Date.now();
         try {

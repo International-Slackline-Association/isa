@@ -2,10 +2,13 @@ import { useCallback, useState } from 'react';
 
 interface AppLocalStorage {
   'tutorial.welcomeSeen': boolean;
-  'tutorial.createLineSeen': boolean;
   'mapSettings.mapStyle': 'default' | 'satellite' | 'outdoors' | 'streets';
   'activity.lastSeenChangelogDate': string;
   'install.hintSeen': boolean;
+  'map3d.quality': 'hd' | 'light';
+  'map3d.contours': boolean;
+  'map3d.lightHintSeen': boolean;
+  'map3d.photos': boolean;
 }
 
 const keyPrefix = 'app.';

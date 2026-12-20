@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
 import { useNavigate, useSearchParams } from 'react-router';
 
 
-import { length } from '@turf/turf';
 import { lineApi } from 'app/api/line-api';
-import { DrawableMap } from 'app/components/Maps/SlacklineMap/DrawableMap';
-import { drawControlStyles } from 'app/components/Maps/SlacklineMap/DrawableMap/DrawControl/styles';
+import { FeatureDrawMap } from 'app/components/Maps/FeatureDrawMap';
+import { keep3dSearch } from 'app/components/Maps/Map3D/mode';
 import { mapUrlSearchParams } from 'app/components/Maps/mapUtils';
-import { CreateLineTutorial } from 'app/components/Tutorials/CreateLineTutorial';
 import { Feature, FeatureCollection } from 'geojson';
-import { showInfoNotification } from 'utils';
 
 import { LineEditCard } from './LineEditCard';
 import { LineDetailsForm } from './types';
@@ -21,9 +17,9 @@ export function CreateLinePage() {
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
 
   const [features, setFeatures] = useState<Feature[]>([]);
+  const [enteredLength, setEnteredLength] = useState<number>();
   const [mapErrors, setMapErrors] = useState<string[]>([]);
 
   const [createLine, { isLoading: isSaving, data: createdLine }] =
@@ -31,7 +27,7 @@ export function CreateLinePage() {
 
   useEffect(() => {
     if (createdLine) {
-      navigate(`/line/${createdLine.id}`);
+      navigate({ pathname: `/line/${createdLine.id}`, search: keep3dSearch() });
     }
   }, [createdLine]);
 
@@ -42,16 +38,8 @@ export function CreateLinePage() {
       return;
     } else {
       setMapErrors([]);
-      const lineLength = length(features[0], {
-        units: 'meters',
-      });
-      dispatch(showInfoNotification(`Length: ${lineLength.toFixed(2)}m`, 5000));
     }
   }, [features]);
-
-  const onDrawingFeaturesChanged = (features: Feature[]) => {
-    setFeatures(features);
-  };
 
   const onDetailsSubmit = (values: LineDetailsForm) => {
     const geoJson: FeatureCollection = {
@@ -62,26 +50,24 @@ export function CreateLinePage() {
   };
   return (
     <FeatureFormLayout
+      drawing={{ noun: 'line', features }}
       map={
         <>
-          <CreateLineTutorial />
-          <DrawableMap
+          <FeatureDrawMap
+            type="line"
+            features={features}
+            onChange={setFeatures}
+            enteredLength={enteredLength}
             initialViewState={mapUrlSearchParams.parse(searchParams)}
-            drawControls={{
-              polygon: false,
-              line_string: true,
-              trash: true,
-            }}
-            onDrawingFeaturesChanged={onDrawingFeaturesChanged}
-            drawControlStyles={drawControlStyles('line')}
           />
         </>
       }
       form={
         <>
           <LineEditCard
+            onLengthChange={setEnteredLength}
             mapChanged={features.length > 0}
-            mapErrors={mapErrors}
+            mapErrors={features.length > 0 ? mapErrors : []}
             onSubmit={onDetailsSubmit}
             disableSubmit={features.length === 0 || mapErrors.length > 0}
             isSubmitting={isSaving}

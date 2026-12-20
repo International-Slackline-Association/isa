@@ -18,6 +18,7 @@ import { ActiveSpotNote } from 'app/components/LineActivation/ActiveSpotNote';
 import { format } from 'date-fns';
 import { appColors } from 'styles/theme/colors';
 import { imageUrlFromS3Key } from 'utils';
+import { LineTerrainSection } from 'app/components/Maps/Map3D/LineTerrainSection';
 
 interface Props {
   lineId: string;
@@ -94,6 +95,7 @@ export const LineDetailCard = (props: Props) => {
             activationDates={lineDetails.activationDates}
             onChanged={refetch}
           />
+          <LineTerrainSection estimate={lineDetails.terrainEstimate} />
           <ActiveSpotNote lineGeoJson={lineDetails.geoJson} />
           <FeatureDetailRestrictionField level={lineDetails.restrictionLevel} restrictionInfo={lineDetails.restrictionInfo} />
           <OutdatedInfoField
