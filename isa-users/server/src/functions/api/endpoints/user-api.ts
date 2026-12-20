@@ -1,5 +1,6 @@
 import * as db from '../../../core/db';
 import { logger } from '../../../core/logger';
+import { isLanguageTag } from '../../../core/i18n';
 import { assignExistingFields } from '../../../core/utils';
 import { deleteProfilePhoto, processAndPutProfilePhoto } from '../../../core/utils/images-processing';
 import type { Request } from '../../http';
@@ -12,8 +13,9 @@ export const getUserDetails = async (request: Request) => {
 };
 
 export const updateUser = async (request: Request) => {
-  const { name, surname, birthDate, city, country, gender, phoneNumber } =
+  const { name, surname, birthDate, city, country, gender, phoneNumber, language } =
     request.body as UpdateUserPostBody;
+  if (language !== undefined && (String(language).length > 200 || !isLanguageTag(language))) throw new Error('language is not valid');
   const user = await validateUserExists(request.user!.isaId);
   const updatedUser = assignExistingFields(user, {
     name,
@@ -23,6 +25,7 @@ export const updateUser = async (request: Request) => {
     country,
     gender,
     phoneNumber,
+    language,
   });
   await db.putUser(updatedUser);
   logger.info('User updated', { isaId: user.userId });

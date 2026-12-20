@@ -36,7 +36,7 @@ export function PrivacyPolicy() {
         </li>
         <li>
           <b>Profile:</b> name, surname and gender, and, if you add them, birth date, phone number,
-          city, country and a profile picture.
+          city, country, language and a profile picture.
         </li>
         <li>
           <b>Your ISA ID</b>, which we create when you sign up.
@@ -63,6 +63,9 @@ export function PrivacyPolicy() {
           competition and ranking app (contract with you).
         </li>
         <li>Phone number: so ISA can contact you about your certificates (contract with you).</li>
+        <li>
+          Language: to show ISA apps and send you emails in your language (legitimate interest).
+        </li>
         <li>
           To keep the service secure and fix errors, using the technical logs (our legitimate
           interest).

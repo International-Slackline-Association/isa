@@ -14,6 +14,8 @@ interface NonKeyAttrs {
   phoneNumber?: string;
   city?: string;
   country?: string;
+  // A language tag (`pt`, `pt-BR`).
+  language?: string;
   profilePictureS3Key?: string;
   createdDateTime?: string;
   verificationEmails?: { day: string; count: number };

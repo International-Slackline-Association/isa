@@ -8,7 +8,7 @@ import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icons';
 import { Spinner } from '../components/Spinner';
 import { showError, showSuccess } from '../components/Toast';
-import { Text, locale, messages } from '../i18n';
+import { Text, isLocale, locale, localeNames, locales, messages } from '../i18n';
 
 const text = messages({
   male: { en: 'Male', es: 'Masculino', fr: 'Homme', pt: 'Masculino' },
@@ -58,6 +58,7 @@ const text = messages({
   },
   where: { en: 'Where you are', es: 'Dónde estás', fr: 'Où vous êtes', pt: 'Onde você está' },
   city: { en: 'City', es: 'Ciudad', fr: 'Ville', pt: 'Cidade' },
+  language: { en: 'Language', es: 'Idioma', fr: 'Langue', pt: 'Idioma' },
   country: { en: 'Country', es: 'País', fr: 'Pays', pt: 'País' },
   unsaved: {
     en: 'Unsaved changes',
@@ -98,6 +99,7 @@ const text = messages({
 const phoneRegExp = /^$|^(\+\d{1,2}\s?)?1?-?\.?\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/;
 
 const regionNames = new Intl.DisplayNames(locale, { type: 'region' });
+const languageNames = new Intl.DisplayNames(locale, { type: 'language' });
 const countryList = Object.entries(countries)
   .map(([code, value]) => ({ code, name: regionNames.of(code) ?? value.name }))
   .sort((a, b) => a.name.localeCompare(b.name, locale));
@@ -115,7 +117,8 @@ type Form = Record<
   | 'birthDate'
   | 'phoneNumber'
   | 'city'
-  | 'country',
+  | 'country'
+  | 'language',
   string
 >;
 
@@ -136,6 +139,7 @@ function validate(form: Form) {
       phoneNumber: v.phoneNumber,
       city: v.city,
       country: v.country || undefined,
+      language: v.language || undefined,
     },
   };
 }
@@ -148,6 +152,7 @@ const formOf = (user: User): Form => ({
   phoneNumber: user.phoneNumber ?? '',
   city: user.city ?? '',
   country: user.country ?? '',
+  language: user.language ?? '',
 });
 
 export function Profile({ user, refetchUser }: { user: User; refetchUser: () => void }) {
@@ -223,6 +228,19 @@ export function Profile({ user, refetchUser }: { user: User; refetchUser: () => 
           </Field>
           <Field label={text.birthDate}>
             <input type="date" value={form.birthDate} onChange={set('birthDate')} />
+          </Field>
+          <Field label={text.language}>
+            <select value={form.language} onChange={set('language')}>
+              <option value="" disabled />
+              {locales.map((l) => (
+                <option key={l} value={l}>
+                  {localeNames[l]}
+                </option>
+              ))}
+              {form.language && !isLocale(form.language) && (
+                <option value={form.language}>{languageNames.of(form.language)}</option>
+              )}
+            </select>
           </Field>
         </div>
         <p className="section-title">{text.reach}</p>

@@ -4,6 +4,8 @@ import { Amplify } from 'aws-amplify';
 import { fetchAuthSession, getCurrentUser, signInWithRedirect, signOut } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 
+import { forgetProfileLanguage } from './i18n';
+
 export const uploadsBucket = 'isa-users-prod-uploads';
 
 export function configureAuth() {
@@ -55,6 +57,7 @@ export function useAuth() {
     },
     signOut: () => {
       setState('loading');
+      forgetProfileLanguage();
       signOut();
     },
   };

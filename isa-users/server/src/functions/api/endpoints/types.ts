@@ -13,6 +13,7 @@ export interface UpdateUserPostBody {
   phoneNumber?: string;
   city?: string;
   country?: string;
+  language?: string;
 }
 
 export interface UpdateProfilePicturePostBody {

@@ -22,16 +22,21 @@ type Entry = string | ((...args: never[]) => string);
 type Resolved<E> = E extends (...args: infer A) => string ? (...args: A) => Text : Text;
 
 const storageKey = 'locale';
+// The signed-in user's profile language, kept so the next load starts in it.
+const profileKey = 'profileLocale';
 
-const isLocale = (value: unknown): value is Locale => locales.includes(value as Locale);
+export const isLocale = (value: unknown): value is Locale => locales.includes(value as Locale);
+const baseOf = (tag: string) => tag.split('-')[0].toLowerCase();
 
 const pickLocale = (): Locale => {
   const chosen = localStorage.getItem(storageKey);
   if (isLocale(chosen)) return chosen;
   for (const tag of navigator.languages) {
-    const base = tag.split('-')[0].toLowerCase();
+    const base = baseOf(tag);
     if (isLocale(base)) return base;
   }
+  const profile = localStorage.getItem(profileKey);
+  if (isLocale(profile)) return profile;
   return 'en';
 };
 
@@ -41,6 +46,19 @@ document.documentElement.lang = locale;
 export function chooseLocale(next: Locale) {
   localStorage.setItem(storageKey, next);
   window.location.reload();
+}
+
+// The profile arrives after the page is drawn: a language it changes reloads the page once.
+export function rememberProfileLanguage(language: string | undefined) {
+  const next = language && isLocale(baseOf(language)) ? baseOf(language) : null;
+  if (next === localStorage.getItem(profileKey)) return;
+  if (next) localStorage.setItem(profileKey, next);
+  else localStorage.removeItem(profileKey);
+  if (pickLocale() !== locale) window.location.reload();
+}
+
+export function forgetProfileLanguage() {
+  localStorage.removeItem(profileKey);
 }
 
 export function messages<T extends Record<string, Entry>>(all: {

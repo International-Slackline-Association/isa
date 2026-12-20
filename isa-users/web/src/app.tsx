@@ -12,6 +12,7 @@ import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { Profile } from './pages/Profile';
 import { SignIn } from './pages/SignIn';
 import { TermsAndConditions } from './pages/TermsAndConditions';
+import { rememberProfileLanguage } from './i18n';
 import { navigate, usePath } from './router';
 
 const pages: Record<string, ComponentType<{ user: User; refetchUser: () => void }>> = {
@@ -55,6 +56,10 @@ function SignedIn({ onSignOut }: { onSignOut: () => void }) {
   useEffect(() => {
     if (!Page) navigate('/user/profile', { replace: true });
   }, [Page]);
+
+  useEffect(() => {
+    if (user) rememberProfileLanguage(user.language);
+  }, [user]);
 
   if (!user?.email || !Page) return <FullPageSpinner />;
 

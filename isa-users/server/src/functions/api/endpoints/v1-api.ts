@@ -1,5 +1,6 @@
 import * as db from '../../../core/db';
 import type { DDBUserDetailItem } from '../../../core/db/user/details/types';
+import { isLanguageTag } from '../../../core/i18n';
 import { logger } from '../../../core/logger';
 import type { Request } from '../../http';
 import { jsonRoute } from '../utils';
@@ -25,6 +26,7 @@ const toAppUser = (user: DDBUserDetailItem) => ({
   phoneNumber: user.phoneNumber,
   city: user.city,
   country: user.country,
+  language: user.language,
   profilePictureUrl: user.profilePictureS3Key
     ? `https://images.slacklineinternational.org/${user.profilePictureS3Key}`
     : undefined,
@@ -61,8 +63,9 @@ const fieldRules = {
   phoneNumber: (v: string) => phoneRegExp.test(v),
   city: required,
   country: (v: string) => /^[A-Z]{2}$/.test(v),
+  language: isLanguageTag,
 } as const;
-const clearable = new Set(['birthDate', 'phoneNumber', 'city', 'country']);
+const clearable = new Set(['birthDate', 'phoneNumber', 'city', 'country', 'language']);
 
 type Field = keyof typeof fieldRules;
 

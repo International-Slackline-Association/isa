@@ -63,8 +63,10 @@ export const getUsers = async (userIds: string[]) => {
 };
 
 export const getAllUsers = async () => {
-  return ddb
-    .send(
+  const items: DDBUserDetailItem[] = [];
+  let startKey: Record<string, unknown> | undefined;
+  do {
+    const data = await ddb.send(
       new QueryCommand({
         TableName: TABLE_NAME,
         IndexName: INDEX_NAMES.GSI,
@@ -75,12 +77,13 @@ export const getAllUsers = async () => {
         ExpressionAttributeValues: {
           ':SK_GSI': keyUtils.SK_GSI!.compose({}),
         },
+        ExclusiveStartKey: startKey,
       }),
-    )
-    .then((data) => {
-      const items = data.Items || [];
-      return items.map((i) => attrsToItem(i as DDBUserDetailAttrs));
-    });
+    );
+    items.push(...(data.Items ?? []).map((i) => attrsToItem(i as DDBUserDetailAttrs)));
+    startKey = data.LastEvaluatedKey;
+  } while (startKey);
+  return items;
 };
 
 export const putUser = async (user: DDBUserDetailItem) => {
