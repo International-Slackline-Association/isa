@@ -33,9 +33,7 @@ export function CertifiedRiggers() {
             <tbody>
               {filteredItems?.map((row) => (
                 <tr key={row.certId}>
-                  <td>
-                    <a href={`mailto:${row.email}`}>{row.name?.substring(0, 50)}</a>
-                  </td>
+                  <td>{row.name?.substring(0, 50)}</td>
                   <td>{row.country?.substring(0, 20)}</td>
                   <td>{row.expirationDate}</td>
                 </tr>

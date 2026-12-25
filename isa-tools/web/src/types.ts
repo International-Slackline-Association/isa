@@ -1,5 +1,4 @@
 export interface Instructor {
-  email?: string;
   certId?: string;
   name?: string;
   country?: string;

@@ -13,7 +13,6 @@ const listInstructors = async (request: Request) => {
 
   const items = instructors
     .map((i) => ({
-      email: i.email,
       certId: i.certId,
       name: `${i.name ?? ''} ${i.surname ?? ''}`,
       country: i.country,
@@ -32,7 +31,6 @@ const listRiggers = async (request: Request) => {
   const riggers = await certificateSpreadsheet.getRiggers();
   const items = riggers
     .map((i) => ({
-      email: i.email,
       certId: i.certId,
       name: `${i.name ?? ''} ${i.surname ?? ''}`,
       country: i.country,
